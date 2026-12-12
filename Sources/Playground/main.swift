@@ -17,6 +17,8 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate {
     let map = AnswerMap()
     let status = NSTextField(labelWithString: "")
     let panel = Canvas()
+    let inspectorPane = NSStackView()
+    var inspectorWidth: NSLayoutConstraint?
     lazy var targets = NSSegmentedControl(labels: ["AppKit", "PDFKit", "MapKit"], trackingMode: .selectOne, target: self, action: #selector(switchTarget))
     lazy var replay = NSButton(title: "Replay", target: self, action: #selector(play))
     lazy var export = NSButton(title: "Export PDF…", target: self, action: #selector(save))
@@ -33,6 +35,7 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate {
     func scroll(_ text: NSTextView) -> NSScrollView {
         let scroll = NSScrollView()
         scroll.hasVerticalScroller = true
+        scroll.autohidesScrollers = true
         scroll.borderType = .noBorder
         scroll.wantsLayer = true
         scroll.layer?.cornerRadius = 12
@@ -61,7 +64,14 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate {
         }
         main.addItem(withTitle: "", action: nil, keyEquivalent: "").submenu = edit
         NSApp.mainMenu = main
-        window.title = "OpenUI Apple   /   Playground"
+        if CommandLine.arguments.contains("--light") { window.appearance = NSAppearance(named: .aqua) }
+        if CommandLine.arguments.contains("--dark") { window.appearance = NSAppearance(named: .darkAqua) }
+        window.title = "OpenUI Apple"
+        window.toolbarStyle = .unified
+        let toolbar = NSToolbar(identifier: "studio")
+        toolbar.delegate = self
+        toolbar.displayMode = .iconOnly
+        window.toolbar = toolbar
         window.minSize = NSSize(width: 1120, height: 680)
         window.center()
         speeds.addItems(withTitles: ["Slow", "Normal", "Fast"])
@@ -71,42 +81,43 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate {
         inspector.isEditable = false
         pdf.autoScales = true
         pdf.displayMode = .singlePageContinuous
-        let brand = NSTextField(labelWithString: "OpenUI Apple")
-        brand.font = .systemFont(ofSize: 22)
-        brand.widthAnchor.constraint(equalToConstant: 160).isActive = true
         replay.image = NSImage(systemSymbolName: "play.fill", accessibilityDescription: nil)
         replay.imagePosition = .imageLeading
         replay.bezelColor = .systemIndigo
         status.font = .monospacedSystemFont(ofSize: 11, weight: .regular)
         status.textColor = .secondaryLabelColor
-        let bar = NSStackView(views: [brand, targets, NSView(), speeds, replay, NSButton(title: "Reset", target: self, action: #selector(loadExample)), export])
         let code = scroll(editor)
         let details = scroll(inspector)
-        let left = NSStackView(views: [NSTextField(labelWithString: "OpenUI Lang"), code, status, details])
+        let left = inspectorPane
+        let codeTitle = NSTextField(labelWithString: "OpenUI Lang")
+        codeTitle.font = .systemFont(ofSize: 17)
+        for view in [codeTitle, code, status, details] { left.addArrangedSubview(view) }
         left.orientation = .vertical
         left.alignment = .leading
-        let side = browser()
-        let body = NSStackView(views: [side, panel, left])
-        panel.wantsLayer = true
-        panel.layer?.cornerRadius = 20
-        body.spacing = 16
-        body.distribution = .fill
-        bar.distribution = .fill
         left.distribution = .fill
-        let layout = NSStackView(views: [bar, body])
-        layout.orientation = .vertical
-        layout.distribution = .fill
-        layout.spacing = 16
-        layout.edgeInsets = .init(top: 16, left: 18, bottom: 18, right: 18)
+        left.spacing = 12
+        left.edgeInsets = .init(top: 18, left: 16, bottom: 16, right: 16)
+        let side = browser()
+        let sidebar = NSVisualEffectView()
+        sidebar.material = .sidebar
+        sidebar.blendingMode = .behindWindow
+        sidebar.addSubview(side)
+        side.translatesAutoresizingMaskIntoConstraints = false
+        let body = NSStackView(views: [sidebar, panel, left])
+        body.spacing = 0
+        body.distribution = .fill
         let content = StudioBackground(frame: window.contentLayoutRect)
         window.contentView = content
-        layout.translatesAutoresizingMaskIntoConstraints = false
-        content.addSubview(layout)
+        body.translatesAutoresizingMaskIntoConstraints = false
+        content.addSubview(body)
         NSLayoutConstraint.activate([
-            layout.leadingAnchor.constraint(equalTo: content.leadingAnchor),
-            layout.trailingAnchor.constraint(equalTo: content.trailingAnchor),
-            layout.topAnchor.constraint(equalTo: content.topAnchor),
-            layout.bottomAnchor.constraint(equalTo: content.bottomAnchor)
+            side.leadingAnchor.constraint(equalTo: sidebar.leadingAnchor, constant: 14),
+            side.topAnchor.constraint(equalTo: sidebar.topAnchor, constant: 22),
+            side.bottomAnchor.constraint(equalTo: sidebar.bottomAnchor, constant: -18),
+            body.leadingAnchor.constraint(equalTo: content.leadingAnchor),
+            body.trailingAnchor.constraint(equalTo: content.trailingAnchor),
+            body.topAnchor.constraint(equalTo: content.topAnchor),
+            body.bottomAnchor.constraint(equalTo: content.bottomAnchor)
         ])
         answer.drawsBackground = true
         answer.backgroundColor = .textBackgroundColor
@@ -120,17 +131,16 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate {
                 view.bottomAnchor.constraint(equalTo: panel.bottomAnchor, constant: -24)])
         }
         NSLayoutConstraint.activate([
-            bar.widthAnchor.constraint(equalTo: layout.widthAnchor, constant: -36),
-            body.widthAnchor.constraint(equalTo: bar.widthAnchor),
-            left.widthAnchor.constraint(equalTo: body.widthAnchor, multiplier: 0.32),
-            side.widthAnchor.constraint(equalToConstant: 160),
-            side.heightAnchor.constraint(equalTo: body.heightAnchor),
+            sidebar.widthAnchor.constraint(equalToConstant: 188),
+            sidebar.heightAnchor.constraint(equalTo: body.heightAnchor),
             left.heightAnchor.constraint(equalTo: body.heightAnchor),
             panel.heightAnchor.constraint(equalTo: body.heightAnchor),
-            code.widthAnchor.constraint(equalTo: left.widthAnchor),
-            details.widthAnchor.constraint(equalTo: left.widthAnchor),
-            details.heightAnchor.constraint(equalTo: left.heightAnchor, multiplier: 0.30)
+            code.widthAnchor.constraint(equalTo: left.widthAnchor, constant: -32),
+            details.widthAnchor.constraint(equalTo: left.widthAnchor, constant: -32),
+            details.heightAnchor.constraint(equalTo: left.heightAnchor, multiplier: 0.28)
         ])
+        inspectorWidth = left.widthAnchor.constraint(equalTo: body.widthAnchor, multiplier: 0.33)
+        inspectorWidth?.isActive = true
         document.onChange = { [weak self] in self?.refresh() }
         loadExample()
         if CommandLine.arguments.contains("--examples") {
@@ -140,7 +150,13 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate {
             return
         }
         window.makeKeyAndOrderFront(nil)
+        if CommandLine.arguments.contains("--capture") {
+            print("window=\(window.windowNumber)")
+            fflush(stdout)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 12) { NSApp.terminate(nil) }
+        }
         NSApp.activate(ignoringOtherApps: true)
+        window.makeKey()
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
@@ -207,7 +223,8 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate {
         export.isEnabled = timer == nil && document.errors.isEmpty && !document.nodes.isEmpty
         let state = document.state.sorted { $0.key < $1.key }.map { "\($0.key) = \($0.value)" }
         status.stringValue = "\(timer == nil ? "Ready" : "Streaming")   ·   \(document.nodes.count) nodes   ·   \(document.errors.count) diagnostics"
-        inspector.string = (document.errors + state + document.nodes).joined(separator: "\n")
+        let groups = [document.errors, state, document.nodes].filter { !$0.isEmpty }
+        inspector.string = groups.map { $0.joined(separator: "\n") }.joined(separator: "\n\n")
         switchTarget()
     }
 

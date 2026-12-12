@@ -20,6 +20,7 @@ public final class AnswerView: NSScrollView {
         super.init(frame: .zero)
         drawsBackground = false
         hasVerticalScroller = true
+        autohidesScrollers = true
         stack.orientation = .vertical
         stack.alignment = .leading
         stack.spacing = 14

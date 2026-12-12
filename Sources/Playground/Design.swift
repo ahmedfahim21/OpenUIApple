@@ -21,13 +21,14 @@ extension Studio {
         side.orientation = .vertical
         side.alignment = .leading
         side.spacing = 8
-        let title = NSTextField(labelWithString: "Examples")
-        title.font = .systemFont(ofSize: 20)
+        let title = NSTextField(labelWithString: "  Examples")
+        title.font = .systemFont(ofSize: 13)
+        title.textColor = .secondaryLabelColor
         side.addArrangedSubview(title)
         side.setCustomSpacing(18, after: title)
         let icons = ["waveform", "airplane", "checklist", "person.text.rectangle", "chart.bar", "map", "rectangle.on.rectangle"]
         for (i, sample) in Example.all.enumerated() {
-            let button = NSButton(title: sample.title, target: self, action: #selector(choose(_:)))
+            let button = NSButton(title: "  " + sample.title, target: self, action: #selector(choose(_:)))
             button.image = NSImage(systemSymbolName: icons[i], accessibilityDescription: nil)
             button.imagePosition = .imageLeading
             button.alignment = .left

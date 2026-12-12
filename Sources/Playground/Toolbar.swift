@@ -1,0 +1,39 @@
+import AppKit
+
+extension Studio: NSToolbarDelegate {
+    func toolbarAllowedItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
+        toolbarDefaultItemIdentifiers(toolbar)
+    }
+
+    func toolbarDefaultItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
+        [.flexibleSpace, .init("destination"), .flexibleSpace, .init("speed"), .init("play"), .init("reset"), .init("export"), .init("inspector")]
+    }
+
+    func toolbar(_ toolbar: NSToolbar, itemForItemIdentifier id: NSToolbarItem.Identifier,
+                 willBeInsertedIntoToolbar flag: Bool) -> NSToolbarItem? {
+        let item = NSToolbarItem(itemIdentifier: id)
+        switch id.rawValue {
+        case "destination": item.view = targets; item.label = "Destination"
+        case "speed": item.view = speeds; item.label = "Stream speed"
+        case "play": item.view = replay; item.label = "Replay"
+        case "reset":
+            item.image = NSImage(systemSymbolName: "arrow.counterclockwise", accessibilityDescription: "Reset")
+            item.action = #selector(loadExample)
+            item.label = "Reset example"
+        case "export": item.view = export; item.label = "Export PDF"
+        case "inspector":
+            item.image = NSImage(systemSymbolName: "sidebar.right", accessibilityDescription: "Toggle inspector")
+            item.action = #selector(toggleInspector)
+            item.label = "Toggle inspector"
+        default: return nil
+        }
+        item.target = self
+        item.toolTip = item.label
+        return item
+    }
+
+    @objc func toggleInspector() {
+        inspectorPane.isHidden.toggle()
+        inspectorWidth?.isActive = !inspectorPane.isHidden
+    }
+}

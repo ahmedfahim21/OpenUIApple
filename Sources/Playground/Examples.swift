@@ -6,7 +6,7 @@ struct Example: Codable {
         Example(title: "Studio metrics", source: """
         $range = "Week"
         $goal = 80
-        root = Column([label, title, period, stats, plots, goal])
+        root = Column([label, title, period, stats, plots, goal, Divider(), top])
         label = Badge("STUDIO    /    PERFORMANCE")
         title = Heading("Listening room")
         period = Segmented("Reporting period", ["Week", "Month"], $range)
@@ -17,6 +17,7 @@ struct Example: Codable {
         trend = Sparkline("Daily plays", $range == "Week" ? [25, 38, 29, 52, 43, 69, 74] : [10, 27, 21, 38, 32, 49, 45, 32, 61, 57, 77, 83])
         meter = Gauge("Target reached", $goal)
         goal = Slider("Adjust target progress", 0, 100, $goal)
+        top = BarChart(["Design notes", "After hours", "Field recordings"], $range == "Week" ? [428, 314, 163] : [1850, 1286, 914])
         """),
         Example(title: "Travel budget", source: """
         $days = 4
