@@ -2,7 +2,9 @@
 
 Render streamed OpenUI Lang in a macOS app. The package uses the official OpenUILang 1.3.0 parser and evaluator. AppKit draws the controls, MapKit displays pins and PDFKit creates editable documents.
 
-[Developer guide](https://ahmedfahim21.github.io/OpenUIApple/) · [Examples](https://ahmedfahim21.github.io/OpenUIApple/#examples) · [Sample PDF](docs/registration.pdf)
+[Developer guide](https://ahmedfahim21.github.io/OpenUIApple/) · [Examples](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/examples/) · [Sample PDF](docs/registration.pdf)
+
+![OpenUI Apple playground](Sources/OpenUIApple/OpenUIApple.docc/Resources/Studio.png)
 
 ## Run the playground
 
@@ -18,7 +20,7 @@ Choose Trip checklist and press Replay. Toggle a checkbox as the remaining compo
 
 ## Add to an app
 
-Add this package URL to Xcode at version 0.1.0 and link OpenUIApple. Keep the document alive for the lifetime of the view.
+Add this package URL to Xcode at version 0.2.0 and link OpenUIApple. Keep the document alive for the lifetime of the view.
 
 ```swift
 import OpenUIApple
@@ -38,8 +40,8 @@ func example() throws -> (AppleDocument, AnswerView) {
 }
 ```
 
-Call `push` with incremental text and inspect `errors` after `finish`. The package supports the 13 components in the [reference](https://ahmedfahim21.github.io/OpenUIApple/#components) and local @Set and @Reset actions. It does not run remote tools. PDF export preserves form fields and prints data from maps, tables and charts as text.
+Call `push` with incremental text and inspect `errors` after `finish`. The package supports the 25 components in the [reference](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/components/) plus typed native extensions, validated fields and opt-in host events. It does not run remote tools. PDF export preserves form fields and prints data from maps, tables and charts as text.
 
 ## Verify
 
-Run `swift test` for parser, control and PDF checks. Run `swift run Playground --examples` on a Mac with a graphical session to replay every sample and regenerate the gallery. Open `docs/index.html` directly to preview the guide.
+Run `swift test` for parser, control and PDF checks. Run `swift run Playground --examples` on a Mac with a graphical session to replay every sample and regenerate the gallery in `.build/gallery`. Run `bash scripts/docs.sh` with Xcode 27 and Node 22.15+ to build the DocC site and assistant indexes.
