@@ -1,0 +1,7 @@
+# mapViewDidFinishRenderingMap(_:fullyRendered:)
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answermap/mapviewdidfinishrenderingmap(_:fullyrendered:)/
+
+Track incomplete frames so a host can wait before capturing the window.
+
+@MainActor func mapViewDidFinishRenderingMap(_ mapView: MKMapView, fullyRendered: Bool)

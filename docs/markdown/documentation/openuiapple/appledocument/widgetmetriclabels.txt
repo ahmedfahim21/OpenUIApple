@@ -1,0 +1,7 @@
+# widgetMetricLabels
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/widgetmetriclabels/
+
+Unique metric labels in display order. Ambiguous labels cannot identify an export.
+
+@MainActor var widgetMetricLabels: [String] { get }

@@ -1,0 +1,7 @@
+# CalendarExport
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/calendarexport/
+
+Create an importable, single timed event without writing to Calendar.
+
+enum CalendarExport

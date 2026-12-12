@@ -1,0 +1,7 @@
+# tableRows(at:)
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/tablerows(at:)/
+
+Text of each cell in display order, without CSV quoting or formula escaping.
+
+@MainActor func tableRows(at index: Int) throws -> [[String]]

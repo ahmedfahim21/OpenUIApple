@@ -1,0 +1,7 @@
+# tableHeaders
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/tableheaders/
+
+Table headers in the same order as the indices passed to `tableCSV(at:)`.
+
+@MainActor var tableHeaders: [[String]] { get }

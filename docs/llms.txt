@@ -8,7 +8,10 @@
 - [pdf](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answerform/pdf/): Display this document in a PDFView.
 - [AnswerMap](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answermap/): A MapKit view showing all valid pins in an answer.
 - [display(_:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answermap/display(_:)/): Frames new locations and preserves the camera when the pins stay unchanged.
+- [isFullyRendered](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answermap/isfullyrendered/): Whether MapKit finished drawing the current viewport with all tiles available.
 - [mapView(_:rendererFor:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answermap/mapview(_:rendererfor:)/): Draws routes and areas.
+- [mapViewDidFinishRenderingMap(_:fullyRendered:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answermap/mapviewdidfinishrenderingmap(_:fullyrendered:)/): Track incomplete frames so a host can wait before capturing the window.
+- [mapViewWillStartRenderingMap(_:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answermap/mapviewwillstartrenderingmap(_:)/): Invalidate the previous frame when MapKit starts drawing a new one.
 - [AnswerPDF](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answerpdf/): An immutable PDF export for ShareLink, drag and drop, and Shortcuts. Construct it from the reviewed PDFKit document to preserve its annotations and form edits.
 - [data](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answerpdf/data/): The exact bytes shared by every destination.
 - [filename](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answerpdf/filename/): A display name supplied by the host, never a path.
@@ -56,9 +59,12 @@
 - [specJSON](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/specjson/): An ordered library specification to share with your backend. Preserves positional argument order.
 - [state](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/state/): Current bindings and local fields as JSON-formatted strings keyed by variable name or field.
 - [tableCSV(at:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/tablecsv(at:)/): Export the selected table as UTF-8 CSV for Numbers. The zero-based index follows document order. Quote every field and prefix formula-like strings to keep generated text inert on import.
+- [tableHeaders](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/tableheaders/): Table headers in the same order as the indices passed to `tableCSV(at:)`.
+- [tableRows(at:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/tablerows(at:)/): Text of each cell in display order, without CSV quoting or formula escaping.
 - [toolFailures](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/toolfailures/): Failures by statement identifier. A failed query stays failed until explicitly retried or its input changes.
 - [value(_:as:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/value(_:as:)/): Decodes the current value of a `$variable` or field, or returns `nil` when it has no value.
 - [widgetEntry(title:primary:secondary:date:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/widgetentry(title:primary:secondary:date:)/): Copies only the named metrics from the current answer into a WidgetKit timeline entry. Use labels from a host-approved template. Never publish an unreviewed answer automatically.
+- [widgetMetricLabels](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/widgetmetriclabels/): Unique metric labels in display order. Ambiguous labels cannot identify an export.
 - [AppleTool](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appletool/): A host-provided operation with typed JSON input and output.
 - [init(_:kind:description:perform:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appletool/init(_:kind:description:perform:)/): Wraps an asynchronous host operation. The description should include its argument shape.
 - [AppleTool.Kind](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appletool/kind/): Whether an operation may run automatically or needs an explicit action.
@@ -66,6 +72,8 @@
 - [AppleTool.Kind.mutation](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appletool/kind/mutation/): Changes data after an explicit action requests the operation.
 - [AppleTool.Kind.query](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appletool/kind/query/): Reads data after the answer finishes or the query inputs change.
 - [maps()](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appletool/maps()/): Query tools backed by Apple Maps: `places`, `directions` and `nearby`.
+- [CalendarExport](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/calendarexport/): Create an importable, single timed event without writing to Calendar.
+- [data(for:id:created:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/calendarexport/data(for:id:created:)/): Encode the title and absolute start and end times. Excludes attendees, alarms and private notes.
 - [ChatCompletions](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/chatcompletions/): Streams a model’s answer from an OpenAI-compatible Chat Completions endpoint, such as OpenUI Cloud.
 - [apiKey](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/chatcompletions/apikey/): Sent as a bearer token. Leave it empty for a local server or your own backend.
 - [baseURL](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/chatcompletions/baseurl/): The API root that `chat/completions` is appended to, such as `https://api.thesys.dev/v1`.
@@ -78,7 +86,7 @@
 - [Component reference](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/components/): Use these 42 signatures in your OpenUI Lang program. Arguments are positional.
 - [CustomAction](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/customaction/): A host action the model may attach to a button, such as `@CopyToClipboard(text)`.
 - [init(_:parameters:description:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/customaction/init(_:parameters:description:)/): Creates a registration. Every parameter is required. A button whose argument is null does nothing.
-- [Explore the playground](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/examples/): Try 16 everyday requests and the native interfaces they produce.
+- [Explore the playground](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/examples/): Try 20 everyday requests and the native interfaces they produce.
 - [Build your first answer](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/gettingstarted/): Add an interactive checklist to an existing Mac app, then reuse the same controller in SwiftUI.
 - [HostAction](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/hostaction/): An event the embedding app can review after a button press, in the shape the OpenUI Lang 1.0 spec gives hosts.
 - [formName](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/hostaction/formname/): The name of the nearest enclosing `Form`, or `nil` outside a named form.

@@ -12,7 +12,7 @@ A dispatcher asks for the order of four Berlin deliveries. The Mac needs a route
 
 The desktop map uses MapKit directions. The iPhone demo uses the same four sample stops locally. The device frames contain actual captures. Your app supplies any synchronization between them.
 
-Start with [Build your first answer](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/gettingstarted/) for the Mac renderer, browse [Explore the playground](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/examples/) for all 16 programs or jump to [Where the answer can go](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/#Where-the-answer-can-go) for the iPhone demo and device gallery.
+Start with [Build your first answer](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/gettingstarted/) for the Mac renderer, browse [Explore the playground](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/examples/) for all 20 programs or jump to [Where the answer can go](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/#Where-the-answer-can-go) for the iPhone demo and device gallery.
 
 ## Change an answer without another request
 
@@ -34,7 +34,7 @@ The document belongs to your app. You decide where to display it, which data to 
 
 ## Choose a starting point
 
-- Explore an answer. Open [Explore the playground](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/examples/) to try 16 everyday requests, such as an invoice with a PAID stamp, a lease review or a delivery run with drive times, with the programs and native controls they produce. The sample Mac app replays saved responses without credentials.
+- Explore an answer. Open [Explore the playground](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/examples/) to try 20 everyday requests, such as an invoice with a PAID stamp, a lease review or a delivery run with drive times, with the programs and native controls they produce. The sample Mac app replays saved responses without credentials.
 - Build a view. Follow [Build your first answer](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/gettingstarted/) to install the package and show an interactive checklist in AppKit or SwiftUI.
 - Connect a model. Use [Component reference](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/components/) to choose the right signatures, then follow [Streaming, bindings and recovery](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/streaming/) to deliver text and preserve edits.
 
@@ -45,6 +45,10 @@ The package runs the OpenUI Lang 1.0 conformance fixtures in its test suite. Pro
 ## Where the answer can go
 
 ### Run a Live Activity
+
+Watch the route progress from the first stop to the last in this silent iPhone simulator recording. The map marks each delivery as complete and the button advances to the next address.
+
+[The driver starts the route and completes all four deliveries in order.](https://ahmedfahim21.github.io/OpenUIApple/videos/com.ahmedfahim.OpenUIApple/Delivery.mp4)
 
 ![The iPhone checklist after completing Café Rosa and the Live Activity displaying Bookshop Mitte, one of four stops complete.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/RunActivity.png)
 
@@ -67,13 +71,19 @@ let entry = try document.widgetEntry(
 let data = try JSONEncoder().encode(entry)
 ```
 
-![Rendered medium widget view with 12,480 listeners and 4,286 downloads from Studio metrics.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/Widget.png)
+![The widget view and Apple Watch simulator both show 12,480 listeners and 4,286 downloads.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/Wrist.png)
 
-This is a SwiftUI render of AnswerWidgetView using the actual week entry. The small layout keeps the primary metric. The medium layout adds the second. An unfinished answer, a failed query or a missing or ambiguous label throws an error. Keep the last approved entry while the next answer streams.
+The medium widget and the Watch app both read the same week entry. The small layout keeps the primary metric. The medium layout adds the second. An unfinished answer, a failed query or a missing or ambiguous label throws an error. Keep the last approved entry while the next answer streams.
 
 In your Mac app, write the encoded entry atomically to your shared App Group after approval and ask WidgetCenter to reload your widget kind. Implement AnswerTimelineProvider in the extension and register AnswerWidget with that provider. The [Extension.swift](https://github.com/ahmedfahim21/OpenUIApple/blob/main/Examples/Delivery/Extension.swift) uses fixed example data. Replace it with your shared storage. A separate device needs your own transport.
 
-The widget product builds independently of AppKit. It targets macOS 14, iOS 17, watchOS 10 and visionOS 26 or later. The Watch configuration uses the rectangular accessory family. Apple also makes eligible small iPhone widgets available in [StandBy and CarPlay](https://developer.apple.com/documentation/widgetkit/adding-standby-and-carplay-support-to-your-widget). We checked the extension against the SDKs. Watch, Vision Pro and CarPlay presentation still need device testing.
+The widget product builds independently of AppKit. It targets macOS 14, iOS 17, watchOS 10 and visionOS 26 or later. The Watch configuration uses the rectangular accessory family. Apple also makes eligible small iPhone widgets available in [StandBy and CarPlay](https://developer.apple.com/documentation/widgetkit/adding-standby-and-carplay-support-to-your-widget). We checked the extension against the SDKs. The Watch app was verified in the watchOS simulator. The complication, Vision Pro and CarPlay still need device testing.
+
+### Take a snapshot to Apple Watch
+
+- In the Mac playground, open Studio metrics, choose WidgetKit and select Downloads as the secondary metric. Choose Save JSON. You can also run `swift run Playground --examples` to generate the pictured entry at `.build/gallery/Widget.json`.
+- In Xcode, create a watchOS app and add OpenUIAppleWidgets to its target. Replace the app entry point with [Listening.swift](https://github.com/ahmedfahim21/OpenUIApple/blob/main/Examples/Watch/Listening.swift). Add Widget.json to the target’s Copy Bundle Resources.
+- Run it in the Watch simulator. The watch reads a bundled file. To see a different answer, replace the file and rebuild. For ongoing delivery, an iPhone companion can forward updated entries with [Watch Connectivity](https://developer.apple.com/documentation/watchconnectivity).
 
 ### Take the Kyoto itinerary offline
 
@@ -239,6 +249,16 @@ Passing a reset document removes the previous annotations and route lines.
 
 ---
 
+# isFullyRendered
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answermap/isfullyrendered/
+
+Whether MapKit finished drawing the current viewport with all tiles available.
+
+@MainActor var isFullyRendered: Bool { get }
+
+---
+
 # mapView(_:rendererFor:)
 
 https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answermap/mapview(_:rendererfor:)/
@@ -250,6 +270,26 @@ Draws routes and areas.
 ## Discussion
 
 MapKit invokes this delegate method for each overlay. A Route with a `path`, such as the one the `directions` tool from [maps()](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appletool/maps()/) returns, follows that path. A Route without one connects its stops with straight lines that can cross water or buildings. An Area draws a shaded circle.
+
+---
+
+# mapViewDidFinishRenderingMap(_:fullyRendered:)
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answermap/mapviewdidfinishrenderingmap(_:fullyrendered:)/
+
+Track incomplete frames so a host can wait before capturing the window.
+
+@MainActor func mapViewDidFinishRenderingMap(_ mapView: MKMapView, fullyRendered: Bool)
+
+---
+
+# mapViewWillStartRenderingMap(_:)
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answermap/mapviewwillstartrenderingmap(_:)/
+
+Invalidate the previous frame when MapKit starts drawing a new one.
+
+@MainActor func mapViewWillStartRenderingMap(_ mapView: MKMapView)
 
 ---
 
@@ -1031,6 +1071,26 @@ Export the selected table as UTF-8 CSV for Numbers. The zero-based index follows
 
 ---
 
+# tableHeaders
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/tableheaders/
+
+Table headers in the same order as the indices passed to `tableCSV(at:)`.
+
+@MainActor var tableHeaders: [[String]] { get }
+
+---
+
+# tableRows(at:)
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/tablerows(at:)/
+
+Text of each cell in display order, without CSV quoting or formula escaping.
+
+@MainActor func tableRows(at index: Int) throws -> [[String]]
+
+---
+
 # toolFailures
 
 https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/toolfailures/
@@ -1079,6 +1139,16 @@ https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocume
 Copies only the named metrics from the current answer into a WidgetKit timeline entry. Use labels from a host-approved template. Never publish an unreviewed answer automatically.
 
 @MainActor func widgetEntry(title: String, primary: String, secondary: String? = nil, date: Date = Date()) throws -> AnswerEntry
+
+---
+
+# widgetMetricLabels
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/widgetmetriclabels/
+
+Unique metric labels in display order. Ambiguous labels cannot identify an export.
+
+@MainActor var widgetMetricLabels: [String] { get }
 
 ---
 
@@ -1195,6 +1265,26 @@ let document = try AppleDocument(components: [], tools: AppleTool.maps())
 - `places` takes `{names, near}` and returns `[[name, latitude, longitude]]` for `Map` and `Route`.
 - `directions` takes `{stops, near, mode}`, with stops as names or `[name, latitude, longitude]` and mode `driving` or `walking`. It returns `{minutes, km, stops, path, legs}`. Pass `stops` and `path` to `Route`. Each leg has `from`, `to`, `minutes` and `km`.
 - `nearby` takes `{query, near, meters}` and returns `{pins, rows, count}`, nearest first. Each row is `[name, distance]`.
+
+---
+
+# CalendarExport
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/calendarexport/
+
+Create an importable, single timed event without writing to Calendar.
+
+enum CalendarExport
+
+---
+
+# data(for:id:created:)
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/calendarexport/data(for:id:created:)/
+
+Encode the title and absolute start and end times. Excludes attendees, alarms and private notes.
+
+@MainActor static func data(for event: EKEvent, id: UUID = UUID(), created: Date = Date()) throws -> Data
 
 ---
 
@@ -1713,13 +1803,13 @@ description: Instructions for the model prompt.
 
 https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/examples/
 
-Try 16 everyday requests and the native interfaces they produce.
+Try 20 everyday requests and the native interfaces they produce.
 
 ## Overview
 
 Each request comes with a saved OpenUI Lang response, and each shows something different: Swift Charts for a year of spending, a lease with its risky clauses highlighted, a sign-up sheet with a signature, an invoice that gets a PAID stamp, a printed trip pack with an Apple Maps image, and routes, drive times and nearby places from Apple Maps. Run `swift run Playground` in the repository, select an example and press Command-I to see the request, the program, the live state and the last host event. Press Command-R to replay the stream.
 
-The AppKit tab lists every example, because AppKit renders maps and documents too. The PDFKit tab lists the documents meant to be sent, and the MapKit tab lists the places and routes. Use `swift run Playground --pdfkit` or `swift run Playground --mapkit` to start on a tab. Requests are local and no model key is needed. The map examples ask Apple Maps for places, directions and street views, so they need internet access.
+Start in AppKit to change inputs. Select WidgetKit to choose metrics, ActivityKit to preview changing status, Charts to compare numeric columns or EventKit to check local times and save a calendar file. Quick Look opens a copy of a PDF for review. Each destination filters the sidebar to compatible examples. The PDFKit tab lists the documents meant to be sent, and the MapKit tab lists the places and routes. Use `swift run Playground --pdfkit` or `swift run Playground --mapkit` to start on a tab. Requests are local and no model key is needed. The map examples ask Apple Maps for places, directions and street views, so they need internet access.
 
 The playground acts as the host app. It registers a `CopyToClipboard` action that really copies, and shows every other event, such as a follow-up request, without acting on it.
 
@@ -1884,6 +1974,39 @@ submit = Button("Save quote", @Run(save))
 status = Text(save.status == "success" ? save.data : "Saved quotes stay in this session.")
 ```
 
+### Venue capacity
+
+“We have 120 seats and 96 confirmed guests. How many walk-ins can we admit?”
+
+Change the walk-in count. In Use answer, preview a widget with remaining seats and attendance.
+
+![Seats left and attendance change with walk-ins and crew. A gauge shows the share of the room in use.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/Venue.png)
+
+```
+$hour = 19
+$extra = 8
+$crew = 4
+used = 96 + $extra + $crew
+free = 120 - used
+root = Column([Heading("Rooftop screenings"), Text("19:00 · 120 seats · 96 confirmed guests"), Row([Card([Metric("Seats left", free)]), Card([Metric("Attendance", used)])]), Card([Gauge("Capacity", @Round(used * 100 / 120, 0)), Stepper("Walk-ins", 0, 16, $extra), Stepper("Crew", 0, 8, $crew)]), Table(["Group", "Seats"], [["Confirmed", 96], ["Walk-ins", $extra], ["Crew", $crew]])])
+```
+
+### Coffee stock
+
+“We sell 64 cups a day at 18 grams per cup. How much coffee should I order for the weekend?”
+
+Adjust demand or the number of trading days. Save the supply table as CSV for Numbers or export the daily demand as a widget.
+
+![Three days at 64 cups per day require four whole bags and 192 cups.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/Coffee.png)
+
+```
+$cups = 64
+$days = 3
+beans = $cups * 18 * $days
+bags = (beans + 999 - ((beans + 999) % 1000)) / 1000
+root = Column([Heading("Weekend coffee order"), Text("18 g per cup · 1 kg bags · no stock on hand"), Row([Card([Metric("Bags to order", bags)]), Card([Metric("Coffee needed", beans + " g")])]), Card([Slider("Cups per day", 20, 160, $cups), Stepper("Trading days", 1, 7, $days)]), Table(["Supply", "Quantity", "Unit"], [["Coffee", bags, "kg bags"], ["Cups", $cups * $days, "each"], ["Lids", $cups * $days, "each"]])])
+```
+
 ## PDFKit
 
 ### Freelance invoice
@@ -2011,6 +2134,43 @@ checks = Form([Checkbox("Book the Shinkansen", $train), Checkbox("Confirm the ry
 notes = TextArea("Notes for the group", $notes)
 ```
 
+### Bike return
+
+“The rider paid a $75 deposit. What do I refund if the helmet is missing?”
+
+Mark the helmet returned in PDFKit and apply the changes. The refund rises from $55 to $75. Reopen PDFKit to save the corrected receipt.
+
+![An unchecked helmet deducts $20 from a $75 deposit. The receipt shows a $55 refund.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/Bike.png)
+
+```
+$lock = true
+$light = true
+$helmet = false
+lockFee = $lock ? 0 : 30
+lightFee = $light ? 0 : 15
+helmetFee = $helmet ? 0 : 20
+fees = lockFee + lightFee + helmetFee
+root = Column([Heading("Bike return"), Text("Riverside Cycles · B-204 · $75 deposit"), checks, lines, Metric("Deductions", "$" + fees), Metric("Refund due", "$" + (75 - fees)), Text(fees > 0 ? "Confirm missing equipment before issuing the refund." : "All equipment returned.")])
+checks = Form([Checkbox("Lock and key returned", $lock), Checkbox("Lights returned", $light), Checkbox("Helmet returned", $helmet)])
+lines = Table(["Equipment", "Replacement (USD)", "Deduct (USD)"], [["Lock and key", 30, lockFee], ["Lights", 15, lightFee], ["Helmet", 20, helmetFee]])
+```
+
+### Catering order
+
+“Plan lunch for 36 people including 8 vegetarian meals. Can we fit the order in $450?”
+
+Adjust meal quantities in AppKit. Compare the PDF with the CSV from Use answer.
+
+![The lunch order separates quantities and unit costs for the two menus and calculates the remaining budget.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/Catering.png)
+
+```
+$standard = 28
+$veg = 8
+total = $standard * 12 + $veg * 10
+root = Column([Heading("Team lunch"), Text("South hall · 12:30 pickup"), Form([Stepper("Standard meals", 0, 60, $standard), Stepper("Vegetarian meals", 0, 60, $veg)]), Table(["Menu", "Count", "Price (USD)", "Total (USD)"], [["Standard", $standard, 12, $standard * 12], ["Vegetarian", $veg, 10, $veg * 10]]), Metric("Lunches", $standard + $veg), Metric("Total", "$" + total), Text(total <= 450 ? "$" + (450 - total) + " remaining" : "$" + (total - 450) + " over budget"), Input("Contact", $contact)])
+$contact = "Events team"
+```
+
 ## MapKit
 
 ### Walking tour
@@ -2035,6 +2195,7 @@ Driving directions give each leg its own time. Tick Café Rosa and Bookshop Mitt
 ![Berlin delivery stops connected by driving directions.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/Delivery.jpg)
 
 ```
+$hour = 9
 $rosa = false
 $books = false
 $clinic = false
@@ -2042,7 +2203,7 @@ $bakery = false
 run = Query("directions", {stops: [["Depot Kreuzberg", 52.4986, 13.403], ["Café Rosa", 52.507, 13.4249], ["Bookshop Mitte", 52.5265, 13.4011], ["Clinic Prenzlauer Berg", 52.5395, 13.4246], ["Bakery Wedding", 52.5502, 13.3591]], mode: "driving"}, {minutes: 0, km: 0, stops: [], path: [], legs: []})
 done = ($rosa ? 1 : 0) + ($books ? 1 : 0) + ($clinic ? 1 : 0) + ($bakery ? 1 : 0)
 next = !$rosa ? "Café Rosa" : (!$books ? "Bookshop Mitte" : (!$clinic ? "Clinic Prenzlauer Berg" : (!$bakery ? "Bakery Wedding" : "nobody")))
-root = Column([Heading("Today’s deliveries"), Text("Van 2  ·  leaves the Kreuzberg depot at 9:00"), Row([Card([Metric("Driving", run.minutes + " min")]), Card([Metric("Stops done", done + " of 4")]), Card([Progress(done * 25)])]), Route(run.stops, run.path), eta, stops, notify])
+root = Column([Heading("Today’s deliveries"), Text("Van 2  ·  leaves the Kreuzberg depot at 9:00"), Row([Card([Metric("Driving", run.minutes + " min")]), Card([Metric("Stops done", done + " of 4"), Metric("Next stop", next)]), Card([Progress(done * 25)])]), Route(run.stops, run.path), eta, stops, notify])
 eta = Table(["Next stop", "Drive", "km"], @Each(run.legs, "l", [l.to, l.minutes + " min", l.km]))
 stops = Form([Checkbox("Café Rosa  ·  3 parcels", $rosa), Checkbox("Bookshop Mitte  ·  1 parcel", $books), Checkbox("Clinic Prenzlauer Berg  ·  6 parcels", $clinic), Checkbox("Bakery Wedding  ·  2 parcels", $bakery)])
 notify = Button("Message the next customer", @ToAssistant("Tell " + next + " the van is on its way", {stop: next, done: done}))
@@ -2323,7 +2484,7 @@ Read [pendingTools](https://ahmedfahim21.github.io/OpenUIApple/documentation/ope
 
 ## Optional playground
 
-The repository includes a standalone Mac app with 16 examples, from a freelance invoice to a lease review and a delivery run. Only the OpenUIApple library belongs in your target.
+The repository includes a standalone Mac app with 20 examples, from a freelance invoice to a lease review and a delivery run. Only the OpenUIApple library belongs in your target.
 
 ![The Mac playground showing podcast metrics for the selected week.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/Studio.png)
 
@@ -2336,6 +2497,40 @@ swift run Playground
 Choose Freelance invoice and raise the design hours. The line, subtotal and VAT update together. Choose Copy summary and paste it anywhere. Press Command-R to stream the example again and Command-I to inspect the source, the live state and the last host event.
 
 The playground streams local example programs, so no model key is required. To watch a real model build the answer, choose OpenUI Cloud or an OpenAI-compatible endpoint in Settings (Command-Comma), then switch the toolbar from Saved to Live. Each example is generated afresh, and the Ask field takes your own request. Keys are kept in your Keychain. Map tiles need an internet connection.
+
+## Try the same answer in another destination
+
+The destination bar sits above the answer. Switching views keeps the current example when it is compatible. Otherwise the sidebar selects the last compatible example you used. Start in Saved mode to try the following without a model key.
+
+### Keep two values in a widget
+
+In Studio metrics, switch to Month. Choose WidgetKit, rename the snapshot and select Downloads as the secondary value. The smaller layout shows the primary metric. Save JSON exports just the displayed values, title and date. The playground never installs a widget on your desktop.
+
+![The playground shows small and medium widget previews with two metric selectors and a JSON export.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/WidgetStudio.png)
+
+### Follow one delivery
+
+Choose Delivery run and open AppKit. Mark Café Rosa complete and select ActivityKit. The next stop changes to Bookshop Mitte. Save JSON exports the changing fields of the Live Activity. To try the actual Lock Screen, run the [iPhone example](https://github.com/ahmedfahim21/OpenUIApple/tree/main/Examples/Delivery).
+
+![Live Activity content preview before the first stop, showing Café Rosa and zero of four deliveries.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/LivePreview.png)
+
+### Verify the time before inviting people
+
+Open Meeting planner, change the London hour, then select EventKit and choose a date. The draft calculates the local times for that date, including the weeks when the US and Europe change clocks on different days. Save the .ics file to review it in Calendar. No invitation is sent.
+
+![An unsaved meeting draft with times for London, Berlin, New York and Kolkata and a Save .ics button.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/Calendar.png)
+
+### Compare costs and quantities
+
+Choose Catering order, then Charts. Switch between Count and Total (USD) to see why the two menu options account for different shares of the bill. Use the share menu to export the underlying table for Numbers. Charts treats the first column as labels and offers columns that contain numbers throughout.
+
+![A chart generated from the Venue capacity table compares confirmed guests, walk-ins and crew.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/Plot.png)
+
+### Review the file you will send
+
+In Bike return, check Helmet returned and choose Apply Changes. After the refund changes from $55 to $75, select Quick Look to review the resulting receipt. Use PDFKit when you want to edit fields and Quick Look to see the file as the system displays it.
+
+![A Quick Look preview of a generated invoice with the line items, tax and payment status.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/FilePreview.png)
 
 ## Next steps
 

@@ -1,0 +1,7 @@
+# mapViewWillStartRenderingMap(_:)
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answermap/mapviewwillstartrenderingmap(_:)/
+
+Invalidate the previous frame when MapKit starts drawing a new one.
+
+@MainActor func mapViewWillStartRenderingMap(_ mapView: MKMapView)

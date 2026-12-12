@@ -1,0 +1,7 @@
+# data(for:id:created:)
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/calendarexport/data(for:id:created:)/
+
+Encode the title and absolute start and end times. Excludes attendees, alarms and private notes.
+
+@MainActor static func data(for event: EKEvent, id: UUID = UUID(), created: Date = Date()) throws -> Data

@@ -1,0 +1,7 @@
+# isFullyRendered
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answermap/isfullyrendered/
+
+Whether MapKit finished drawing the current viewport with all tiles available.
+
+@MainActor var isFullyRendered: Bool { get }
