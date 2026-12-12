@@ -107,6 +107,7 @@ extension Studio {
         } else {
             generate(Example.all[sample].request, for: sample)
         }
+        liveTyped = false
     }
 
     /// A typed request is always fresh. An empty field regenerates what is on screen.
@@ -129,6 +130,7 @@ extension Studio {
         liveRun = run
         liveRequest = (request, example)
         liveAnswer = true
+        liveTyped = example == nil
         liveError = nil
         notice = nil
         lastEvent = nil
@@ -146,7 +148,8 @@ extension Studio {
         editor.isEditable = false
         document.reset()
         let started = Date()
-        let stream = connection.client.stream(system: connection.system(for: document), user: request)
+        // An example carries the facts its saved answer used; a typed request goes as written.
+        let stream = connection.client.stream(system: connection.system(for: document), user: example.map { Example.all[$0].message } ?? request)
         live = Task { [weak self] in
             var failure: Error?
             do {
@@ -185,6 +188,7 @@ extension Studio {
         liveRun = nil
         liveRequest = nil
         liveAnswer = false
+        liveTyped = false
         liveError = nil
         sampleList.allowsEmptySelection = false
     }

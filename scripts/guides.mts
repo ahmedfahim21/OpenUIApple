@@ -1,7 +1,7 @@
 import {readFileSync, writeFileSync} from 'node:fs'
 
 const catalog = "Sources/OpenUIApple/OpenUIApple.docc"
-const examples: {destination: string, title: string, request: string, hint: string, source: string}[] = JSON.parse(readFileSync(".build/gallery/examples.js", "utf8").split("const examples = ")[1])
+const examples: {destination: string, title: string, request: string, data: string, hint: string, source: string}[] = JSON.parse(readFileSync(".build/gallery/examples.js", "utf8").split("const examples = ")[1])
 const prompt = readFileSync(".build/gallery/prompt.txt","utf8")
 const fence = (text:string) => "```\n"+text+"\n```"
 const write = (name:string, text:string) => writeFileSync(catalog+"/"+name+".md", text+"\n")
@@ -27,14 +27,14 @@ const screenshots: Record<string, [string, string]> = {
   "Pharmacy nearby": ["Pharmacy.jpg", "Pins for nearby pharmacies around the Paris hotel."],
   "Apartment shortlist": ["Apartments.jpg", "The shortlisted Amsterdam apartments and their location relative to Centraal."]
 }
-const sections = examples.map(({title,request,hint,source,destination}, index)=>{
-  if (!request.trim() || !hint.trim()) throw Error("Missing example instructions for "+title)
+const sections = examples.map(({title,request,data,hint,source,destination}, index)=>{
+  if (!request.trim() || !data.trim() || !hint.trim()) throw Error("Missing example instructions for "+title)
   if (!screenshots[title]) throw Error("Missing screenshot for "+title)
   const [file, alt] = screenshots[title]
   const image = '@Image(source: "'+file+'", alt: "'+alt+'")\n\n'
   const pdf = title === "Volunteer sign-up" ? "[Download the sign-up PDF](https://ahmedfahim21.github.io/OpenUIApple/signup.pdf)\n\n" : ""
   const section = examples[index-1]?.destination === destination ? "" : "## "+destination+"\n\n"
-  return section+"### "+title+"\n\n“"+request+"”\n\n"+hint+"\n\n"+image+pdf+fence(source)
+  return section+"### "+title+"\n\n“"+request+"”\n\nWith it: "+data+"\n\n"+hint+"\n\n"+image+pdf+fence(source)
 })
 write("Examples", "# Explore the playground\n\nTry "+examples.length+" everyday requests and the native interfaces they produce.\n\n## Overview\n\nEach request comes with a saved OpenUI Lang response, and each shows something different: Swift Charts for a year of spending, a lease with its risky clauses highlighted, a sign-up sheet with a signature, an invoice that gets a PAID stamp, a printed trip pack with an Apple Maps image, and routes, drive times and nearby places from Apple Maps. Run `swift run Playground` in the repository, select an example and press Command-I to see the request, the program, the live state and the last host event. Press Command-R to replay the stream.\n\nIn PDFKit, edit shaded fields and choose Apply Changes to recalculate the document in place. Switch to AppKit for live controls and hand-drawn signatures. Select WidgetKit to choose metrics, ActivityKit to preview changing status, Charts to compare numeric columns or EventKit to check local times and save a calendar file. Quick Look opens a copy for review. Choose Edit in PDFKit to change the underlying answer. Each destination filters the sidebar to compatible examples. The PDFKit tab lists the documents meant to be sent, and the MapKit tab lists the places and routes. Use `swift run Playground --pdfkit` or `swift run Playground --mapkit` to start on a tab. Requests are local and no model key is needed. The map examples ask Apple Maps for places, directions and street views, so they need internet access.\n\nThe playground acts as the host app. It registers a `CopyToClipboard` action that really copies, and shows every other event, such as a follow-up request, without acting on it.\n\nIn your app, give the model ``AppleDocument/prompt`` and the request on your server, then stream the returned program to ``AppleDocument/consume(_:)``. Give the model verified data for facts such as prices, availability and coordinates.\n\n"+sections.join("\n\n"))
 const signatures = prompt.split("\n").filter(line=>line.includes(" — "))

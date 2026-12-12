@@ -468,9 +468,17 @@ private final class NativeRow: NSStackView, NSTextFieldDelegate, NSTextViewDeleg
             control = line
         case "Metric":
             addArrangedSubview(caption)
-            let value = NSTextField(labelWithString: "")
+            let value: NSTextField
+            if grouped {
+                value = NSTextField(labelWithString: "")
+                value.alignment = .right
+            } else {
+                // A long value wraps inside its card instead of running past the edge.
+                value = NSTextField(wrappingLabelWithString: "")
+                value.maximumNumberOfLines = 3
+                value.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+            }
             value.font = .monospacedDigitSystemFont(ofSize: grouped ? 15 : 31, weight: .regular)
-            value.alignment = grouped ? .right : .natural
             control = value
         case "Badge":
             caption.textColor = .systemIndigo

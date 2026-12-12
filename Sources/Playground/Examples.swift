@@ -38,21 +38,35 @@ enum Destination: String, Codable, CaseIterable {
     }
 }
 
-/// A saved request and the OpenUI Lang a model returned for it. The DocC examples article is generated from this list.
+/// A request, the facts that come with it, and the OpenUI Lang a model returned for it. The DocC examples article is generated from this list.
 struct Example: Codable {
     let destination: Destination
     let icon: String
     let title: String
     let request: String
+    /// The facts the person gives with the request. Live mode sends them to the model, which has no other way to know them.
+    let data: String
     /// What to try first, shown in the playground and in the docs.
     let hint: String
     let source: String
     /// OpenUI Lang for a document the answer reviews, printed to a PDF the PDFKit tab annotates.
     var attachment: String? = nil
 
+    /// What Live mode sends: the request, its facts, and the text of any attached document.
+    var message: String {
+        var parts = [request, data]
+        if let attachment {
+            // The quoted text of each component, in order, is the document a person would paste.
+            let quoted = try! Regex(#""((?:[^"\\]|\\.)*)""#)
+            parts.append(attachment.matches(of: quoted).compactMap { $0.output[1].substring.map(String.init) }.joined(separator: "\n"))
+        }
+        return parts.joined(separator: "\n\n")
+    }
+
     static let all = [
         Example(destination: .app, icon: "waveform", title: "Studio metrics",
                 request: "Compare this week’s podcast plays with the last 30 days. Which episodes lead?",
+                data: "Last 7 days: 12,480 listeners, 648 hours listened, 4,286 downloads. Daily plays 25, 38, 29, 52, 43, 69, 74. Top episodes: Design notes 428 plays, After hours 314, Field recordings 163. Last 30 days: 48,612 listeners, 2,892 hours, 17,640 downloads. Plays every few days 10, 27, 21, 38, 32, 49, 45, 32, 61, 57, 77, 83. Top episodes: Design notes 1,850, After hours 1,286, Field recordings 914. My listening goal is 80% of last month.",
                 hint: "Change the reporting period to update all three metrics, the sparkline and the episode rankings. Drag the slider to test the gauge.",
                 source: """
         $range = "Week"
@@ -73,6 +87,7 @@ struct Example: Codable {
         """),
         Example(destination: .app, icon: "airplane", title: "Travel budget",
                 request: "Four nights in Kyoto at $120 a night, plus an $85 rail pass. What if we stay longer?",
+                data: "Staying at a ryokan in Kyoto. Osaka and Nara are options too. Rates run from about $50 to $300 a night. The rail pass is optional.",
                 hint: "The renderer turns the assumptions into controls. Increase Nights from four to five and the total moves from $565 to $685. Turn off the rail pass and it drops to $600. The bars and total use the same bindings, so neither edit needs another model call.",
                 source: """
         $days = 4
@@ -93,6 +108,7 @@ struct Example: Codable {
         """),
         Example(destination: .app, icon: "chart.xyaxis.line", title: "Spending trend",
                 request: "Am I over budget this year? Show where the money went and what trimming groceries would save.",
+                data: "Monthly budget $3,000. Spending Jan to Jun: $2,840, $3,120, $2,950, $3,410, $3,060, $3,380. Housing is $1,500 every month. Groceries: 620, 700, 650, 810, 690, 760. Travel: 180, 300, 160, 420, 220, 380. Everything else: 540, 620, 640, 680, 650, 740.",
                 hint: "Compare the two lines: spending crossed the $3,000 budget in February, April and June. Drag Trim groceries to 20% and the saving by December updates. The stacked areas and the donut use the same months.",
                 source: """
         $trim = 10
@@ -107,6 +123,7 @@ struct Example: Codable {
         """),
         Example(destination: .app, icon: "house", title: "Bill split",
                 request: "Split December’s rent and bills between Maya, Leo and Sam. Maya has the bigger room.",
+                data: "Rent $2,400, electricity $140, internet $60. Maya pays a $300 premium for the bigger room; the rest is shared equally. I’d like to post the split to our flat chat.",
                 hint: "Raise the room premium to $400. Maya’s slice of the donut grows while Leo and Sam pay less. Send the split to see the event the host receives, with every amount in its context.",
                 source: """
         $rent = 2400
@@ -124,6 +141,7 @@ struct Example: Codable {
         """),
         Example(destination: .app, icon: "creditcard", title: "Subscription audit",
                 request: "List my subscriptions and show what I’d save in a year if I cancel some.",
+                data: "Music $10.99 a month, video $15.49, cloud storage $2.99, news $4.99 (already cancelled), gym $39. I want a cancellation list I can copy.",
                 hint: "Turn off the gym membership. The yearly saving jumps by $468 and the bars shrink. Copy the cancellation list to paste it into a reminder.",
                 source: """
         $music = true
@@ -140,6 +158,7 @@ struct Example: Codable {
         """),
         Example(destination: .app, icon: "globe", title: "Meeting planner",
                 request: "Find a time for a one-hour call with teammates in London, Berlin and New York.",
+                data: "Working hours are 9:00 to 17:00 local time. Berlin is one hour ahead of London and New York five hours behind. I want to send a calendar invite once we pick a time.",
                 hint: "At 15:00 in London everyone is working. Step to 16:00 and Berlin reaches 17:00, outside working hours, so the verdict changes. Draft the invite to see the times the host receives.",
                 source: """
         $hour = 15
@@ -154,6 +173,7 @@ struct Example: Codable {
         """),
         Example(destination: .app, icon: "printer", title: "Print quote",
                 request: "Quote four photo prints. Let me change the quantity before I save the estimate.",
+                data: "Your app prices prints through the price query and saves estimates with the saveQuote mutation, both taking the number of copies.",
                 hint: "Change four prints to six. The registered price handler supplies the new $7.50 total. Save quote is a separate action that stores the estimate in memory. The host owns the price calculation and no order is placed.",
                 source: """
         $copies = 4
@@ -168,6 +188,7 @@ struct Example: Codable {
         """),
         Example(destination: .app, icon: "person.3", title: "Venue capacity",
                 request: "We have 120 seats and 96 confirmed guests. How many walk-ins can we admit?",
+                data: "Rooftop screening at 19:00. Crew of 4 also take seats. Walk-ins can range from 0 to 16; crew from 0 to 8.",
                 hint: "Change the walk-in count. In Use answer, preview a widget with remaining seats and attendance.",
                 source: """
         $hour = 19
@@ -179,6 +200,7 @@ struct Example: Codable {
         """),
         Example(destination: .app, icon: "shippingbox", title: "Coffee stock",
                 request: "We sell 64 cups a day at 18 grams per cup. How much coffee should I order for the weekend?",
+                data: "Coffee comes in 1 kg bags and there's no stock on hand. The weekend is 3 trading days. Each cup also needs a cup and a lid.",
                 hint: "Adjust demand or the number of trading days. Save the supply table as CSV for Numbers or export the daily demand as a widget.",
                 source: """
         $cups = 64
@@ -189,6 +211,7 @@ struct Example: Codable {
         """),
         Example(destination: .pdf, icon: "doc.text", title: "Freelance invoice",
                 request: "Invoice Northwind for the website refresh: a $900 workshop, 12 design hours at $95 and a year of hosting. Add VAT.",
+                data: "From Lumen Studio, 12 Harbour Road, Bristol, invoice INV-2041. Bill Northwind Traders, due 15 January 2027. Hosting is $240 a year. VAT is 20%. Mark it paid when the payment arrives, and let me copy a one-line summary.",
                 hint: "In PDFKit, enter 16 design hours and choose Apply Changes to update the subtotal and VAT. Turn on Payment received and a PAID stamp lands on the invoice. In PDFKit it prints with a ruled table, a totals block and the stamp.",
                 source: """
         $client = "Northwind Traders"
@@ -209,6 +232,7 @@ struct Example: Codable {
         """),
         Example(destination: .pdf, icon: "text.magnifyingglass", title: "Lease review",
                 request: "Review this lease before I sign it. Flag anything unusual and tell me what to ask.",
+                data: "The lease is attached: Flat 4B, 18 Elm Street, Harbour Lettings to Sam Okafor, 12 months from 1 March 2027. Quote the clauses word for word so they can be highlighted in the PDF.",
                 hint: "Open PDFKit to see the lease itself with six passages highlighted and a note on each in the margin. Red marks need a change, yellow ones are worth knowing. The AppKit tab lists the same notes.",
                 source: """
         root = Column([Heading("Lease review"), Text("Flat 4B, 18 Elm Street · 12 months from 1 March 2027"), summary, deposit, notice, repairs, entry, renewal, water, ask])
@@ -236,6 +260,7 @@ struct Example: Codable {
         """),
         Example(destination: .pdf, icon: "signature", title: "Volunteer sign-up",
                 request: "Make a sign-up sheet for the riverside cleanup with shifts, T-shirt sizes and a signature.",
+                data: "Shifts: Saturday morning, Saturday afternoon, Sunday morning. Sizes S to XL. Meet at the boathouse; gloves, bags and lunch are provided. Ask about allergies and photo consent.",
                 hint: "Pick a shift in PDFKit, apply the changes, then sign in the AppKit pad. The status line confirms the signature. In PDFKit, an unsigned sheet has a real signature field and radio buttons; once signed, the PDF carries your signature as ink.",
                 source: """
         $name = "Alex Morgan"
@@ -258,6 +283,7 @@ struct Example: Codable {
         """),
         Example(destination: .pdf, icon: "receipt", title: "Expense report",
                 request: "Turn my Mumbai client-visit receipts into an expense report I can submit.",
+                data: "Employee Priya Nair, Project Atlas, trip from 2 December 2026. Receipts: Dec 2 flight Bengaluru to Mumbai ₹6,420; Dec 2 taxi to the client office ₹780; Dec 2 team lunch ₹2,350; Dec 3 hotel, one night ₹8,900; Dec 3 dinner with the client ₹3,100. Meals may be excluded. It stays a draft until my manager approves it.",
                 hint: "Turn off Include meals: the reimbursement drops and the meals slice leaves the donut. Every printed page says DRAFT until Manager approved is checked, then an APPROVED stamp replaces it.",
                 source: """
         $employee = "Priya Nair"
@@ -280,6 +306,7 @@ struct Example: Codable {
         """),
         Example(destination: .pdf, icon: "book.pages", title: "Kyoto trip pack",
                 request: "Put our Kyoto weekend into a printable pack: the route between sights, a day plan and a checklist.",
+                data: "Friday to Sunday, two nights at Ryokan Yachiyo. Sights: Kyoto Station (34.9858, 135.7588), Fushimi Inari (34.9671, 135.7727), Kiyomizu-dera (34.9949, 135.785), Gion (35.0037, 135.7752). Friday: Shinkansen from Tokyo, check in, walk through Gion. Saturday: Fushimi Inari at sunrise, tea in Higashiyama, kaiseki dinner. Sunday: Kiyomizu-dera, Nishiki Market, train home. To do: book the Shinkansen, confirm the ryokan, reserve dinner.",
                 hint: "Open PDFKit: three pages with bookmarks, a printed Apple Maps image of the driving route on the first, the day plan on the second and a fillable checklist on the third. Map images need internet.",
                 source: """
         $train = true
@@ -295,6 +322,7 @@ struct Example: Codable {
         """),
         Example(destination: .pdf, icon: "bicycle", title: "Bike return",
                 request: "The rider paid a $75 deposit. What do I refund if the helmet is missing?",
+                data: "Riverside Cycles, bike B-204. Replacement costs: lock and key $30, lights $15, helmet $20. The lock and lights came back; the helmet didn't.",
                 hint: "Mark the helmet returned in PDFKit and apply the changes. The refund rises from $55 to $75. Save the corrected receipt with Command-S.",
                 source: """
         $lock = true
@@ -310,6 +338,7 @@ struct Example: Codable {
         """),
         Example(destination: .pdf, icon: "fork.knife", title: "Catering order",
                 request: "Plan lunch for 36 people including 8 vegetarian meals. Can we fit the order in $450?",
+                data: "Standard meals are $12 and vegetarian meals $10. Pickup at 12:30 from the south hall. The contact is the events team.",
                 hint: "In PDFKit, change Standard meals from 28 to 31 and choose Apply Changes. The total rises from $416 to $452, putting lunch $2 over budget.",
                 source: """
         $standard = 28
@@ -320,6 +349,7 @@ struct Example: Codable {
         """),
         Example(destination: .map, icon: "figure.walk", title: "Walking tour",
                 request: "Walk me from the Louvre to Notre-Dame by way of Pont Neuf. How long will it take?",
+                data: "Show the route on a map with the time and distance of each leg.",
                 hint: "The model names the places and Apple Maps finds them, then plans a real walking route along the Seine. Minutes and distance come from the same directions. Needs internet.",
                 source: """
         walk = Query("directions", {stops: ["Louvre Museum", "Pont Neuf", "Notre-Dame de Paris"], near: "Paris", mode: "walking"}, {minutes: 0, km: 0, stops: [], path: [], legs: []})
@@ -327,6 +357,7 @@ struct Example: Codable {
         """),
         Example(destination: .map, icon: "shippingbox", title: "Delivery run",
                 request: "Plan today’s four Berlin deliveries for van 2 with drive times, and let the driver tick them off.",
+                data: "Van 2 leaves Depot Kreuzberg (52.4986, 13.403) at 9:00. Stops in order: Café Rosa (52.507, 13.4249), 3 parcels; Bookshop Mitte (52.5265, 13.4011), 1 parcel; Clinic Prenzlauer Berg (52.5395, 13.4246), 6 parcels; Bakery Wedding (52.5502, 13.3591), 2 parcels. The driver should be able to message the next customer.",
                 hint: "Driving directions give each leg its own time. Tick Café Rosa and Bookshop Mitte: progress and parcels left update, and the next customer in the message moves on. Needs internet.",
                 source: """
         $hour = 9
@@ -344,6 +375,7 @@ struct Example: Codable {
         """),
         Example(destination: .map, icon: "cross.case", title: "Pharmacy nearby",
                 request: "I’m at Hotel Le Marais in Paris and need a pharmacy within walking distance.",
+                data: "The hotel is at 48.8575, 2.3601. Let me choose a walking radius of 500 m, 1 km or 2 km.",
                 hint: "Apple Maps searches around the hotel and lists pharmacies nearest first. Switch the radius to 2 km: the shaded circle grows and the search runs again. Needs internet.",
                 source: """
         $radius = "1 km"
@@ -353,6 +385,7 @@ struct Example: Codable {
         """),
         Example(destination: .map, icon: "building.2", title: "Apartment shortlist",
                 request: "Compare the three Amsterdam flats I saved: rent, size, the walk to Centraal and what the street looks like.",
+                data: "Canal flat (52.3738, 4.883): $1,950, 58 m². Park studio (52.358, 4.8686): $1,480, 38 m². Harbour loft (52.3842, 4.9026): $2,200, 72 m². Centraal station is at 52.3791, 4.9003. I want to ask the agent for a viewing.",
                 hint: "Choose Park studio. Look Around shows its street, the walk to Centraal is recalculated and the rent drops to $1,480. Ask for a viewing to see the event the host receives. Needs internet.",
                 source: """
         $pick = "Canal flat"
