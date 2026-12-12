@@ -279,7 +279,12 @@ struct KitTests {
         #expect(doc.errors.isEmpty && doc.toolFailures.isEmpty)
         #expect(doc.blocks[0].value.number == 8)
         #expect(doc.blocks[1].pins.map(\.name) == (3...10).reversed().map { "Pharmacy \($0)" })
-        #expect(doc.blocks[2]["rows"].array.allSatisfy { $0.array.count == 2 && $0.array[1].text.contains("m") })
+        // Distances follow the Mac's locale, such as "110 m" or "350 ft", so compare with MapKit's own formatting.
+        let formatter = MKDistanceFormatter()
+        formatter.unitStyle = .abbreviated
+        let hotel = CLLocation(latitude: 52.5, longitude: 13.4)
+        let expected = doc.blocks[1].pins.map { [$0.name, formatter.string(fromDistance: CLLocation(latitude: $0.latitude, longitude: $0.longitude).distance(from: hotel))] }
+        #expect(doc.blocks[2]["rows"].array.map { $0.array.map(\.text) } == expected)
     }
 
     @Test func areaDrawsACircleAndMapsPrintAsImagesAfterASnapshot() async throws {
