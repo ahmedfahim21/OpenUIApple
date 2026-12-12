@@ -484,8 +484,7 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
             let output: PDFDocument
             if !dirty, let preview = pdf.document { output = preview }
             else { output = try document.pdf() }
-            guard let data = output.dataRepresentation() else { throw CocoaError(.fileWriteUnknown) }
-            try data.write(to: url, options: .atomic)
+            try AnswerPDF(output, filename: url.lastPathComponent).write(to: url)
         } catch { NSApp.presentError(error) }
     }
 }
