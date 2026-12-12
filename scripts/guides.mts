@@ -1,30 +1,12 @@
 import {readFileSync, writeFileSync} from 'node:fs'
 
 const catalog = "Sources/OpenUIApple/OpenUIApple.docc"
-const examples: {destination: string, title: string, request: string, source: string}[] = JSON.parse(readFileSync(".build/gallery/examples.js", "utf8").split("const examples = ")[1])
+const examples: {destination: string, title: string, request: string, hint: string, source: string}[] = JSON.parse(readFileSync(".build/gallery/examples.js", "utf8").split("const examples = ")[1])
 const prompt = readFileSync(".build/gallery/prompt.txt","utf8")
-const hints: Record<string,string> = {
-  "Order planner": "Increase the carton count to four. The order now contains 48 bottles. Turn on express delivery to see the shipping price rise from $32 to $47.",
-  "Focus planner": "Choose One hour to split 120 minutes evenly. Drag the slider to change focus time and watch the remaining break time and gauge update together.",
-  "Visitor pass": "Fill in a visitor and host, choose the arrival window and issue a badge. Save the document with Command-S so reception can check off the return later.",
-  "Gear checkout": "Choose a camera, mark the included accessories and enter a condition note. Apply Changes to verify the values in AppKit.",
-  "Event feedback": "Choose a rating and enter feedback. Leave sharing unchecked to see how a saved PDF preserves an opt-in choice.",
-  "Bengaluru sights": "Select a pin to identify a landmark. Compare Cubbon Park with Lalbagh using zoom and pan. These independent places have no connecting line.",
-  "Tokyo rail stops": "Zoom out to see the three stations. The line shows their order, not the precise railway track.",
-  "London parks": "Select a park, then zoom in on Green Park and St James’s Park. Open the inspector to compare the four latitude and longitude pairs.",
-  "Print quote": "Change four prints to six. The registered price handler supplies the new $7.50 total. Save quote is a separate action that stores the estimate in memory. The host owns the price calculation and no order is placed.",
-  "Studio metrics": "Change the reporting period to update all three metrics, the sparkline and the episode rankings. Drag the slider to test the gauge.",
-  "Travel budget": "The renderer turns the assumptions into controls. Increase Nights from four to five and the total moves from $565 to $685. Turn off the rail pass and it drops to $600. The bars and total use the same bindings, so neither edit needs another model call.",
-  "Trip checklist": "Toggle a task while the later statements stream. Restore defaults returns all three fields to their declared values.",
-  "Registration form": "In PDFKit, choose Saturday. Change the name to Mira and choose Apply Changes. The live summary reads Mira · Saturday. Export a copy for the visitor to complete in Preview. Edits to that file stay in the file.",
-  "Monthly budget": "Search the native table for Food. The row shows $380 spent against $400, leaving $20. Clear the search to compare categories again. Filtering leaves the chart and source data intact.",
-  "Walking tour": "Switch to MapKit and zoom in on Pont Neuf to see which bank each stop is on. The list and pins come from the same answer. Lines connect supplied coordinates directly. They do not describe a walking route.",
-  "Study card": "Reveal the answer and inspect the Boolean state. The same button can hide the answer again."
-}
 const fence = (text:string) => "```\n"+text+"\n```"
 const write = (name:string, text:string) => writeFileSync(catalog+"/"+name+".md", text+"\n")
-const sections = examples.map(({title,request,source,destination}, index)=>{
-  if (!request.trim() || !hints[title]) throw Error("Missing example instructions for "+title)
+const sections = examples.map(({title,request,hint,source,destination}, index)=>{
+  if (!request.trim() || !hint.trim()) throw Error("Missing example instructions for "+title)
   const image = title === "Walking tour"
     ? '@Image(source: "WalkingTour.png", alt: "MapKit showing the Louvre, Pont Neuf and Notre-Dame as three pins along the Seine, with the map examples in the sidebar.")\n\n'
     : title === "Travel budget"
@@ -34,9 +16,9 @@ const sections = examples.map(({title,request,source,destination}, index)=>{
       : ""
   const pdf = title === "Registration form" ? "[Download the editable PDF](https://ahmedfahim21.github.io/OpenUIApple/registration.pdf)\n\n" : ""
   const section = examples[index-1]?.destination === destination ? "" : "## "+destination+"\n\n"
-  return section+"### "+title+"\n\n“"+request+"”\n\n"+hints[title]+"\n\n"+image+pdf+fence(source)
+  return section+"### "+title+"\n\n“"+request+"”\n\n"+hint+"\n\n"+image+pdf+fence(source)
 })
-write("Examples", "# Explore the playground\n\nCompare 16 requests with the native interfaces they produce.\n\nEach request below comes with a saved OpenUI Lang response. Run `swift run Playground` in the repository, choose a tab, select an example and press Command-I to compare the request, source and state. Press Command-R to replay the stream. AppKit shows interactive controls, PDFKit lists only fillable documents and MapKit opens directly on the Paris route. Use `swift run Playground --pdfkit` or `swift run Playground --mapkit` to start on a specific tab. Requests and coordinates are local. Map tiles need internet access.\n\nIn your app, give the model ``AppleCatalog/prompt`` and the request on your server, then stream the returned program to ``AppleDocument/consume(_:)``. Give the model verified data for facts such as prices, availability and coordinates.\n\n"+sections.join("\n\n"))
+write("Examples", "# Explore the playground\n\nTry "+examples.length+" everyday requests and the native interfaces they produce.\n\n## Overview\n\nEach request comes with a saved OpenUI Lang response: an invoice to send, receipts to claim, a deposit to settle, a bill to split, a delivery route to drive. Run `swift run Playground` in the repository, select an example and press Command-I to see the request, the program, the live state and the last host event. Press Command-R to replay the stream.\n\nThe AppKit tab lists every example, because AppKit renders maps and documents too. The PDFKit tab lists the documents meant to be sent, and the MapKit tab lists the places and routes. Use `swift run Playground --pdfkit` or `swift run Playground --mapkit` to start on a tab. Requests and coordinates are local and no model key is needed. Map tiles need internet access.\n\nThe playground acts as the host app. It registers a `CopyToClipboard` action that really copies, and shows every other event, such as a follow-up request, without acting on it.\n\nIn your app, give the model ``AppleDocument/prompt`` and the request on your server, then stream the returned program to ``AppleDocument/consume(_:)``. Give the model verified data for facts such as prices, availability and coordinates.\n\n"+sections.join("\n\n"))
 const signatures = prompt.split("\n").filter(line=>line.includes(" — "))
 write("Components", "# Component reference\n\nUse these "+signatures.length+" signatures in your OpenUI Lang program. Arguments are positional.\n\n## Choosing a component library\n\nUse the Apple catalog when generating responses. The renderer uses the official OpenUI Lang parser. Component signatures belong to the selected library.\n\nStack supports children, row or column direction and gap. Buttons groups native buttons. TextContent renders selectable plain text in three sizes. Web layout options such as wrap and justify, Markdown styling and Tabs are outside this catalog. Form, Input, Select, Table and BarChart use the Apple signatures below.\n\nTry this program in the inspector. The first text appears before the final statement arrives.\n\n"+fence('$n = 1\nroot = Stack([body, Metric("Copies", $n), actions], "column", "s")\nbody = TextContent("Prints", "large")\nactions = Buttons([Button("Add", @Set($n, $n + 1))], "row")')+"\n\n"+signatures.map(line=>{
   const [signature, description] = line.split(" — ")
@@ -58,8 +40,16 @@ write("Streaming", [
   "Bind an input to a declared string. The optional rules object uses OpenUILang validators. Try required, email, minLength or maxLength. Invalid input appears inline and in ``AppleDocument/errors`` after the stream ends.",
   fence('$email = ""\nroot = Input("Email", $email, {required: true, email: true})'),
   "## Preserve state",
-  "Use the same variable in multiple controls to synchronize them. A declaration fills a pristine value while explicit edits win over later defaults. Literal inputs have local state tied to the control path. Changes to the program structure can change that path.",
+  "Use the same variable in multiple controls to synchronize them. A declaration fills a pristine value while explicit edits win over later defaults. A control without a binding keeps its own value under its statement name, so it survives later chunks and edits that leave the statement in place.",
   fence('$count = 0\nroot = Card([meter, add, clear])\nmeter = Progress($count)\nadd = Button("Add ten", @Set($count, $count < 100 ? $count + 10 : 100))\nclear = Button("Reset", @Reset($count))'),
+  "## Apply an edit from the model",
+  "A follow-up such as “add a cleaning fee” does not need a new answer. Ask the model for only the statements that change and pass them to ``AppleDocument/applyPatch(_:)``. A statement with a new value replaces the old one, a new name is added and `name = null` removes a statement. Values the person already entered stay in place, and so do the controls showing them.",
+  fence('cleaning = Checkbox("Professional cleaning · $120", $cleaning)\n$cleaning = false\nrooms = Form([walls, carpet, keys, kitchen, cleaning])'),
+  "Patches use the same merge as the reference implementation, so a backend that already produces OpenUI Lang edits works unchanged.",
+  "## Respond to buttons",
+  "Buttons run `@Set`, `@Reset` and `@Run` locally. Every other step becomes a ``HostAction`` delivered to the handler you pass to the document. Each event carries the step in ``HostAction/request`` and, as the OpenUI Lang specification requires, the name and values of the form the button belongs to. Give a `Form` a name to group its fields. ``HostAction/json`` holds the event in the shape the specification defines, ready to send back to your server.",
+  "```swift\nlet copy = CustomAction(\"CopyToClipboard\", parameters: [\"text\"], description: \"Copies text to the clipboard\")\nlet model = try AppleDocument(components: [], tools: [], actions: [copy]) { event in\n    switch event.request {\n    case .custom(\"CopyToClipboard\", let params):\n        copyText(from: params)\n    case .continueConversation(let message, _):\n        send(message, form: event.formStateJSON)\n    case .openURL(let url):\n        review(url)\n    case .custom:\n        break\n    }\n}\n```",
+  "Register a ``CustomAction`` for each step your app performs, such as copying text or adding a calendar event. The document describes the action to the model in ``AppleDocument/prompt`` and rejects steps nobody registered.",
   "## Diagnose incomplete answers",
-  "Inspect ``AppleDocument/errors`` after the final chunk. Check unresolved references, field types and table widths. The renderer limits each tree to 512 leaf controls and 1,024 total nodes. Register typed query and mutation handlers with \x60\x60AppleTool\x60\x60. Inspect pendingTools and toolFailures, and call retryQueries() to retry reads. Writes require a new press. By default only local @Set and @Reset plans run. Register a host handler to receive @OpenUrl and @ToAssistant events."
+  "Inspect ``AppleDocument/issues`` after the final chunk. Each ``Issue`` has the specification’s error code, such as `unknown-component` or `tool-not-found`, and the statement it belongs to. ``AppleDocument/errors`` gives the same list as readable lines. Check unresolved references, field types and table widths. The renderer limits each tree to 512 leaf controls and 1,024 total nodes. Register typed query and mutation handlers with \x60\x60AppleTool\x60\x60. Inspect pendingTools and toolFailures, and call retryQueries() to retry reads. Writes require a new press. By default only local @Set and @Reset plans run. Register a host handler to receive @OpenUrl and @ToAssistant events."
 ].join("\n\n"))

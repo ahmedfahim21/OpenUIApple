@@ -141,18 +141,22 @@ const systemPrompt = generateSystemPrompt({ library });
 
 ## Choose which actions to handle
 
-Buttons can update the local store with `@Set` and `@Reset`. To request a follow-up or open a link, register a handler. Your app decides whether to act on the request. No link opens automatically. Use an allowlist before presenting URLs. Only explicitly registered tools can execute.
+Buttons update the local store with `@Set` and `@Reset` without asking your app. To request a follow-up, open a link or run an action of your own, pass a handler. Your app decides whether to act. No link opens automatically, so check URLs against an allowlist before presenting them.
 
 ```swift
 let model = try AppleDocument(components: []) { event in
-    switch event {
+    switch event.request {
     case .continueConversation(let message, _):
-        print("Review follow-up", message)
+        print("Review follow-up", message, event.formStateJSON)
     case .openURL(let url):
         print("Review destination", url)
+    case .custom(let name, let params):
+        print("Run", name, params)
     }
 }
 ```
+
+Each event includes the values of the form its button belongs to, and ``HostAction/json`` gives the whole event in the shape the OpenUI Lang specification defines. To let the model call an action of your own, such as copying an invoice summary, register a ``CustomAction``. See <doc:Streaming> for details.
 
 ## Connect data and actions
 
@@ -164,7 +168,7 @@ Read ``AppleDocument/pendingTools`` to show progress and ``AppleDocument/toolFai
 
 ## Optional playground
 
-The repository includes a standalone Mac app with 16 examples. Only the OpenUIApple library belongs in your target.
+The repository includes a standalone Mac app with 14 examples, from a freelance invoice to a delivery run. Only the OpenUIApple library belongs in your target.
 
 @Image(source: "Studio.png", alt: "The Mac playground showing podcast metrics for the selected week.")
 
@@ -174,10 +178,10 @@ cd OpenUIApple
 swift run Playground
 ```
 
-Choose Studio metrics and switch from Week to Month. Drag the slider and watch the gauge update. Press Replay to stream the example again. Press Command-I to inspect the source and live state.
+Choose Freelance invoice and raise the design hours. The line, subtotal and VAT update together. Choose Copy summary and paste it anywhere. Press Command-R to stream the example again and Command-I to inspect the source, the live state and the last host event.
 
 The playground streams local example programs. No model key is required. Map tiles need an internet connection.
 
 ## Next steps
 
-See <doc:Streaming> to replace the local chunks with a network response, or run the Registration form in <doc:Examples> to test a fillable document.
+See <doc:Streaming> to replace the local chunks with a network response, or open Freelance invoice in <doc:Examples> to test a fillable document.

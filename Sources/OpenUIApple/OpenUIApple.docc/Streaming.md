@@ -40,7 +40,7 @@ root = Input("Email", $email, {required: true, email: true})
 
 ## Preserve state
 
-Use the same variable in multiple controls to synchronize them. A declaration fills a pristine value while explicit edits win over later defaults. Literal inputs have local state tied to the control path. Changes to the program structure can change that path.
+Use the same variable in multiple controls to synchronize them. A declaration fills a pristine value while explicit edits win over later defaults. A control without a binding keeps its own value under its statement name, so it survives later chunks and edits that leave the statement in place.
 
 ```
 $count = 0
@@ -50,6 +50,40 @@ add = Button("Add ten", @Set($count, $count < 100 ? $count + 10 : 100))
 clear = Button("Reset", @Reset($count))
 ```
 
+## Apply an edit from the model
+
+A follow-up such as “add a cleaning fee” does not need a new answer. Ask the model for only the statements that change and pass them to ``AppleDocument/applyPatch(_:)``. A statement with a new value replaces the old one, a new name is added and `name = null` removes a statement. Values the person already entered stay in place, and so do the controls showing them.
+
+```
+cleaning = Checkbox("Professional cleaning · $120", $cleaning)
+$cleaning = false
+rooms = Form([walls, carpet, keys, kitchen, cleaning])
+```
+
+Patches use the same merge as the reference implementation, so a backend that already produces OpenUI Lang edits works unchanged.
+
+## Respond to buttons
+
+Buttons run `@Set`, `@Reset` and `@Run` locally. Every other step becomes a ``HostAction`` delivered to the handler you pass to the document. Each event carries the step in ``HostAction/request`` and, as the OpenUI Lang specification requires, the name and values of the form the button belongs to. Give a `Form` a name to group its fields. ``HostAction/json`` holds the event in the shape the specification defines, ready to send back to your server.
+
+```swift
+let copy = CustomAction("CopyToClipboard", parameters: ["text"], description: "Copies text to the clipboard")
+let model = try AppleDocument(components: [], tools: [], actions: [copy]) { event in
+    switch event.request {
+    case .custom("CopyToClipboard", let params):
+        copyText(from: params)
+    case .continueConversation(let message, _):
+        send(message, form: event.formStateJSON)
+    case .openURL(let url):
+        review(url)
+    case .custom:
+        break
+    }
+}
+```
+
+Register a ``CustomAction`` for each step your app performs, such as copying text or adding a calendar event. The document describes the action to the model in ``AppleDocument/prompt`` and rejects steps nobody registered.
+
 ## Diagnose incomplete answers
 
-Inspect ``AppleDocument/errors`` after the final chunk. Check unresolved references, field types and table widths. The renderer limits each tree to 512 leaf controls and 1,024 total nodes. Register typed query and mutation handlers with ``AppleTool``. Inspect pendingTools and toolFailures, and call retryQueries() to retry reads. Writes require a new press. By default only local @Set and @Reset plans run. Register a host handler to receive @OpenUrl and @ToAssistant events.
+Inspect ``AppleDocument/issues`` after the final chunk. Each ``Issue`` has the specification’s error code, such as `unknown-component` or `tool-not-found`, and the statement it belongs to. ``AppleDocument/errors`` gives the same list as readable lines. Check unresolved references, field types and table widths. The renderer limits each tree to 512 leaf controls and 1,024 total nodes. Register typed query and mutation handlers with ``AppleTool``. Inspect pendingTools and toolFailures, and call retryQueries() to retry reads. Writes require a new press. By default only local @Set and @Reset plans run. Register a host handler to receive @OpenUrl and @ToAssistant events.

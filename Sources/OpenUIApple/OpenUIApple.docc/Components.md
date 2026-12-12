@@ -1,6 +1,6 @@
 # Component reference
 
-Use these 29 signatures in your OpenUI Lang program. Arguments are positional.
+Use these 30 signatures in your OpenUI Lang program. Arguments are positional.
 
 ## Choosing a component library
 
@@ -51,10 +51,10 @@ Card(children: Component[])
 
 ## Form
 
-Stack of editable controls.
+Stack of editable controls. A name groups their values in host events.
 
 ```
-Form(children: Component[])
+Form(children: Component[], name: string)
 ```
 
 ## Row
@@ -175,6 +175,14 @@ Short exclusive choices.
 
 ```
 Segmented(label: string, options: string[], value: $binding<string>)
+```
+
+## DatePicker
+
+Calendar day as YYYY-MM-DD.
+
+```
+DatePicker(label: string, value: $binding<string>)
 ```
 
 ## Slider

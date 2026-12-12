@@ -26,9 +26,13 @@ The document belongs to your app. You decide where to display it, which data to 
 
 ## Choose a starting point
 
-- Explore an answer. Open <doc:Examples> to compare 16 requests with the programs and native controls they produce. The sample Mac app replays saved responses without credentials.
+- Explore an answer. Open <doc:Examples> to try 14 everyday requests, such as an invoice, an expense report or a delivery run, with the programs and native controls they produce. The sample Mac app replays saved responses without credentials.
 - Build a view. Follow <doc:GettingStarted> to install the package and show an interactive checklist in AppKit or SwiftUI.
 - Connect a model. Use <doc:Components> to choose the right signatures, then follow <doc:Streaming> to deliver text and preserve edits.
+
+## Conformance
+
+The package runs the OpenUI Lang 1.0 conformance fixtures in its test suite. Programs stream through ``AppleDocument`` and interaction cases click and type into real AppKit controls. It passes 58 of 59 program cases and all 12 interaction cases. The remaining case, a plain list of actions used as data, fails in the reference parser the package depends on and is tracked as a known issue.
 
 ## Where the answer can go
 
@@ -71,4 +75,10 @@ A companion app could show “Confirm the ryokan” from Trip checklist. Read th
 - ``AppleCatalog``
 - ``AppleTool``
 - ``HostAction``
+- ``CustomAction``
 - ``NativeComponent``
+
+### Diagnose problems
+
+- ``Issue``
+- ``RegistrationError``
