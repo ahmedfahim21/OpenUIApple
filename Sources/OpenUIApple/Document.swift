@@ -105,7 +105,7 @@ struct Block {
         case "Table": return ([self["headers"]] + self["rows"].array).map { $0.array.map(\.text).joined(separator: "   |   ") }
         case "SoundHeader": return [self["text"].text, label]
         case "Divider": return ["────────────────────────"]
-        case "Select", "Segmented", "Slider", "Stepper", "Metric": return [label + "   " + value.text]
+        case "Select", "Segmented", "Slider", "Stepper", "Metric", "DatePicker": return [label + "   " + value.text]
         default: return [self["text"].text]
         }
     }
@@ -730,6 +730,8 @@ public final class AppleDocument {
                 if !block.options.contains(block.value.text) || !block.value.isString || Set(block.options).count != block.options.count {
                     problem(block.type + " needs unique options and a matching value.")
                 }
+            case "DatePicker" where !block.value.isString || CalendarDay.date(block.value.text) == nil:
+                problem("DatePicker needs a YYYY-MM-DD value.")
             case "Slider", "Stepper":
                 if let range = block.bounds, let n = block.value.number, range.contains(n) { break }
                 problem(block.type + " needs min < max and an in-range value.")

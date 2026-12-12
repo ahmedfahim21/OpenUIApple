@@ -320,6 +320,7 @@ func runInteractions(_ fixture: FixtureCase) async throws -> [String] {
     if case .array(let wantCalls) = expected["toolCalls"], wantCalls != calls {
         diffs.append("toolCalls: expected \(JSON.array(wantCalls)), got \(JSON.array(calls))")
     }
+    if !diffs.isEmpty && !document.errors.isEmpty { diffs.append("document issues: " + document.errors.joined(separator: "; ")) }
     return diffs
 }
 

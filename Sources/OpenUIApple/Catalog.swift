@@ -65,6 +65,7 @@ public enum AppleCatalog {
             Component("Input", "Text entry with optional validation object", label, selection, ("rules","object")),
             Component("Select", "One of the options", label, strings, selection),
             Component("Segmented", "Short exclusive choices", label, strings, selection),
+            Component("DatePicker", "Calendar day as YYYY-MM-DD", label, selection),
             Component("Slider", "Continuous numeric range", label, min, max, amount),
             Component("Stepper", "Increment a number by one", label, min, max, amount),
             Component("Button", "Action permitted by the host", label, ("action","ActionExpression")),

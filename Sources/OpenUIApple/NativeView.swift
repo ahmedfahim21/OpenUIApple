@@ -3,6 +3,11 @@ import MapKit
 import OpenUILang
 
 private final class Surface: NSStackView {
+    /// Draws hairlines between rows, as a grouped macOS form does.
+    var separators = false {
+        didSet { needsDisplay = true }
+    }
+
     /// White in light mode and a raised gray in dark mode, resolved for each appearance.
     private static let fill = NSColor(name: nil) { appearance in
         appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua ? NSColor(white: 0.18, alpha: 1) : .white
@@ -11,6 +16,17 @@ private final class Surface: NSStackView {
     override func draw(_ dirtyRect: NSRect) {
         Self.fill.setFill()
         NSBezierPath(roundedRect: bounds, xRadius: 18, yRadius: 18).fill()
+        guard separators else { return }
+        NSColor.separatorColor.setFill()
+        let rows = arrangedSubviews.filter { !$0.isHidden }
+        for row in rows.dropLast() {
+            NSRect(x: edgeInsets.left, y: row.frame.minY - spacing / 2 - 0.25, width: bounds.width - edgeInsets.left - edgeInsets.right, height: 0.5).fill()
+        }
+    }
+
+    override func layout() {
+        super.layout()
+        if separators { needsDisplay = true }
     }
 
     override func viewDidChangeEffectiveAppearance() {
@@ -94,7 +110,9 @@ public final class AnswerView: NSScrollView {
                         component.apply(native)
                         row = native
                     } else {
-                        let native = rows[node.key] as? NativeRow ?? NativeRow(block, document)
+                        let grouped = NativeRow.groups(block.type, inForm: (parent as? Surface)?.separators == true)
+                        let reused = (rows[node.key] as? NativeRow).flatMap { $0.grouped == grouped ? $0 : nil }
+                        let native = reused ?? NativeRow(block, document, grouped: grouped)
                         native.update(block)
                         row = native
                     }
@@ -104,12 +122,17 @@ public final class AnswerView: NSScrollView {
                     group.distribution = type == "Row" ? .fillEqually : .fill
                     group.alignment = type == "Row" ? .centerY : .leading
                     group.spacing = spacing
-                    if type == "Card" || type == "Form" {
+                    if type == "Card" {
                         group.edgeInsets = NSEdgeInsets(top: 18, left: 20, bottom: 18, right: 20)
+                    } else if type == "Form", let surface = group as? Surface {
+                        surface.separators = true
+                        group.spacing = 1
+                        group.edgeInsets = NSEdgeInsets(top: 4, left: 18, bottom: 4, right: 18)
                     }
                     mount(children, in: group)
                     row = group
                 }
+                if let previous = rows[node.key], previous !== row { previous.removeFromSuperview() }
                 next[node.key] = row
                 if case .leaf(let block) = node { row.identifier = NSUserInterfaceItemIdentifier(block.id) }
                 if parent.arrangedSubviews.count <= i || parent.arrangedSubviews[i] !== row {
@@ -270,26 +293,56 @@ final class Grid: NSScrollView, NSTableViewDataSource, NSTableViewDelegate {
     }
 }
 
+/// Calendar days travel as `YYYY-MM-DD` strings in a fixed Gregorian calendar, independent of the Mac's locale and time zone.
+enum CalendarDay {
+    static let formatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.calendar = Calendar(identifier: .gregorian)
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = TimeZone(identifier: "UTC")
+        formatter.dateFormat = "yyyy-MM-dd"
+        formatter.isLenient = false
+        return formatter
+    }()
+
+    static func date(_ text: String) -> Date? {
+        guard text.wholeMatch(of: #/\d{4}-\d{2}-\d{2}/#) != nil, let date = formatter.date(from: text),
+              formatter.string(from: date) == text else { return nil }
+        return date
+    }
+
+    static func string(_ date: Date) -> String { formatter.string(from: date) }
+}
+
 private final class NativeRow: NSStackView, NSTextFieldDelegate {
     private weak var model: AppleDocument?
     private var block: Block
+    /// Laid out as one row of a grouped form: label on the leading edge, control on the trailing edge.
+    let grouped: Bool
     private let caption = NSTextField(wrappingLabelWithString: "")
     private var stepperValue: NSTextField?
     private var control: NSView?
     private var previousBars: [String] = []
+    private static let fields: Set<String> = ["Input", "Select", "Segmented", "Checkbox", "Toggle", "Slider", "Stepper", "DatePicker", "Metric"]
 
-    init(_ item: Block, _ model: AppleDocument) {
+    static func groups(_ type: String, inForm: Bool) -> Bool { inForm && fields.contains(type) }
+
+    init(_ item: Block, _ model: AppleDocument, grouped inForm: Bool) {
         self.block = item
         self.model = model
+        grouped = Self.groups(item.type, inForm: inForm)
         super.init(frame: .zero)
-        orientation = .vertical
-        alignment = .leading
-        spacing = 6
+        orientation = grouped ? .horizontal : .vertical
+        alignment = grouped ? .centerY : .leading
+        spacing = grouped ? 16 : 6
+        if grouped { edgeInsets = NSEdgeInsets(top: 9, left: 0, bottom: 9, right: 0) }
         caption.isSelectable = true
-        caption.font = .systemFont(ofSize: item.type == "Heading" ? 25 : 14)
+        caption.font = .systemFont(ofSize: item.type == "Heading" ? 25 : (grouped ? 13 : 14))
         switch item.type {
         case "SoundHeader": control = SoundHeader()
-        case "Checkbox": control = NSButton(checkboxWithTitle: "", target: self, action: #selector(changed))
+        case "Checkbox":
+            if grouped { addArrangedSubview(caption) }
+            control = NSButton(checkboxWithTitle: "", target: self, action: #selector(changed))
         case "Button": control = NSButton(title: "", target: self, action: #selector(changed))
         case "Toggle", "Slider", "Stepper", "Segmented":
             addArrangedSubview(caption)
@@ -303,6 +356,17 @@ private final class NativeRow: NSStackView, NSTextFieldDelegate {
             field.target = self
             field.action = #selector(changed)
             control = field
+        case "DatePicker":
+            addArrangedSubview(caption)
+            let picker = NSDatePicker()
+            picker.datePickerStyle = .textFieldAndStepper
+            picker.datePickerElements = .yearMonthDay
+            picker.calendar = CalendarDay.formatter.calendar
+            picker.timeZone = CalendarDay.formatter.timeZone
+            picker.isBezeled = true
+            picker.target = self
+            picker.action = #selector(changed)
+            control = picker
         case "Divider":
             let line = NSBox()
             line.boxType = .separator
@@ -310,7 +374,8 @@ private final class NativeRow: NSStackView, NSTextFieldDelegate {
         case "Metric":
             addArrangedSubview(caption)
             let value = NSTextField(labelWithString: "")
-            value.font = .monospacedDigitSystemFont(ofSize: 31, weight: .regular)
+            value.font = .monospacedDigitSystemFont(ofSize: grouped ? 15 : 31, weight: .regular)
+            value.alignment = grouped ? .right : .natural
             control = value
         case "Badge":
             caption.textColor = .systemIndigo
@@ -319,6 +384,8 @@ private final class NativeRow: NSStackView, NSTextFieldDelegate {
         case "Input":
             let input = NSTextField()
             input.delegate = self
+            input.bezelStyle = .roundedBezel
+            input.lineBreakMode = .byTruncatingTail
             addArrangedSubview(caption)
             control = input
         case "Select":
@@ -362,23 +429,51 @@ private final class NativeRow: NSStackView, NSTextFieldDelegate {
         case "BarChart": break
         default: control = caption
         }
-        if let stepper = control as? NSStepper {
-            let number = NSTextField(labelWithString: "")
-            number.font = .monospacedDigitSystemFont(ofSize: 31, weight: .regular)
-            let pair = NSStackView(views: [number, stepper])
-            pair.orientation = .horizontal
-            pair.alignment = .centerY
-            pair.spacing = 8
-            stepperValue = number
-            addArrangedSubview(pair)
+        if grouped {
+            layOutGrouped()
+        } else if let stepper = control as? NSStepper {
+            addArrangedSubview(pair(stepper, size: 31))
         } else if let control {
             addArrangedSubview(control)
-            if (!(control is NSButton) || control is NSPopUpButton) && !(control is NSSwitch) {
+            if (!(control is NSButton) || control is NSPopUpButton) && !(control is NSSwitch) && !(control is NSDatePicker) {
                 control.widthAnchor.constraint(equalTo: widthAnchor).isActive = true
             }
         }
     }
     required init?(coder: NSCoder) { nil }
+
+    private func pair(_ stepper: NSStepper, size: CGFloat) -> NSStackView {
+        let number = NSTextField(labelWithString: "")
+        number.font = .monospacedDigitSystemFont(ofSize: size, weight: .regular)
+        let pair = NSStackView(views: [number, stepper])
+        pair.orientation = .horizontal
+        pair.alignment = .centerY
+        pair.spacing = 8
+        stepperValue = number
+        return pair
+    }
+
+    /// Label on the leading edge, control on the trailing edge, like a row in System Settings.
+    private func layOutGrouped() {
+        guard let control else { return }
+        caption.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        caption.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        caption.maximumNumberOfLines = 2
+        let trailing: NSView = (control as? NSStepper).map { pair($0, size: 15) } ?? control
+        trailing.setContentHuggingPriority(.required, for: .horizontal)
+        trailing.setContentCompressionResistancePriority(.required, for: .horizontal)
+        addArrangedSubview(trailing)
+        switch control {
+        case is NSTextField where block.type == "Input":
+            control.widthAnchor.constraint(equalTo: widthAnchor, multiplier: 0.55).isActive = true
+        case is NSSlider:
+            control.widthAnchor.constraint(equalTo: widthAnchor, multiplier: 0.4).isActive = true
+        case is NSPopUpButton:
+            control.widthAnchor.constraint(greaterThanOrEqualToConstant: 160).isActive = true
+        default: break
+        }
+        heightAnchor.constraint(greaterThanOrEqualToConstant: 38).isActive = true
+    }
 
     func update(_ item: Block) {
         block = item
@@ -395,10 +490,16 @@ private final class NativeRow: NSStackView, NSTextFieldDelegate {
         case let toggle as NSSwitch:
             caption.stringValue = item.label
             toggle.state = item.value == .bool(true) ? .on : .off
+        case let picker as NSDatePicker:
+            caption.stringValue = item.label
+            if let date = CalendarDay.date(item.value.text) {
+                if picker.dateValue != date { picker.dateValue = date }
+                picker.isEnabled = true
+            } else { picker.isEnabled = false }
         case let segmented as NSSegmentedControl:
             caption.stringValue = item.label
             caption.isHidden = item.label.isEmpty
-            segmented.controlSize = .large
+            segmented.controlSize = grouped ? .regular : .large
             if item.label.isEmpty { segmented.setAccessibilityLabel(item.options.joined(separator: " or ")) }
             segmented.segmentCount = item.options.count
             for (i, option) in item.options.enumerated() { segmented.setLabel(option, forSegment: i) }
@@ -409,7 +510,7 @@ private final class NativeRow: NSStackView, NSTextFieldDelegate {
             let formatted = value.formatted(.number.precision(.fractionLength(0...2)))
             if let stepperValue {
                 caption.stringValue = item.label
-                caption.textColor = .secondaryLabelColor
+                caption.textColor = grouped ? .labelColor : .secondaryLabelColor
                 stepperValue.stringValue = formatted
             } else {
                 caption.stringValue = item.label + "    " + formatted
@@ -420,7 +521,7 @@ private final class NativeRow: NSStackView, NSTextFieldDelegate {
             number.isEnabled = true
         case let value as NSTextField where item.type == "Metric":
             caption.stringValue = item.label
-            caption.textColor = .secondaryLabelColor
+            caption.textColor = grouped ? .labelColor : .secondaryLabelColor
             value.stringValue = item.value.text
         case is NSBox: break
         case let menu as NSPopUpButton:
@@ -433,7 +534,10 @@ private final class NativeRow: NSStackView, NSTextFieldDelegate {
             menu.isEnabled = !item.options.isEmpty
             menu.setAccessibilityLabel(item.label)
         case let button as NSButton:
-            button.title = item.label
+            if grouped {
+                caption.stringValue = item.label
+                button.setAccessibilityLabel(item.label)
+            } else { button.title = item.label }
             let needsHost = item.action?.steps.contains { step in
                 switch step { case .openURL, .continueConversation, .custom: return true; default: return false }
             } == true
@@ -446,7 +550,7 @@ private final class NativeRow: NSStackView, NSTextFieldDelegate {
         case let field as NSTextField where item.type == "Input":
             caption.stringValue = item.label
             if let problem = item.validation {
-                caption.stringValue += "   ·   " + problem
+                caption.stringValue += grouped ? "\n" + problem : "   ·   " + problem
                 caption.textColor = .systemRed
             } else { caption.textColor = .labelColor }
             field.setAccessibilityLabel(caption.stringValue)
@@ -474,6 +578,8 @@ private final class NativeRow: NSStackView, NSTextFieldDelegate {
                     bar.proportion = value / peak
                     let line = NSStackView(views: [title, bar, number])
                     line.spacing = 14
+                    line.setAccessibilityElement(true)
+                    line.setAccessibilityLabel(label.text + ", " + value.formatted())
                     addArrangedSubview(line)
                     NSLayoutConstraint.activate([
                         title.widthAnchor.constraint(equalTo: widthAnchor, multiplier: 0.32),
@@ -493,6 +599,8 @@ private final class NativeRow: NSStackView, NSTextFieldDelegate {
     @objc private func changed() {
         if let toggle = control as? NSSwitch {
             model?.edit(block.field, .bool(toggle.state == .on))
+        } else if let picker = control as? NSDatePicker {
+            model?.edit(block.field, .string(CalendarDay.string(picker.dateValue)))
         } else if let segments = control as? NSSegmentedControl, block.options.indices.contains(segments.selectedSegment) {
             model?.edit(block.field, .string(block.options[segments.selectedSegment]))
         } else if let number = control as? NSControl, block.type == "Slider" || block.type == "Stepper" {
