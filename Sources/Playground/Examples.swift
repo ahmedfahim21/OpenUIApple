@@ -6,13 +6,13 @@ struct Example: Codable {
         Example(title: "Studio metrics", source: """
         $range = "Week"
         $goal = 80
-        root = Column([title, stats, plots, top])
+        root = Column([title, period, stats, plots, top])
         title = SoundHeader("Listening room", $range == "Week" ? "Podcast analytics    ·    Last 7 days" : "Podcast analytics    ·    Last 30 days")
         stats = Row([Card([listeners]), Card([minutes]), Card([downloads])])
         listeners = Metric("Listeners", $range == "Week" ? "12,480" : "48,612")
         minutes = Metric("Listening time", $range == "Week" ? "648 h" : "2,892 h")
         downloads = Metric("Downloads", $range == "Week" ? "4,286" : "17,640")
-        plots = Row([Card([trend, period]), Card([meter, goal])])
+        plots = Row([Card([trend]), Card([meter, goal])])
         trend = Sparkline("Plays over time", $range == "Week" ? [25, 38, 29, 52, 43, 69, 74] : [10, 27, 21, 38, 32, 49, 45, 32, 61, 57, 77, 83])
         period = Segmented("", ["Week", "Month"], $range)
         meter = Gauge("Listening goal", $goal)
@@ -81,6 +81,17 @@ struct Example: Codable {
         question = Heading("What is a stable sort?")
         hint = Text($show ? "Equal elements keep their original order." : "Think about equal elements.")
         reveal = Button($show ? "Hide answer" : "Reveal answer", @Set($show, !$show))
+        """),
+        Example(title: "Print quote", source: """
+        $copies = 4
+        quote = Query("price", {copies: $copies}, "Calculating…")
+        save = Mutation("saveQuote", {copies: $copies})
+        root = Column([title, Row([Card([count]), Card([total])]), submit, status])
+        title = Heading("Photo prints")
+        count = Stepper("Copies", 1, 20, $copies)
+        total = Metric("Estimated cost", quote)
+        submit = Button("Save quote", @Run(save))
+        status = Text(save.status == "success" ? save.data : "Saved quotes stay in this session.")
         """)
     ]
 }

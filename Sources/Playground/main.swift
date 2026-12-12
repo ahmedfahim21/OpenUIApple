@@ -36,7 +36,7 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
     var dirty = true
 
     override init() {
-        do { document = try AppleDocument() }
+        do { document = try AppleDocument(components: [], tools: PrintQuotes().tools) }
         catch { fatalError("Cannot initialize the component schema: \(error)") }
         super.init()
     }
@@ -165,9 +165,11 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
         document.onChange = { [weak self] in self?.refresh() }
         loadExample()
         if CommandLine.arguments.contains("--examples") {
-            do { try generateExamples() }
-            catch { fatalError("Example verification failed: \(error)") }
-            NSApp.terminate(nil)
+            Task {
+                do { try await generateExamples() }
+                catch { fatalError("Example verification failed: \(error)") }
+                NSApp.terminate(nil)
+            }
             return
         }
         window.makeKeyAndOrderFront(nil)
@@ -257,12 +259,18 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
         dirty = true
         issue.stringValue = timer == nil ? document.errors.first ?? "" : "Streaming  ·  \(document.nodes.count) components"
         issue.textColor = timer == nil ? .systemRed : .secondaryLabelColor
+        if let id = document.toolFailures.keys.sorted().first, let problem = document.toolFailures[id] {
+            issue.stringValue = id + " — " + problem
+        } else if !document.pendingTools.isEmpty {
+            issue.textColor = .secondaryLabelColor
+            issue.stringValue = "Running " + document.pendingTools.sorted().joined(separator: ", ") + "…"
+        }
         issue.toolTip = issue.stringValue
         answer.display(document)
         targets.setEnabled(document.hasMap, forSegment: 2)
         if !document.hasMap && targets.selectedSegment == 2 { targets.selectedSegment = 0 }
         replay.isEnabled = !editor.string.isEmpty
-        export.isEnabled = timer == nil && document.errors.isEmpty && !document.nodes.isEmpty
+        export.isEnabled = timer == nil && document.pendingTools.isEmpty && document.toolFailures.isEmpty && document.errors.isEmpty && !document.nodes.isEmpty
         let state = document.state.sorted { $0.key < $1.key }.map { "\($0.key) = \($0.value)" }
         status.stringValue = "\(timer == nil ? "Ready" : "Streaming")   ·   \(document.nodes.count) nodes   ·   \(document.errors.count) diagnostics"
         let groups = [document.errors, state, document.nodes].filter { !$0.isEmpty }

@@ -3,7 +3,7 @@ import OpenUIApple
 
 extension Studio {
     /// Generate documentation from the same programs that ship in the playground.
-    func generateExamples() throws {
+    func generateExamples() async throws {
         let folder = URL(fileURLWithPath: ".build/gallery", isDirectory: true)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         window.appearance = NSAppearance(named: .aqua)
@@ -33,6 +33,9 @@ extension Studio {
             document.reset()
             for chunk in example.source.split(separator: "\n") { document.push(chunk + "\n") }
             document.finish()
+            for _ in 0..<500 where !document.pendingTools.isEmpty { try await Task.sleep(for: .milliseconds(10)) }
+            precondition(document.pendingTools.isEmpty, "Timed out loading \(example.title)")
+            precondition(document.toolFailures.isEmpty)
             precondition(document.errors.isEmpty, "\(example.title): \(document.errors)")
             window.contentView?.layoutSubtreeIfNeeded()
             precondition(answer.bounds.width > 450, "Missing preview width")
@@ -49,10 +52,14 @@ extension Studio {
             }
             // Online map tiles do not participate in offline documentation captures.
             guard !document.hasMap else { continue }
-            guard let image = answer.bitmapImageRepForCachingDisplay(in: answer.bounds) else {
+            guard let stack = answer.documentView else { throw CocoaError(.fileWriteUnknown) }
+            var frame = answer.bounds
+            frame.size.height = min(frame.height, ceil(stack.bounds.height))
+            if !answer.isFlipped { frame.origin.y = answer.bounds.maxY - frame.height }
+            guard let image = answer.bitmapImageRepForCachingDisplay(in: frame) else {
                 throw CocoaError(.fileWriteUnknown)
             }
-            answer.cacheDisplay(in: answer.bounds, to: image)
+            answer.cacheDisplay(in: frame, to: image)
             guard let bytes = image.representation(using: .png, properties: [:]) else {
                 throw CocoaError(.fileWriteUnknown)
             }
