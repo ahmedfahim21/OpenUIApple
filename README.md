@@ -2,55 +2,57 @@
 
 # OpenUI Apple
 
-A Swift package for rendering streamed OpenUI Lang in macOS apps. Bind AppKit controls, MapKit pins and editable PDFKit forms to one document.
+Native Apple rendering for OpenUI Lang. One streamed answer drives AppKit controls, Swift Charts, fillable PDFs, Apple Maps routes and widgets.
 
-[Developer guide](https://ahmedfahim21.github.io/OpenUIApple/) · [42 components](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/components/) · [20 examples](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/examples/) · [MIT](LICENSE)
-
-“What if we stay another night in Kyoto?” A model can return a budget with a stepper for nights and a switch for the rail pass. Change either and the total updates locally. Ask for a walking tour and Apple Maps plans the real route. Ask about a lease and the PDF comes back with its risky clauses highlighted. Your app chooses which tools the model can use.
+[Guide](https://ahmedfahim21.github.io/OpenUIApple/) · [42 components](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/components/) · [20 examples](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/examples/) · [MIT](LICENSE)
 
 ![A delivery route on Mac and a Live Activity on the iPhone simulator](Sources/OpenUIApple/OpenUIApple.docc/Resources/DeliveryLive.png)
 
-## Choose an Apple destination
+```sh
+git clone https://github.com/ahmedfahim21/OpenUIApple.git && cd OpenUIApple && swift run Playground
+```
 
-The Mac renderer keeps controls, forms and routes connected to one document. A second product lets a widget extension display just the values someone chose to keep.
+No key needed. The playground replays saved answers, or generates fresh ones with your model.
 
-- AppKit and Swift Charts: real `NSStackView`, `NSTableView`, `NSDatePicker`, radio groups, a signature pad and grouped form rows, plus bar, line, area and pie charts, embeddable in any AppKit window or SwiftUI view.
-- Live models: `ChatCompletions` streams from OpenUI Cloud or any OpenAI-compatible endpoint straight into `document.consume`, and `document.cloudPrompt` carries the library to OpenUI Cloud so it can check and repair answers as they stream.
-- PDFKit: the same answer becomes a fillable PDF with radio buttons, multi-line fields and a signature field, or the drawn signature as ink. Charts print as vector graphics, Stamp and Watermark mark the pages, and edits in a `PDFView` flow back with `form.apply()`. `document.annotate(pdf)` highlights quoted clauses in a PDF the person already has.
-- MapKit: `AppleTool.maps()` lets the model name places instead of guessing coordinates. Routes follow Apple Maps directions with real drive or walk times, `nearby` finds points of interest, Area shades a radius, LookAround shows the street, and `snapshotMaps()` prints the map into the PDF.
+## Why this renderer
 
-- WidgetKit and ActivityKit. Link `OpenUIAppleWidgets` to the extension and its host. A small widget shows one metric, a medium widget shows two and an iPhone Live Activity follows a task through completion. [Run the delivery demo](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/#Run-a-Live-Activity).
-- File and app integrations. Freeze reviewed PDF bytes for ShareLink or Shortcuts, preview the file with Quick Look and prepare optional Spotlight metadata. Export a table for Numbers, prepare an unsaved EventKit meeting or offer a selected stop to Maps.
+OpenUI already renders in SwiftUI. This one goes where SwiftUI renderers don’t:
 
-The [device gallery](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/#Where-the-answer-can-go) shows real Mac and simulator captures in device frames. The examples use local data. Your host owns permissions, persistence and device sync.
+- AppKit and Swift Charts. Native stacks, tables, date pickers, radio groups and a signature pad, plus bar, line, area and pie charts. Embeds in any AppKit window or SwiftUI view.
+- PDFKit. Answers become fillable PDFs with signatures, stamps, watermarks and vector charts. Edits in the PDF flow back. `annotate(_:)` highlights clauses in a PDF the person already has.
+- MapKit. The model names places; Apple Maps supplies the coordinates, real walking and driving routes, nearby search and Look Around.
+- WidgetKit and ActivityKit. `OpenUIAppleWidgets` shows chosen metrics in small and medium widgets and follows a task in an iPhone Live Activity. [Run the delivery demo](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/#Run-a-Live-Activity).
+- Files and apps. Hand reviewed PDFs to ShareLink, Shortcuts, Quick Look and Spotlight. Export tables for Numbers, draft EventKit meetings, open stops in Maps.
+
+One `AppleDocument` drives the Mac views. Edit the PDF and the AppKit totals and the map update. The examples use local data; your app owns permissions, persistence and sync.
 
 ## Spec coverage
 
-The test suite runs the OpenUI Lang 1.0 conformance fixtures through the real renderer: 58 of 59 program cases, and 12 of 12 interaction cases clicked and typed into AppKit controls. The remaining case fails in the reference Swift parser and is tracked as a known issue. Incremental edits (`applyPatch`), spec-shaped host events with form state, custom actions and validation rules are all supported.
+58 of 59 OpenUI Lang 1.0 program fixtures and 12 of 12 interaction fixtures pass, clicked and typed into real AppKit controls. The one failure is in the upstream Swift parser and is tracked as a known issue. Incremental edits, spec-shaped host events, custom actions and validation are supported.
 
-## Install with Swift Package Manager
-
-Requires macOS 14 or later and a Swift 6.4 toolchain. In Xcode 27 choose File → Add Package Dependencies, paste the URL and select the `main` branch. Link the `OpenUIApple` library to your target. The optional Playground executable stays separate.
-
-```
-https://github.com/ahmedfahim21/OpenUIApple.git
+```sh
+swift test --filter ConformanceTests
 ```
 
-In `Package.swift`, add this to the package dependencies.
+## Live models
+
+`ChatCompletions` streams from OpenUI Cloud or any OpenAI-compatible endpoint straight into `document.consume`. Send `document.cloudPrompt` to Cloud and it checks and repairs answers against this library as they stream. Failures throw `ModelError`; what arrived stays on screen. Run end to end with Claude Opus 5.5 and Sarvam’s `glm5.3-flash`.
+
+## Install
+
+macOS 14+, Swift 6.4 (Xcode 27). Add the package, then link the `OpenUIApple` product.
 
 ```swift
 .package(url: "https://github.com/ahmedfahim21/OpenUIApple.git", branch: "main")
 ```
 
-Add the library to your target dependencies and commit your app’s `Package.resolved` to keep builds reproducible.
-
 ```swift
 .product(name: "OpenUIApple", package: "OpenUIApple")
 ```
 
-## Render a streamed answer
+## Quick start
 
-Keep the controller alive in your window. The example uses three local chunks, so you can try it without a model or API key.
+Three local chunks, no model needed. For a network stream, pass text chunks to `document.consume(_:)`.
 
 ```swift
 import AppKit
@@ -82,68 +84,52 @@ final class AnswerController: NSViewController {
 }
 ```
 
-For a network stream, pass decoded text chunks to `document.consume(_:)`. The [guide](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/gettingstarted/) shows how to embed this controller in SwiftUI, handle errors and register typed queries and mutations.
+The [guide](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/gettingstarted/) covers SwiftUI hosting, errors, queries, mutations and [streaming from a model](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/gettingstarted/#Stream-from-a-model).
 
-## Work with the same answer across views
+## One answer, every view
 
-- Keep edits while the rest of a form streams in. The library uses the official OpenUILang parser and evaluator.
-- Apply a follow-up edit from the model with `document.applyPatch(_:)`. Values the person entered stay put.
-- Handle buttons in your app. Each `HostAction` carries the request and the values of its form, and `event.json` is the event in the spec’s shape. Register a `CustomAction`, such as copying an invoice summary, to let the model call your code.
-- Show a document’s locations in `AnswerMap` without asking the model for another response.
-- Create `let form = try document.makeForm()` and display `form.pdf` in PDFKit. Call `form.apply()` to validate edits and update dependent values together. Export an independent [fillable PDF](docs/signup.pdf) with `try document.pdf()`.
+- Edits survive while the rest of the answer streams in.
+- `applyPatch(_:)` applies the model’s follow-up edits without touching what the person typed.
+- Buttons reach your app as `HostAction`, with form values and the spec’s event JSON. Register a `CustomAction` to let the model call your code.
+- `AnswerMap` shows the answer’s places. `makeForm()` shows it as an editable PDF; `form.apply()` brings edits back.
+- `pdf()` exports an independent [fillable PDF](docs/signup.pdf) that opens in Safari on iPhone and iPad. The [device gallery](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/#Where-the-answer-can-go) shows real captures.
 
-## Where it runs
+## Playground
 
-The renderer targets macOS 14+. Open the exported registration PDF in Safari on iPhone or iPad. See the [device guide](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/#Where-the-answer-can-go).
+| Tab | Shows |
+|---|---|
+| AppKit | All 20 examples. Press a button to see the host event (Command-I). |
+| PDFKit | Invoice with a PAID stamp, lease with highlights, sign-up with a signature, expense report, trip pack with a printed map, bike return, catering order. |
+| MapKit | Walking tour, delivery run with drive times, pharmacy nearby, apartment shortlist with Look Around. Needs internet. |
+| WidgetKit | Small and medium layouts; saves Widget.json for the [Watch sample](Examples/Watch). |
+| ActivityKit | Lock Screen preview; the [iOS example](Examples/Delivery) runs a real Live Activity. |
+| EventKit | An unsaved meeting draft across four time zones, exported as .ics. |
+| Charts | Plots the numeric columns of the current table; exports CSV. |
+| Quick Look | Opens the current PDF for review. |
 
-## Optional Mac playground
-
-The sample app lets you inspect source, state and diagnostics alongside the rendered result. It replays local examples without a key, and streams from a real model when you give it one. Map tiles require internet access.
-
-```sh
-git clone https://github.com/ahmedfahim21/OpenUIApple.git
-cd OpenUIApple
-swift run Playground
-```
-
-Choose a tab to browse its examples. Press Command-I to inspect the request and program or Command-R to replay the stream.
-
-- AppKit lists all 20 examples. Try Spending trend for Swift Charts, Bill split or Meeting planner, then press a button to see the host event in the inspector.
-- PDFKit lists the documents, each showing a different capability: Freelance invoice (PAID stamp), Lease review (highlights in an existing PDF), Volunteer sign-up (radio buttons and a signature), Expense report (DRAFT watermark and a chart) and Kyoto trip pack (three pages with a printed map). Run `swift run Playground --pdfkit` to start there.
-- MapKit lists Walking tour (walking directions), Delivery run (drive time per stop), Pharmacy nearby (search within a radius) and Apartment shortlist (Look Around). They ask Apple Maps, so they need internet. Run `swift run Playground --mapkit` to start there.
-
-- WidgetKit previews the small and medium layouts and saves Widget.json. Open the [Watch sample](Examples/Watch) with that file.
-- ActivityKit previews the Lock Screen content and exports its state. The [iOS example](Examples/Delivery) runs a real Live Activity.
-- EventKit builds an unsaved draft with four local times and exports an .ics file.
-- Charts plots numeric columns from the current table. Use answer exports the rows as CSV.
-- Quick Look opens the current PDF for review. Return to PDFKit to edit form fields.
-
-### Stream from a real model
-
-Switch the toolbar from Saved to Live and each example you pick is generated afresh by your model, streaming into whichever tab is open. Generate (Command-R) asks again, the Ask field takes your own request, and answers are kept for the session so switching back costs nothing. Saved replays the recorded answers, offline.
-
-Choose a model in Settings (Command-Comma): OpenUI Cloud, which checks each answer against this library and repairs it as it streams, or any OpenAI-compatible endpoint, including a local Ollama or LM Studio server. Test Connection checks it. Keys are saved in your Keychain, never in the repository. Environment variables work too, for scripts and CI:
+Switch the toolbar from Saved to Live to generate each example with your model. Every example sends its request with the facts a person would give, so answers come back complete. Pick a model in Settings (Command-Comma): OpenUI Cloud, or any OpenAI-compatible endpoint, including local Ollama or LM Studio. Keys live in your Keychain.
 
 ```sh
-# OpenUI Cloud: validates each answer against this library and repairs it as it streams
-THESYS_API_KEY=sk-th-... swift run Playground
-
-# Any OpenAI-compatible provider, or a local model with no key
-OPENAI_API_KEY=sk-... OPENAI_MODEL=gpt-4.1-mini swift run Playground
-OPENAI_BASE_URL=http://localhost:11434/v1 OPENAI_MODEL=llama3.2 swift run Playground
+THESYS_API_KEY=sk-th-... swift run Playground                                    # OpenUI Cloud
+OPENAI_API_KEY=sk-... OPENAI_MODEL=gpt-4.1-mini swift run Playground             # OpenAI-compatible
+OPENAI_BASE_URL=http://localhost:11434/v1 OPENAI_MODEL=llama3.2 swift run Playground  # local, no key
+swift run Playground --example "Lease review" --ask ""                           # one example, live
 ```
 
-Settings win over the environment once you edit them. `OPENUI_MODEL` picks the Cloud model (default `openai/gpt-5.5`), and `THESYS_API_BASE_URL` points at another Gateway origin (default `https://api.thesys.dev`; the API lives under `/v1`). `--ask "Split a 96 dollar dinner three ways"` starts in Live with that request. Without a model, Live opens Settings and says what is missing. A refused key or a cut-off answer is shown in red, never replaced by the saved answer.
+`OPENUI_MODEL` sets the Cloud model (default `openai/gpt-5.5`). `THESYS_API_BASE_URL` points at another Gateway. `--pdfkit` and `--mapkit` start on a tab. A refused key or cut-off answer shows in red, never replaced by a saved answer.
 
-![OpenUI Apple playground](Sources/OpenUIApple/OpenUIApple.docc/Resources/StudioMac.png)
+## For coding agents
 
-## Use the docs with a coding agent
-
-Choose Setup for agents on a [guide page](https://ahmedfahim21.github.io/OpenUIApple/) and paste the instructions into Claude Code, Codex or Cursor. Copy Markdown copies the current article. Open sends a question and the public page link to your chosen assistant. Browse the [text index](https://ahmedfahim21.github.io/OpenUIApple/llms.txt) for all pages.
+Each [guide page](https://ahmedfahim21.github.io/OpenUIApple/) has Setup for agents, Copy Markdown and Open in your assistant. All pages: [llms.txt](https://ahmedfahim21.github.io/OpenUIApple/llms.txt).
 
 ## Verify
 
-Run `bash scripts/check-extensions.sh` with the iOS, watchOS and visionOS simulator SDKs to type-check the widget product and both iPhone example targets. Run `bash scripts/check.sh` to build in release mode, test the renderer and the conformance fixtures, and type-check the guide against the locked dependencies. Run `swift test` for a shorter feedback loop, or `swift test --filter ConformanceTests` for the spec suite alone. Run `bash scripts/sync-fixtures.sh` after updating the OpenUI dependency to copy its fixtures. Run `swift run Playground --examples` on a Mac with a graphical session and internet to replay every sample, check every lease quote and map result, and regenerate the gallery in `.build/gallery`. For native window captures on macOS 14.4 or later, run `swift run Playground --gallery --capture .build/light --light` and repeat with `.build/dark --dark`. Keep the playground in front until it closes. Run `bash scripts/docs.sh` with Xcode 27 and Node 22.15+ to build the DocC site and assistant indexes.
+- `bash scripts/check.sh`: release build, tests, conformance fixtures and a type-check of the guide.
+- `bash scripts/check-extensions.sh`: type-checks the widget product and the iPhone examples (iOS, watchOS and visionOS simulator SDKs).
+- `swift run Playground --examples`: replays every example, checks every lease quote and map result, and rebuilds the gallery. Needs a graphical session and internet.
+- `swift run Playground --gallery --capture .build/light --light`: native window captures (macOS 14.4+); repeat with `.build/dark --dark`. Keep the window in front until it closes.
+- `bash scripts/docs.sh`: builds the DocC site (Xcode 27, Node 22.15+).
+- `bash scripts/sync-fixtures.sh`: copies the spec fixtures after an OpenUI update.
 
 ---
 

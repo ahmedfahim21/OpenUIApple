@@ -69,6 +69,8 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
     var liveRun: UUID?
     /// Whether the editor holds a live answer rather than an example.
     var liveAnswer = false
+    /// Whether that answer is for a typed request, so no example's attached document applies.
+    var liveTyped = false
     var liveError: String?
     var streaming: Bool { timer != nil || live != nil }
 
@@ -251,6 +253,17 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
         }) {
             targets.selectedSegment = index
             switchTarget()
+        }
+        if let i = CommandLine.arguments.firstIndex(of: "--example") {
+            let title = i + 1 < CommandLine.arguments.count ? CommandLine.arguments[i + 1] : ""
+            guard let index = Example.all.firstIndex(where: { $0.title == title }), visibleSamples.contains(index) else {
+                let names = visibleSamples.map { Example.all[$0].title }.joined(separator: ", ")
+                FileHandle.standardError.write(Data("--example needs one of: \(names)\n".utf8))
+                exit(1)
+            }
+            sample = index
+            loadExample()
+            selectSidebarRow()
         }
         window.makeKeyAndOrderFront(nil)
         if let i = CommandLine.arguments.firstIndex(of: "--ask") {
@@ -436,7 +449,7 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
                 issue.stringValue = ""
                 if canExport && (destination != .preview || !dirty) { showDestination() }
             case .pdf:
-                issue.stringValue = Example.all[sample].attachment != nil && !liveAnswer
+                issue.stringValue = Example.all[sample].attachment != nil && !liveTyped
                     ? "The lease with the answer’s highlights. Hover a mark or open a note to read it."
                     : "Edit the shaded fields, then choose Apply Changes to refresh the PDF."
             case .map:
@@ -448,7 +461,7 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
         }
         if (!pdf.isHidden || destination == .preview) && dirty {
             do {
-                if let attachment = Example.all[sample].attachment, drafts[sample] == nil, !liveAnswer {
+                if let attachment = Example.all[sample].attachment, drafts[sample] == nil, !liveTyped {
                     // Print the reviewed document, then mark the answer's quotes in it.
                     let original = try AppleDocument()
                     original.push(attachment)

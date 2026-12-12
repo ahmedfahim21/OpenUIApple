@@ -38,6 +38,30 @@ struct KitTests {
         try #require(doc.pendingTools.isEmpty)
     }
 
+    // MARK: AppKit layout
+
+    /// A model may write a long value, such as both periods and a share. It wraps inside its card instead of being cut off.
+    @Test func longMetricValuesWrapInsideTheirCard() throws {
+        let long = "12,480 / 48,612 · 25.7%"
+        let doc = try load("""
+        root = Row([Card([Metric("Listeners", "\(long)")]), Card([Metric("Hours", "648 / 2,892 · 22.4%")]), Card([Metric("Short", "4")])])
+        """)
+        #expect(doc.errors.isEmpty)
+        let view = shown(doc)
+        let fields = views(NSTextField.self, in: view)
+        let value = try #require(fields.first { $0.stringValue == long })
+        let short = try #require(fields.first { $0.stringValue == "4" })
+        let card = try #require(value.superview)
+        // The text, measured by its alignment rectangle, stays inside its card, and all of it fits the height it was given.
+        let text = value.alignmentRect(forFrame: value.frame)
+        #expect(text.minX >= -0.5 && text.maxX <= card.bounds.width + 0.5)
+        let needed = value.cell!.cellSize(forBounds: NSRect(x: 0, y: 0, width: value.frame.width, height: .greatestFiniteMagnitude)).height
+        #expect(needed <= value.frame.height + 1)
+        // It took more than one line, while a short value keeps one.
+        #expect(value.frame.height > short.frame.height * 1.5)
+        #expect(value.lineBreakMode == .byWordWrapping)
+    }
+
     // MARK: Swift Charts
 
     @Test func chartsValidateTheirSeries() throws {

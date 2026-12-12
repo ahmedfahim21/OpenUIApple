@@ -1,6 +1,6 @@
 # ``OpenUIApple``
 
-A Swift package for rendering streamed OpenUI Lang in macOS apps with AppKit, MapKit and PDFKit, plus a companion product for widgets and Live Activities.
+Render streamed OpenUI Lang as native AppKit, PDFKit and MapKit interfaces, with a companion product for widgets and Live Activities.
 
 @Metadata {
     @DisplayName("OpenUI Apple")
@@ -8,47 +8,46 @@ A Swift package for rendering streamed OpenUI Lang in macOS apps with AppKit, Ma
 
 ## Overview
 
-A dispatcher asks for the order of four Berlin deliveries. The Mac needs a route and drive times. At the first door the driver needs one thing, the next address. Open Delivery run in <doc:Examples> to see how a checkbox changes the remaining parcels and next customer.
+A dispatcher asks for the order of four Berlin deliveries. The Mac shows the route and drive times. At the first door, the driver needs only the next address.
 
 @Image(source: "DeliveryLive.png", alt: "An iMac frame shows the playground’s Berlin route. An iPhone simulator Lock Screen shows Bookshop Mitte as the next delivery.")
 
-The desktop map uses MapKit directions. The iPhone demo uses the same four sample stops locally. The device frames contain actual captures. Your app supplies any synchronization between them.
-
-Start with <doc:GettingStarted> for the Mac renderer, browse <doc:Examples> for all 20 programs or jump to <doc:OpenUIApple#Where-the-answer-can-go> for the iPhone demo and device gallery.
+The map uses MapKit directions; the iPhone runs the same four stops locally. Both are real captures. Your app supplies any sync between them. Tick a stop in Delivery run (<doc:Examples>) and the parcels left and next customer update.
 
 ## Change an answer without another request
 
-“What would an extra night in Kyoto cost?” A travel app could answer with a number. Give the traveler a stepper for nights and a switch for the rail pass, and they can try several plans while the original question is still fresh.
+Ask “What would an extra night in Kyoto cost?” and get more than a number: a stepper for nights, a switch for the rail pass, and a total that updates as you try plans.
 
 @Image(source: "Travel.png", alt: "A $565 Kyoto estimate in the optional playground. The inspector shows the request, the program and the values behind the controls.")
 
-Four nights at $120 plus an $85 pass cost $565. Increase the stay to five nights and the total becomes $685. Turn off the pass and it falls to $600. Each edit updates the bars and the total on the Mac, without another model request.
+Four nights at $120 plus an $85 pass is $565. Five nights is $685. Drop the pass and it’s $600. Every edit updates the chart and total on the Mac, with no new model request.
 
 ## How an answer becomes an interface
 
-Your app tells the model which components it can use. The model returns a short text program in OpenUI Lang. The program describes the controls, their values and the relationships between them. In the travel example, the total depends on three values the traveler can change.
+Your app tells the model which components it can use. The model streams back a short OpenUI Lang program: the controls, their values and how they relate.
 
 @Image(source: "AnswerFlow.svg", alt: "AppleDocument receives OpenUI Lang and combines it with local edits for AppKit controls, MapKit locations and PDFKit forms.")
 
-Keep one ``AppleDocument`` for each answer. As text arrives, it resolves the parts it understands and tells the view what changed. A traveler can adjust the number of nights before the cost chart arrives. The chart reads the updated value when it appears.
+Keep one ``AppleDocument`` per answer. It renders each part as it arrives and keeps the person’s edits, so a traveler can change the nights before the chart appears.
 
-The document belongs to your app. You decide where to display it, which data to provide and whether a button can request an external action. A sign-up sheet can become a PDF with a signature field. A lease can come back with its risky clauses highlighted. A list of museum stops can become a walking route from Apple Maps.
+Your app stays in charge: where the answer shows, what data it gets, and which actions a button may take. The same answer can be a sign-up sheet with a signature field, a lease with its risky clauses highlighted, or a walking route from Apple Maps.
 
 ## Choose a starting point
 
-- Explore an answer. Open <doc:Examples> to try 20 everyday requests, such as an invoice with a PAID stamp, a lease review or a delivery run with drive times, with the programs and native controls they produce. The sample Mac app replays saved responses without credentials.
-- Build a view. Follow <doc:GettingStarted> to install the package and show an interactive checklist in AppKit or SwiftUI.
-- Connect a model. Use <doc:Components> to choose the right signatures, then follow <doc:Streaming> to deliver text and preserve edits.
+- Explore. <doc:Examples> has 20 everyday requests, from an invoice with a PAID stamp to a delivery run with drive times. The playground replays them offline, or generates them live with your model.
+- Build. <doc:GettingStarted> installs the package and shows an interactive checklist in AppKit or SwiftUI.
+- Connect a model. Stream with ``ChatCompletions`` from OpenUI Cloud or any OpenAI-compatible endpoint. <doc:Components> lists the signatures; <doc:Streaming> covers delivery and edits.
+- Go beyond the Mac. <doc:OpenUIApple#Where-the-answer-can-go> runs a Live Activity, saves a widget snapshot for Apple Watch and shares PDFs with iPhone and iPad.
 
 ## Conformance
 
-The package runs the OpenUI Lang 1.0 conformance fixtures in its test suite. Programs stream through ``AppleDocument`` and interaction cases click and type into real AppKit controls. It passes 58 of 59 program cases and all 12 interaction cases. The remaining case, a plain list of actions used as data, fails in the reference parser the package depends on and is tracked as a known issue.
+The test suite runs the OpenUI Lang 1.0 conformance fixtures through the real renderer. 58 of 59 program cases and all 12 interaction cases pass, clicked and typed into AppKit controls. The one failure, a plain list of actions used as data, is in the upstream parser and is tracked as a known issue.
 
 ## Where the answer can go
 
 ### Run a Live Activity
 
-Watch the route progress from the first stop to the last in this silent iPhone simulator recording. The map marks each delivery as complete and the button advances to the next address.
+A silent iPhone simulator recording of the route from first stop to last. Each delivery is marked complete and the button moves to the next address.
 
 @Video(source: "Delivery.mp4", poster: "DeliveryPoster.png", alt: "The driver starts the route and completes all four deliveries in order.")
 
@@ -64,7 +63,7 @@ Use a [Live Activity](https://developer.apple.com/documentation/activitykit) for
 
 @Image(source: "StudioMac.png", alt: "The Studio metrics playground displays plays, listening goals and top episodes inside a MacBook frame.")
 
-A producer comparing episodes needs the full chart. Between recordings, listener and download counts are enough. Change the reporting period in Studio metrics, then read the selected values from the settled document.
+A producer comparing episodes needs the full chart. Between recordings, two counts are enough. Change the period in Studio metrics, then read the chosen values from the settled document.
 
 ```swift
 let entry = try document.widgetEntry(
@@ -91,7 +90,7 @@ The widget product builds independently of AppKit. It targets macOS 14, iOS 17, 
 
 @Image(source: "KyotoDevices.png", alt: "A Kyoto weekend itinerary with its route map in PDFKit on MacBook and Quick Look on iPhone.")
 
-Open [Kyoto weekend](https://ahmedfahim21.github.io/OpenUIApple/kyoto.pdf). The map travels with the file. In your app, wait for directions to finish, call ``AppleDocument/snapshotMaps()``, then create the PDF. The traveler can reopen the saved copy without another route request.
+Open [Kyoto weekend](https://ahmedfahim21.github.io/OpenUIApple/kyoto.pdf). The map travels with the file. Wait for directions, call ``AppleDocument/snapshotMaps()``, then create the PDF. The saved copy reopens with no new route request.
 
 ### Compare apartments and review a lease
 
@@ -118,7 +117,7 @@ Open the [expense report](https://ahmedfahim21.github.io/OpenUIApple/expense.pdf
 
 @Image(source: "SignupDevices.png", alt: "The Riverside cleanup form open in Safari on iPad and iPhone simulators.")
 
-Open the [volunteer form](https://ahmedfahim21.github.io/OpenUIApple/signup.pdf). The sheet includes shift choices, shirt size and a signature line. Changes in a volunteer’s copy stay separate from the live ``AnswerForm``.
+Open the [volunteer form](https://ahmedfahim21.github.io/OpenUIApple/signup.pdf): shift choices, shirt size and a signature line, in Safari with no app. A volunteer’s copy stays separate from the live ``AnswerForm``.
 
 ### Offer a destination or a calendar draft
 
