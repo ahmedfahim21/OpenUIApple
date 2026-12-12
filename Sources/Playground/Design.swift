@@ -29,7 +29,7 @@ extension Studio: NSTableViewDelegate, NSTableViewDataSource {
         sampleList.autoresizingMask = [.width]
         sampleList.columnAutoresizingStyle = .uniformColumnAutoresizingStyle
         scroll.documentView = sampleList
-        let copy = NSButton(title: "  Copy model prompt", target: self, action: #selector(copyPrompt))
+        let copy = NSButton(title: "  Copy model prompt", target: self, action: #selector(copyPrompt(_:)))
         copy.image = NSImage(systemSymbolName: "doc.on.doc", accessibilityDescription: nil)
         copy.imagePosition = .imageLeading
         copy.isBordered = false
@@ -77,9 +77,11 @@ extension Studio: NSTableViewDelegate, NSTableViewDataSource {
         loadExample()
     }
 
-    @objc func copyPrompt() {
+    @objc func copyPrompt(_ sender: NSButton) {
         NSPasteboard.general.clearContents()
-        if !NSPasteboard.general.setString(AppleCatalog.prompt, forType: .string) { NSSound.beep() }
+        let ok = NSPasteboard.general.setString(document.prompt, forType: .string)
+        sender.title = ok ? "  Copied" : "  Copy failed"
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) { sender.title = "  Copy model prompt" }
     }
 
     func highlight() {

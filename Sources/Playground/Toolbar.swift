@@ -1,4 +1,5 @@
 import AppKit
+import QuartzCore
 
 extension Studio: NSToolbarDelegate {
     func toolbarAllowedItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
@@ -18,7 +19,7 @@ extension Studio: NSToolbarDelegate {
         case "play": item.view = replay; item.label = "Replay"
         case "reset":
             item.image = NSImage(systemSymbolName: "arrow.counterclockwise", accessibilityDescription: "Reset")
-            item.action = #selector(loadExample)
+            item.action = #selector(restoreSample)
             item.label = "Reset example"
         case "export": item.view = export; item.label = "Export PDF"
         case "inspector":
@@ -33,6 +34,15 @@ extension Studio: NSToolbarDelegate {
     }
 
     @objc func toggleInspector() {
-        inspectorItem.animator().isCollapsed = !inspectorItem.isCollapsed
+        let collapse = !inspectorItem.isCollapsed
+        if NSWorkspace.shared.accessibilityDisplayShouldReduceMotion || NSApp.currentEvent?.type == .keyDown {
+            inspectorItem.isCollapsed = collapse
+        } else {
+            NSAnimationContext.runAnimationGroup { context in
+                context.duration = 0.2
+                context.timingFunction = CAMediaTimingFunction(name: .easeOut)
+                inspectorItem.animator().isCollapsed = collapse
+            }
+        }
     }
 }

@@ -9,6 +9,24 @@ extension Studio {
         window.appearance = NSAppearance(named: .aqua)
         answer.drawsBackground = true
         answer.backgroundColor = .windowBackgroundColor
+        window.setContentSize(NSSize(width: 930, height: 680))
+        window.contentView?.layoutSubtreeIfNeeded()
+        precondition(answer.bounds.width > 450)
+        window.setContentSize(NSSize(width: 1150, height: 776))
+        editor.string = "root = Text(\"Kept\")"
+        textDidChange(Notification(name: NSText.didChangeNotification))
+        sampleList.selectRowIndexes([1], byExtendingSelection: false)
+        sampleList.selectRowIndexes([0], byExtendingSelection: false)
+        precondition(editor.string == "root = Text(\"Kept\")")
+        restoreSample()
+        play()
+        precondition(!document.nodes.isEmpty && !editor.isEditable)
+        play()
+        precondition(editor.isEditable && document.errors.isEmpty)
+        inspectorItem.isCollapsed = false
+        window.contentView?.layoutSubtreeIfNeeded()
+        precondition(inspectorPane.bounds.width > 250 && answer.bounds.width > 400)
+        inspectorItem.isCollapsed = true
         for (i, example) in Example.all.enumerated() {
             sample = i
             loadExample()

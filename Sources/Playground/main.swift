@@ -3,11 +3,17 @@ import PDFKit
 import OpenUIApple
 
 @MainActor
-final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate {
+final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuItemValidation {
+    func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
+        if menuItem.action == #selector(save) { return export.isEnabled }
+        if menuItem.action == #selector(play) { return replay.isEnabled }
+        return true
+    }
     let document: AppleDocument
     let window = NSWindow(contentRect: .init(x: 0, y: 0, width: 1150, height: 776),
                           styleMask: [.titled, .closable, .resizable, .miniaturizable], backing: .buffered, defer: false)
     var sample = 0
+    var drafts: [Int: String] = [:]
     let speeds = NSPopUpButton()
     let editor = NSTextView()
     let inspector = NSTextView()
@@ -66,6 +72,11 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate {
             edit.addItem(withTitle: title, action: NSSelectorFromString(title == "Select All" ? "selectAll:" : title.lowercased() + ":"), keyEquivalent: key)
         }
         main.addItem(withTitle: "", action: nil, keyEquivalent: "").submenu = edit
+        let actions = NSMenu(title: "Playground")
+        for (name, selector, key) in [("Replay or finish", #selector(play), "r"), ("Toggle inspector", #selector(toggleInspector), "i"), ("Export PDF…", #selector(save), "s")] {
+            actions.addItem(withTitle: name, action: selector, keyEquivalent: key).target = self
+        }
+        main.addItem(withTitle: "", action: nil, keyEquivalent: "").submenu = actions
         NSApp.mainMenu = main
         if CommandLine.arguments.contains("--light") { window.appearance = NSAppearance(named: .aqua) }
         if CommandLine.arguments.contains("--dark") { window.appearance = NSAppearance(named: .darkAqua) }
@@ -160,10 +171,17 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate {
             return
         }
         window.makeKeyAndOrderFront(nil)
-        if CommandLine.arguments.contains("--capture") {
-            print("window=\(window.windowNumber)")
-            fflush(stdout)
-            DispatchQueue.main.asyncAfter(deadline: .now() + 12) { NSApp.terminate(nil) }
+        if let i = CommandLine.arguments.firstIndex(of: "--capture"), i + 1 < CommandLine.arguments.count {
+            Task {
+                do {
+                    guard #available(macOS 14.4, *) else { throw CocoaError(.featureUnsupported) }
+                    try await capture(CommandLine.arguments[i + 1])
+                    NSApp.terminate(nil)
+                } catch {
+                    FileHandle.standardError.write(Data("Capture failed: \(error)\n".utf8))
+                    exit(1)
+                }
+            }
         }
         NSRunningApplication.current.activate(options: [.activateAllWindows])
         NSApp.activate(ignoringOtherApps: true)
@@ -175,13 +193,21 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate {
     @objc func loadExample() {
         sampleList.selectRowIndexes(IndexSet(integer: sample), byExtendingSelection: false)
         window.title = Example.all[sample].title
-        editor.string = Example.all[sample].source
+        editor.string = drafts[sample] ?? Example.all[sample].source
         editor.scrollToBeginningOfDocument(nil)
         editor.undoManager?.removeAllActions()
         apply()
     }
 
-    func textDidChange(_ notification: Notification) { apply() }
+    @objc func restoreSample() {
+        drafts.removeValue(forKey: sample)
+        loadExample()
+    }
+
+    func textDidChange(_ notification: Notification) {
+        drafts[sample] = editor.string
+        apply()
+    }
 
     func apply() {
         highlight()
@@ -199,6 +225,7 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate {
     }
 
     @objc func play() {
+        guard !editor.string.isEmpty else { return }
         if timer != nil {
             document.push(String(remaining))
             stop()
@@ -208,12 +235,16 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate {
         remaining = editor.string[...]
         editor.isEditable = false
         replay.title = "Finish"
-        timer = Timer.scheduledTimer(timeInterval: 0.055, target: self, selector: #selector(tick), userInfo: nil, repeats: true)
+        timer = Timer.scheduledTimer(timeInterval: 0.04, target: self, selector: #selector(tick), userInfo: nil, repeats: true)
         document.reset()
+        // Skip the empty frames before the first visible component.
+        while timer != nil && document.nodes.isEmpty && remaining.count > 0 && editor.string.count - remaining.count < 512 {
+            tick()
+        }
     }
 
     @objc func tick() {
-        let chunk = remaining.prefix([2, 7, 24][speeds.indexOfSelectedItem])
+        let chunk = remaining.prefix([5, 14, 38][speeds.indexOfSelectedItem])
         remaining = remaining.dropFirst(chunk.count)
         document.push(String(chunk))
         if remaining.isEmpty {
@@ -224,7 +255,8 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate {
 
     func refresh() {
         dirty = true
-        issue.stringValue = timer == nil ? document.errors.first ?? "" : ""
+        issue.stringValue = timer == nil ? document.errors.first ?? "" : "Streaming  ·  \(document.nodes.count) components"
+        issue.textColor = timer == nil ? .systemRed : .secondaryLabelColor
         issue.toolTip = issue.stringValue
         answer.display(document)
         targets.setEnabled(document.hasMap, forSegment: 2)
@@ -253,6 +285,7 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate {
     }
 
     @objc func save() {
+        guard export.isEnabled else { return }
         let dialog = NSSavePanel()
         dialog.allowedContentTypes = [.pdf]
         dialog.nameFieldStringValue = "Answer.pdf"
