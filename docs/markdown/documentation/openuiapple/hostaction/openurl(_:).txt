@@ -5,3 +5,9 @@ https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/hostaction/
 An HTTPS URL with a host. Check your domain allowlist before opening it.
 
 case openURL(URL)
+
+## Discussion
+
+A booking button might propose an HTTPS reservation page. Inspect the exact host, path and parameters before presenting it. Decide whether the action needs confirmation.
+
+The document rejects insecure destinations and URLs containing credentials. A permitted scheme alone does not establish trust. Register the handler with [init(components:onAction:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/init(components:onaction:)/).

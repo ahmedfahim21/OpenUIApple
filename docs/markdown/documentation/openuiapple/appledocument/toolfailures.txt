@@ -5,3 +5,15 @@ https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocume
 Failures by statement identifier. A failed query stays failed until explicitly retried or its input changes.
 
 @MainActor var toolFailures: [String : String] { get }
+
+## Discussion
+
+A price service can fail even when the entire program is valid. Look up the affected statement to show an error beside the estimate. Check [errors](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/errors/) separately for malformed controls.
+
+```swift
+if let reason = document.toolFailures["quote"] {
+    print("Could not refresh the estimate", reason)
+}
+```
+
+Review handler error text before displaying it to a customer. Use [retryQueries()](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/retryqueries()/) for failed reads.

@@ -5,3 +5,13 @@ https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocume
 Visible leaf identifiers and component names in display order.
 
 @MainActor var nodes: [String] { get }
+
+## Discussion
+
+Use this list in an inspector to check which controls have appeared so far. A card containing a heading and checkbox contributes two leaves. Removing the checkbox changes the list on the next render.
+
+```swift
+let outline = document.nodes.joined(separator: "\n")
+```
+
+Treat these strings as diagnostics. Use named bindings in [state](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/state/) when another part of the app needs a value.

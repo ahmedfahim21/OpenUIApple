@@ -5,3 +5,9 @@ https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocume
 Creates a document with allowlisted query and mutation handlers.
 
 @MainActor init(components: [[NativeComponent](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/nativecomponent/)], tools registrations: [[AppleTool](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appletool/)], onAction: (([HostAction](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/hostaction/)) -> Void)? = nil) throws
+
+## Discussion
+
+Use this initializer for answers that need a data source. Register the smallest set of operations the current user can access. Two registrations cannot share a tool name.
+
+The Print quote example registers a query to calculate a total and a mutation to save it. Changing the quantity reruns the query. Only a button press requests a save. See [AppleTool](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appletool/) for a typed handler and [Explore the playground](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/examples/) for the program.

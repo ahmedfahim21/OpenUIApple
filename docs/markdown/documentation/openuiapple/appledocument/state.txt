@@ -9,3 +9,14 @@ Current bindings and local fields as JSON-formatted strings keyed by variable na
 ## Discussion
 
 For a checked control bound to `$packed`, `state["$packed"] == "true"`.
+
+Use this snapshot to inspect a selection or restore context in your app. Strings retain their JSON quotation marks. Decode a value before using it as a Swift string.
+
+```swift
+if let day = document.state["$day"] {
+    let selected = try JSONDecoder().decode(String.self, from: Data(day.utf8))
+    print(selected)
+}
+```
+
+A snapshot may include private form data. Send only the fields needed by the receiving service.

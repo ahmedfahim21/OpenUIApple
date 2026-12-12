@@ -5,7 +5,10 @@ const read = path => readFileSync(new URL('../docs/' + path, import.meta.url), '
 const pages = JSON.parse(read('context.json'))
 const index = read('llms.txt')
 const full = read('llms-full.txt')
-assert.ok(pages['documentation/openuiapple'])
+const overview = pages['documentation/openuiapple']
+assert.ok(overview.includes('/documentation/openuiapple/gettingstarted/'))
+assert.ok(overview.includes('AnswerFlow.svg'))
+assert.equal(read('brand.js'), readFileSync(new URL('./brand.js', import.meta.url),'utf8'))
 for (const [key, content] of Object.entries(pages)) {
   assert.equal(read('markdown/' + key + '.txt'), content)
   assert.ok(content.startsWith('# ') && content.includes('/OpenUIApple/' + key + '/'), key)
@@ -13,7 +16,7 @@ for (const [key, content] of Object.entries(pages)) {
   assert.ok(full.includes(content), key)
   assert.doesNotMatch(content, /\[undefined\]|\/private\/tmp\/|\/Users\//)
 }
-for (const name of ['openai', 'claude-color', 'codex-color', 'cursor', 'github']) {
+for (const name of ['openui-apple', 'openai', 'claude-color', 'codex-color', 'cursor', 'github']) {
   const svg = read('icons/' + name + '.svg')
   assert.match(svg, /^<svg /)
   assert.doesNotMatch(svg, /<script|<foreignObject|href=/i)

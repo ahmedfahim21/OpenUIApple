@@ -5,3 +5,15 @@ https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocume
 Creates a live preview. Call [apply()](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answerform/apply()/) to commit PDF edits.
 
 @MainActor func makeForm() throws -> [AnswerForm](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answerform/)
+
+## Discussion
+
+Use a form when a person needs to correct an answer in a PDFView. Keep the returned object until they apply or discard their edits. For a save-only workflow, use [pdf()](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/pdf()/).
+
+```swift
+let form = try document.makeForm()
+preview.document = form.pdf
+applyButton.isHidden = form.fieldCount == 0
+```
+
+If the original answer changes, create another preview before committing. See [Build your first answer](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/gettingstarted/) for a complete review workflow.

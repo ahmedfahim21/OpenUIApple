@@ -5,3 +5,9 @@ https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answermap/m
 Draws ordered route stops as a line, without requesting driving directions.
 
 @MainActor func mapView(_ mapView: MKMapView, rendererFor overlay: MKOverlay) -> MKOverlayRenderer
+
+## Discussion
+
+MapKit invokes this delegate method when a Route adds a polyline. It connects the supplied coordinates in their original order. The line can cross water or buildings.
+
+For navigation, request directions separately in the host app. The Walking tour in [Explore the playground](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/examples/) illustrates the difference between ordered stops and a calculated route.

@@ -5,3 +5,13 @@ https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/applecatalo
 Ordered positional signatures with short descriptions, suitable for a component browser.
 
 static let signatures: [String]
+
+## Discussion
+
+Use these strings to populate a component browser or inspect the exact positional order expected by the Apple library. The first entry begins with the component name and its arguments.
+
+```swift
+for signature in AppleCatalog.signatures { print(signature) }
+```
+
+This list contains the built-in components. For custom registrations, use the configured document’s [specJSON](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/specjson/). See [Component reference](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/components/) for examples.

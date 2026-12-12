@@ -5,3 +5,9 @@ https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/applecatalo
 Instructions and the complete catalog for a text-generating model.
 
 static let prompt: String
+
+## Discussion
+
+Give these instructions to the model alongside your app’s trusted data and a separate user request. For a trip estimate, supply the rates and ask for a control to change the number of nights.
+
+The model returns OpenUI Lang text. Send each new piece to [push(_:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/push(_:)/) and finish once. Use [prompt](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/prompt/) instead when your app registers extra controls, tools or external actions.

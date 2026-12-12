@@ -5,3 +5,14 @@ https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocume
 An ordered library specification to share with your backend. Preserves positional argument order.
 
 @MainActor let specJSON: String
+
+## Discussion
+
+Send this JSON to the prompt generator that serves this particular app. If you register a custom Score control, a server using only the built-in catalog cannot describe that control to the model.
+
+```swift
+let schema = Data(document.specJSON.utf8)
+try schema.write(to: destination, options: .atomic)
+```
+
+Preserve key order when transporting the schema. OpenUI Lang maps arguments to properties by position. Use [prompt](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/prompt/) if your backend accepts plain text instructions.

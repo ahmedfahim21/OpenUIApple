@@ -5,3 +5,15 @@ https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answermap/d
 Frames new locations and preserves the camera when the pins stay unchanged.
 
 @MainActor func display(_ document: [AppleDocument](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/))
+
+## Discussion
+
+Call this from the same change handler that refreshes your [AnswerView](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answerview/). A later chunk can add stops to a route, while an unrelated text change leaves the current zoom intact.
+
+```swift
+answer.display(document)
+map.display(document)
+map.isHidden = !document.hasMap
+```
+
+Passing a reset document removes the previous annotations and route lines.

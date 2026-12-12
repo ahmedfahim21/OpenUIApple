@@ -5,3 +5,14 @@ https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answerform/
 Display this document in a PDFView.
 
 @MainActor let pdf: PDFDocument
+
+## Discussion
+
+Assign this object to the preview and retain the enclosing [AnswerForm](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answerform/). The form tracks exactly which PDF annotations correspond to fields in the live answer.
+
+```swift
+let form = try document.makeForm()
+preview.document = form.pdf
+```
+
+If you save a copy to disk, edits in another app stay in that copy. To commit the in-app preview, call [apply()](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answerform/apply()/) before discarding the form.

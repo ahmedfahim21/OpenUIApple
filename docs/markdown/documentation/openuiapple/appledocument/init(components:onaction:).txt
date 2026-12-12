@@ -9,3 +9,15 @@ Registers typed native components and opts into host events.
 ## Discussion
 
 Invalid or duplicate registrations throw before any program is evaluated. Host events are disabled until the stream finishes and all fields validate.
+
+Pass an empty component array if you only need to receive actions. Inspect each request before opening a destination or forwarding context.
+
+```swift
+let document = try AppleDocument(components: []) { request in
+    if case .openURL(let address) = request {
+        print("Requested host", address.host ?? "unknown")
+    }
+}
+```
+
+For a complete view registration, see [NativeComponent](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/nativecomponent/).

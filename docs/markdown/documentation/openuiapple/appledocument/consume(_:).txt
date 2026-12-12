@@ -9,3 +9,12 @@ Consumes an asynchronous sequence of decoded text chunks with cooperative cancel
 ## Discussion
 
 Use a fresh document for a new answer. A transport failure propagates to the caller and leaves the last partial render visible. Call [reset()](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/reset()/) to discard it.
+
+Strip transport framing such as SSE event names and decode UTF-8 before yielding text. The document reports each change through [onChange](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/onchange/). A clean end calls [finish()](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/finish()/) automatically.
+
+```swift
+try await document.consume(chunks)
+for issue in document.errors { print(issue) }
+```
+
+See [Streaming, bindings and recovery](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/streaming/) for cancellation and recovery.

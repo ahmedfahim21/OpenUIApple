@@ -5,3 +5,15 @@ https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocume
 Compiles the component library and prepares an empty stream. Throws if the schema is invalid.
 
 @MainActor convenience init() throws
+
+## Discussion
+
+Create one document per answer and retain it alongside an [AnswerView](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answerview/). The default configuration supports local bindings and reset actions. It has no external handlers.
+
+```swift
+let document = try AppleDocument()
+document.push("root = Text(\"Hello from AppKit\")")
+document.finish()
+```
+
+Use [init(components:tools:onAction:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/init(components:tools:onaction:)/) to supply host operations. See [Build your first answer](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/gettingstarted/) to connect a controller.

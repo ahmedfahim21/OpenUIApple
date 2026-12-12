@@ -5,3 +5,9 @@ https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answerform/
 An editable PDFKit preview tied to the answer that created it.
 
 @MainActor final class AnswerForm
+
+## Overview
+
+Create a preview with [makeForm()](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/makeform()/) when someone needs to review a generated form before sharing it. The person edits fields in a PDFView and confirms them once. The original window then refreshes its summary from the committed values.
+
+Keep the source document and the preview alive together. Use [fieldCount](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answerform/fieldcount/) to decide whether to show an Apply Changes button. See [Build your first answer](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/gettingstarted/) for the complete review and export sequence.

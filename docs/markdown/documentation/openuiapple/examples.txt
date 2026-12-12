@@ -2,9 +2,11 @@
 
 https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/examples/
 
-Each request below comes with a saved OpenUI Lang response. Run `swift run Playground` in the repository, select an example and press Command-I to compare the request, source and state. Press Command-R to replay the stream. These examples use local data.
+Compare eight requests with the native interfaces they produce.
 
 ## Overview
+
+Each request below comes with a saved OpenUI Lang response. Run `swift run Playground` in the repository, select an example and press Command-I to compare the request, source and state. Press Command-R to replay the stream. These examples use local data.
 
 In your app, give the model [prompt](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/applecatalog/prompt/) and the request on your server, then stream the returned program to [consume(_:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/consume(_:)/). Give the model verified data for facts such as prices, availability and coordinates.
 
@@ -13,6 +15,8 @@ In your app, give the model [prompt](https://ahmedfahim21.github.io/OpenUIApple/
 “Compare this week’s podcast plays with the last 30 days. Which episodes lead?”
 
 Change the reporting period to update all three metrics, the sparkline and the episode rankings. Drag the slider to test the gauge.
+
+![The week view shows 12,480 listeners, listening trends and a goal slider.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/Studio.png)
 
 ```
 $range = "Week"
@@ -37,6 +41,8 @@ bars = BarChart(["Design notes", "After hours", "Field recordings"], $range == "
 “Four nights in Kyoto at $120 a night, plus an $85 rail pass. What if we stay longer?”
 
 The renderer turns the assumptions into controls. Increase Nights from four to five and the total moves from $565 to $685. Turn off the rail pass and it drops to $600. The bars and total use the same bindings, so neither edit needs another model call.
+
+![The request and OpenUI Lang source beside a $565 travel estimate with editable nights and rail pass.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/Travel.png)
 
 ```
 $days = 4

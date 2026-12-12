@@ -5,3 +5,13 @@ https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocume
 Statement identifiers currently waiting for a query or mutation.
 
 @MainActor var pendingTools: Set<String> { get }
+
+## Discussion
+
+Use these identifiers to show progress next to the affected controls. In Print quote, the price appears under the statement `quote`. The handler is named `price`. Compare against the statement name.
+
+```swift
+let estimating = document.pendingTools.contains("quote")
+```
+
+When the operation leaves this set, check [toolFailures](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/toolfailures/) before treating it as successful.

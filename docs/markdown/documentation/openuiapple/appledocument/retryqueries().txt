@@ -5,3 +5,9 @@ https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocume
 Retries failed reads only. A failed write always needs another button press.
 
 @MainActor func retryQueries()
+
+## Discussion
+
+Offer a retry when the connection returns. For example, a failed price lookup can run again without repeating a successful Save quote action. The document keeps successful queries cached when their inputs stay the same.
+
+This method returns immediately during streaming. After you call it, observe [pendingTools](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/pendingtools/) and [toolFailures](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/toolfailures/) from [onChange](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/onchange/).

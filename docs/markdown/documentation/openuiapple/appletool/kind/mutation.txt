@@ -2,4 +2,12 @@
 
 https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appletool/kind/mutation/
 
+Changes data after an explicit action requests the operation.
+
 case mutation
+
+## Discussion
+
+In Print quote, pressing Save quote runs a named mutation. A second press during the same operation cannot start a duplicate write. Later action steps run only if the operation succeeds.
+
+Authorize each write in the handler. Retrying queries leaves failed mutations untouched.

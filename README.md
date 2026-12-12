@@ -1,3 +1,5 @@
+<img src="scripts/icons/openui-apple.svg" width="84" alt="OpenUI Apple logo">
+
 # OpenUI Apple
 
 A Swift package for rendering streamed OpenUI Lang in macOS apps. Bind AppKit controls, MapKit pins and editable PDFKit forms to one document.
@@ -60,7 +62,7 @@ final class AnswerController: NSViewController {
 }
 ```
 
-For a network stream, pass decoded text chunks to `document.consume(_:)`. The [guide](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/) shows how to embed this controller in SwiftUI, handle errors and register typed queries and mutations.
+For a network stream, pass decoded text chunks to `document.consume(_:)`. The [guide](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/gettingstarted/) shows how to embed this controller in SwiftUI, handle errors and register typed queries and mutations.
 
 ## Work with the same answer across views
 
@@ -93,3 +95,7 @@ Choose Setup for agents on a [guide page](https://ahmedfahim21.github.io/OpenUIA
 ## Verify
 
 Run `bash scripts/check.sh` to build in release mode, test the renderer and type-check the guide against the locked dependencies. Run `swift test` for a shorter feedback loop. Run `swift run Playground --examples` on a Mac with a graphical session to replay every sample and regenerate the gallery in `.build/gallery`. Run `bash scripts/docs.sh` with Xcode 27 and Node 22.15+ to build the DocC site and assistant indexes.
+
+---
+
+Built by [Ahmed Fahim](https://ahmedfahim.dev/) · [@ahmedfahim21](https://github.com/ahmedfahim21) · [MIT license](LICENSE)

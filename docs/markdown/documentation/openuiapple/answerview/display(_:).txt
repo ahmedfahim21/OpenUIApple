@@ -5,3 +5,15 @@ https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answerview/
 Call after each change. Preserve the field editor and selection across chunks.
 
 @MainActor func display(_ document: [AppleDocument](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/))
+
+## Discussion
+
+Reuse a single view for the answer. Replacing it on every chunk discards selection and keyboard focus.
+
+```swift
+document.onChange = { [weak document, weak answer] in
+    if let document { answer?.display(document) }
+}
+```
+
+If you connect after a response has already started, call this method once immediately to display the current state.

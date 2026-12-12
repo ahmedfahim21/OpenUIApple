@@ -5,3 +5,15 @@ https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocume
 Completes parsing and publishes final diagnostics without discarding local edits.
 
 @MainActor func finish()
+
+## Discussion
+
+Call once after the last text chunk. This resolves the remaining references, reports incomplete input and lets eligible queries start. A completed parse can still have pending operations.
+
+```swift
+document.finish()
+let ready = document.errors.isEmpty && document.pendingTools.isEmpty
+    && document.toolFailures.isEmpty
+```
+
+[consume(_:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/consume(_:)/) calls this for you on normal completion. Use [reset()](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/reset()/) before starting another answer.

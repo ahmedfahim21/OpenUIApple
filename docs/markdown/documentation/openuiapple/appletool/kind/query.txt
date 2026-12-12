@@ -2,4 +2,12 @@
 
 https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appletool/kind/query/
 
+Reads data after the answer finishes or the query inputs change.
+
 case query
+
+## Discussion
+
+Use a query for a read that is safe to repeat. The Print quote example recalculates the price when the quantity changes. An unrelated edit reuses the cached result.
+
+After a failure, offer a retry through [retryQueries()](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/retryqueries()/).

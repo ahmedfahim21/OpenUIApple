@@ -9,9 +9,14 @@ for (const file of files.filter(f => f.startsWith('data/documentation/') && f.en
     const page = JSON.parse(readFileSync(dir+'/'+file, 'utf8'))
     const path = file.slice(5,-5)
     const title = page.metadata.title
-    type Item = {level?:number,syntax?:string,text?:string,type?:string,identifier?:string,code?:string[]|string,inlineContent?:Item[],content?:Item[],tokens?:Item[],parameters?:Item[],declarations?:Item[],name?:string}
+    type Item = {items?:Item[],level?:number,syntax?:string,text?:string,type?:string,identifier?:string,code?:string[]|string,inlineContent?:Item[],content?:Item[],tokens?:Item[],parameters?:Item[],declarations?:Item[],name?:string}
     function plain(item: Item):string {
-        if (item.type === "image") return ""
+        if (item.items) return item.items.map(child => "- "+plain(child)).join("\n")
+        if (item.type === "image") {
+            const image = page.references[item.identifier || ""]
+            const path = image?.variants?.[0]?.url
+            return path ? "!["+(image.alt || "")+"]("+url+path.replace(/^\//,"")+")" : ""
+        }
         if (item.type === "heading") return "#".repeat(item.level || 2)+" "+item.text
         if (item.identifier) {
             const ref = page.references[item.identifier]
@@ -38,10 +43,11 @@ copyFileSync('.build/gallery/prompt.txt',dir+'/prompt.txt')
 copyFileSync('Sources/OpenUIApple/OpenUIApple.docc/Resources/registration.pdf',dir+'/registration.pdf')
 cpSync('scripts/icons',dir+'/icons',{recursive:true})
 copyFileSync('scripts/assistant.js',dir+'/assistant.js')
-const extras = '<script defer src="'+base+'assistant.js"></script>'
+copyFileSync('scripts/brand.js',dir+'/brand.js')
+const extras = '<script defer src="'+base+'brand.js"></script><script defer src="'+base+'assistant.js"></script>'
 for (const file of files.filter(f=>f.endsWith('.html'))) {
     const html = readFileSync(dir+'/'+file, 'utf8')
-    writeFileSync(dir+'/'+file,html.replace('</head>',extras+'</head>'))
+    writeFileSync(dir+'/'+file,html.replace('favicon.ico','icons/openui-apple.svg').replace('</head>',extras+'</head>'))
 }
 writeFileSync(dir+'/index.html','<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>OpenUI Apple</title><meta http-equiv="refresh" content="0; url=./documentation/openuiapple/"></head><body><a href="./documentation/openuiapple/">OpenUI Apple documentation</a></body></html>')
 writeFileSync(dir+'/.nojekyll','')

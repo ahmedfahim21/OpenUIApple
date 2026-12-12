@@ -5,3 +5,14 @@ https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocume
 Whether at least one valid geographic pin is available for [AnswerMap](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answermap/).
 
 @MainActor var hasMap: Bool { get }
+
+## Discussion
+
+A location can arrive after the rest of the response. Recheck this property from [onChange](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/onchange/) to enable a map destination when the first valid point appears.
+
+```swift
+map.isHidden = !document.hasMap
+if document.hasMap { map.display(document) }
+```
+
+A single pin is sufficient. A Route requires at least two stops. Review [errors](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/errors/) before presenting a route as complete.

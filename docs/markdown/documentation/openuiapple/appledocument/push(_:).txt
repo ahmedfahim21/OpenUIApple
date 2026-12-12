@@ -11,3 +11,14 @@ chunk: Only the new text since the previous call, without transport framing.
 ## Discussion
 
 Keep line breaks between statements. A chunk can end in the middle of a string.
+
+A program can name a control before defining it. The title below can appear before the second field arrives. Keep the same document for all three pieces.
+
+```swift
+document.push("root = Card([title, day])\n")
+document.push("title = Heading(\"Visit\")\n")
+document.push("day = Text(\"Friday\")")
+document.finish()
+```
+
+If your server sends cumulative snapshots, extract each new suffix first. Passing the entire answer again duplicates the program. See [Streaming, bindings and recovery](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/streaming/).

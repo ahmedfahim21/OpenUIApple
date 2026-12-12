@@ -5,3 +5,7 @@ https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appletool/k
 Whether an operation may run automatically or needs an explicit action.
 
 enum Kind
+
+## Overview
+
+Choose a query for repeatable reads such as estimating a print price. Choose a mutation when the operation changes stored data. The document rejects a program that tries to call a mutation as a query.

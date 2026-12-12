@@ -5,3 +5,13 @@ https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answerform/
 Number of controls that can send changes back to the answer.
 
 @MainActor var fieldCount: Int { get }
+
+## Discussion
+
+Use the count to decide whether to offer Apply Changes. A form with a name, day selection and guest checkbox has three editable fields. Its summary and reset button add none.
+
+```swift
+applyButton.isHidden = form.fieldCount == 0
+```
+
+Several controls can share one binding. If two edits disagree, [apply()](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answerform/apply()/) rejects the changes together.

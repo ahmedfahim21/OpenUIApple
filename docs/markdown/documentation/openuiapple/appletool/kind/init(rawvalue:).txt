@@ -2,6 +2,10 @@
 
 https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appletool/kind/init(rawvalue:)/
 
-Inherited from `RawRepresentable.init(rawValue:)`.
+Decodes a tool category from an exact configuration value.
 
 init?(rawValue: String)
+
+## Discussion
+
+The accepted values are `query` and `mutation`. Reject unknown spellings when reading a configuration file. Do not give an unrecognized operation permission to run automatically.

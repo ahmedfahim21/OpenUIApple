@@ -9,3 +9,12 @@ Parser, runtime and component diagnostics for the latest render.
 ## Discussion
 
 Check again after [finish()](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/finish()/) for unresolved references and incomplete input.
+
+A forward reference can be unresolved for most of the stream. Keep rendering the available controls while text arrives, then show any remaining problems next to the answer.
+
+```swift
+document.finish()
+for issue in document.errors { print(issue) }
+```
+
+A valid answer can still encounter a network error. Inspect [toolFailures](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/toolfailures/) for registered operations and catch transport errors from [consume(_:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/consume(_:)/).
