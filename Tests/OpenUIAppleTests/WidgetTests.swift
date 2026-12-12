@@ -10,7 +10,7 @@ struct WidgetTests {
         let doc = try AppleDocument()
         doc.push(#"root = Column([Metric("Hours", 6), Metric("Private", "secret"), Metric("Count", 4)])"#)
         let now = Date(timeIntervalSince1970: 42)
-        #expect(throws: AppleDocument.WidgetError.unsettled) {
+        #expect(throws: AppleDocument.ExportError.unsettled) {
             try doc.widgetEntry(title: "Week", primary: "Count")
         }
         doc.finish()
@@ -25,11 +25,11 @@ struct WidgetTests {
         #expect(try doc.widgetEntry(title: "Week", primary: "Count", date: now) ==
             AnswerEntry(date: now, title: "Week", primary: .init(label: "Count", value: "7")))
         #expect(entry == expected)
-        #expect(throws: AppleDocument.WidgetError.missingMetric("Hours")) {
+        #expect(throws: AppleDocument.ExportError.missingMetric("Hours")) {
             try doc.widgetEntry(title: "Week", primary: "Count", secondary: "Hours")
         }
         doc.applyPatch(#"root = Column([Metric("A", 1), Metric("A", 2)])"#)
-        #expect(throws: AppleDocument.WidgetError.ambiguousMetric("A")) {
+        #expect(throws: AppleDocument.ExportError.ambiguousMetric("A")) {
             try doc.widgetEntry(title: "Week", primary: "A")
         }
     }
