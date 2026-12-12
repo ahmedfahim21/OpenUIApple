@@ -87,7 +87,7 @@ struct RendererTests {
         let rows = (0..<90).map { "Checkbox(\"Task \($0)\", false)" }.joined(separator: ",")
         doc.push("""
         $person = "June"
-        root = Form([Heading("Review"), Input("Name", $person), Checkbox("Done", true), Select("Day", ["Thu","Fri"], "Fri"), \(rows)])
+        root = Form([Heading("Review"), Input("Name", $person), Checkbox("Done", true), Select("Day", ["Thu","Fri"], "Fri"), \(rows), Heading("Finish")])
         """)
         doc.finish()
         #expect(doc.errors.isEmpty)
@@ -95,6 +95,11 @@ struct RendererTests {
         let data = try #require(try doc.pdf().dataRepresentation())
         let pdf = try #require(PDFDocument(data: data))
         #expect(pdf.pageCount > 1)
+        let outline = try #require(pdf.outlineRoot)
+        #expect(outline.numberOfChildren == 2)
+        #expect(outline.child(at: 0)?.destination?.page === pdf.page(at: 0))
+        #expect(outline.child(at: 1)?.label == "Finish")
+        #expect(outline.child(at: 1)?.destination?.page === pdf.page(at: pdf.pageCount - 1))
         let fields = (0..<pdf.pageCount).compactMap { pdf.page(at: $0) }.flatMap(\.annotations)
         try #require(fields.count == 93)
         #expect(Set(fields.compactMap(\.fieldName)).count == fields.count)

@@ -169,22 +169,22 @@ extension AppleDocument {
             y -= 9
         }
         context.endPDFPage()
+        // Embed destinations in the original page stream. A PDFKit save can
+        // reuse unmodified page data and omit an outline added only in memory.
+        if !headings.isEmpty {
+            let entries: [[String: Any]] = headings.map { pageNumber, top, title in
+                let rect = CGRect(x: 0, y: top - 31, width: page.width, height: 47)
+                return [kCGPDFOutlineTitle as String: title,
+                        kCGPDFOutlineDestination as String: pageNumber + 1,
+                        kCGPDFOutlineDestinationRect as String: rect.dictionaryRepresentation]
+            }
+            CGPDFContextSetOutline(context, [kCGPDFOutlineChildren as String: entries] as CFDictionary)
+        }
         context.closePDF()
         guard let pdf = PDFDocument(data: data as Data) else { throw CocoaError(.fileReadCorruptFile) }
         for (pageNumber, widget) in widgets {
             guard let target = pdf.page(at: pageNumber) else { throw CocoaError(.fileReadCorruptFile) }
             target.addAnnotation(widget)
-        }
-        if !headings.isEmpty {
-            let outline = PDFOutline()
-            for (pageNumber, top, title) in headings {
-                guard let page = pdf.page(at: pageNumber) else { throw CocoaError(.fileReadCorruptFile) }
-                let entry = PDFOutline()
-                entry.label = title
-                entry.destination = PDFDestination(page: page, at: CGPoint(x: 0, y: top + 16))
-                outline.insertChild(entry, at: outline.numberOfChildren)
-            }
-            pdf.outlineRoot = outline
         }
         return AnswerForm(pdf, owner: self, fields: fields)
     }
