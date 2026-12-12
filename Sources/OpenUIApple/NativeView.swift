@@ -202,7 +202,24 @@ final class Grid: NSScrollView, NSTableViewDataSource, NSTableViewDelegate {
     func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int) -> NSView? {
         guard let column = tableColumn, let i = Int(column.identifier.rawValue),
               data.indices.contains(row), data[row].indices.contains(i) else { return nil }
-        return NSTextField(labelWithString: data[row][i])
+        let identifier = NSUserInterfaceItemIdentifier("GridCell")
+        if let cell = tableView.makeView(withIdentifier: identifier, owner: self) as? NSTableCellView {
+            cell.textField?.stringValue = data[row][i]
+            return cell
+        }
+        let cell = NSTableCellView()
+        cell.identifier = identifier
+        let label = NSTextField(labelWithString: data[row][i])
+        label.lineBreakMode = .byTruncatingTail
+        label.translatesAutoresizingMaskIntoConstraints = false
+        cell.addSubview(label)
+        cell.textField = label
+        NSLayoutConstraint.activate([
+            label.leadingAnchor.constraint(equalTo: cell.leadingAnchor),
+            label.trailingAnchor.constraint(equalTo: cell.trailingAnchor),
+            label.centerYAnchor.constraint(equalTo: cell.centerYAnchor)
+        ])
+        return cell
     }
 }
 
@@ -210,6 +227,7 @@ private final class NativeRow: NSStackView, NSTextFieldDelegate {
     private weak var model: AppleDocument?
     private var block: Block
     private let caption = NSTextField(wrappingLabelWithString: "")
+    private var stepperValue: NSTextField?
     private var control: NSView?
     private var previousBars: [String] = []
 
@@ -280,6 +298,8 @@ private final class NativeRow: NSStackView, NSTextFieldDelegate {
             grid.table.delegate = grid
             grid.table.dataSource = grid
             grid.table.usesAlternatingRowBackgroundColors = true
+            grid.table.rowHeight = 28
+            grid.autohidesScrollers = true
             grid.documentView = grid.table
             grid.heightAnchor.constraint(equalToConstant: 160).isActive = true
             control = grid
@@ -295,9 +315,18 @@ private final class NativeRow: NSStackView, NSTextFieldDelegate {
         case "BarChart": break
         default: control = caption
         }
-        if let control {
+        if let stepper = control as? NSStepper {
+            let number = NSTextField(labelWithString: "")
+            number.font = .monospacedDigitSystemFont(ofSize: 31, weight: .regular)
+            let pair = NSStackView(views: [number, stepper])
+            pair.orientation = .horizontal
+            pair.alignment = .centerY
+            pair.spacing = 8
+            stepperValue = number
+            addArrangedSubview(pair)
+        } else if let control {
             addArrangedSubview(control)
-            if (!(control is NSButton) || control is NSPopUpButton) && !(control is NSSwitch) && !(control is NSStepper) {
+            if (!(control is NSButton) || control is NSPopUpButton) && !(control is NSSwitch) {
                 control.widthAnchor.constraint(equalTo: widthAnchor).isActive = true
             }
         }
@@ -330,7 +359,14 @@ private final class NativeRow: NSStackView, NSTextFieldDelegate {
             segmented.isEnabled = !item.options.isEmpty
         case let number as NSControl where item.type == "Slider" || item.type == "Stepper":
             guard let range = item.bounds, let value = item.value.number, range.contains(value) else { number.isEnabled = false; break }
-            caption.stringValue = item.label + "    " + value.formatted(.number.precision(.fractionLength(0...2)))
+            let formatted = value.formatted(.number.precision(.fractionLength(0...2)))
+            if let stepperValue {
+                caption.stringValue = item.label
+                caption.textColor = .secondaryLabelColor
+                stepperValue.stringValue = formatted
+            } else {
+                caption.stringValue = item.label + "    " + formatted
+            }
             if let slider = number as? NSSlider { slider.minValue = range.lowerBound; slider.maxValue = range.upperBound }
             if let stepper = number as? NSStepper { stepper.minValue = range.lowerBound; stepper.maxValue = range.upperBound }
             number.doubleValue = value

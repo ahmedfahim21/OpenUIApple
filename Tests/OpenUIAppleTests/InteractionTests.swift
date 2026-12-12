@@ -158,3 +158,39 @@ extension InteractionTests {
         #expect(invalid.errors.count == 3)
     }
 }
+
+extension InteractionTests {
+    @Test func centeredTableLabelsAndInlineStepper() throws {
+        let doc = try load("""
+        $copies = 4
+        root = Column([Stepper("Copies", 1, 20, $copies), Table(["Category","Budget","Spent"], [["Rent",920,920],["Food",400,380],["Transit",150,125]])])
+        """)
+        let view = AnswerView()
+        view.display(doc)
+        let grid = try #require(control(Grid.self, in: view))
+        let stepper = try #require(control(NSStepper.self, in: view))
+        let pair = try #require(stepper.superview as? NSStackView)
+        let value = try #require(pair.arrangedSubviews.first as? NSTextField)
+        #expect(value.stringValue == "4")
+        for width in [480.0, 900.0] {
+            view.frame = NSRect(x: 0, y: 0, width: width, height: 500)
+            view.layoutSubtreeIfNeeded()
+            #expect(abs(value.frame.midY - stepper.frame.midY) <= 1)
+            #expect((4...14).contains(stepper.frame.minX - value.frame.maxX))
+            for row in 0..<3 {
+                for column in 0..<3 {
+                    let cell = try #require(grid.table.view(atColumn: column, row: row, makeIfNecessary: true) as? NSTableCellView)
+                    cell.layoutSubtreeIfNeeded()
+                    let label = try #require(cell.textField)
+                    let rect = cell.convert(label.frame, to: grid.table)
+                    #expect(abs(rect.midY - grid.table.rect(ofRow: row).midY) <= 1)
+                    #expect(label.stringValue == grid.data[row][column])
+                }
+            }
+        }
+        stepper.integerValue = 5
+        stepper.sendAction(stepper.action, to: stepper.target)
+        view.display(doc)
+        #expect(doc.state == ["$copies":"5"] && value.stringValue == "5")
+    }
+}
