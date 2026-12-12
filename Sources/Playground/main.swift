@@ -438,7 +438,7 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
             case .pdf:
                 issue.stringValue = Example.all[sample].attachment != nil && !liveAnswer
                     ? "The lease with the answer’s highlights. Hover a mark or open a note to read it."
-                    : "Edit a field, then apply changes to see them in AppKit."
+                    : "Edit the shaded fields, then choose Apply Changes to refresh the PDF."
             case .map:
                 issue.stringValue = document.hasMap
                     ? "Routes follow Apple Maps directions. Select a pin or zoom in. Needs internet."
@@ -497,21 +497,29 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
         }
     }
 
-    @objc func applyForm() {
-        guard let form, !applyButton.isHidden, applyButton.isEnabled, window.makeFirstResponder(nil) else { return }
+    @objc func applyForm() { _ = commitPDFEdits() }
+
+    private func commitPDFEdits() -> Bool {
+        guard let form, !applyButton.isHidden, applyButton.isEnabled, window.makeFirstResponder(nil) else { return false }
         do {
+            let page = pdf.currentPage.map { form.pdf.index(for: $0) }
             try form.apply()
-            targets.selectedSegment = 0
-            switchTarget()
+            if let page, let updated = pdf.document?.page(at: page) { pdf.go(to: updated) }
+            issue.textColor = .secondaryLabelColor
+            issue.stringValue = "Changes applied to the PDF and AppKit."
+            issue.toolTip = issue.stringValue
+            return true
         } catch {
             issue.stringValue = error.localizedDescription
             issue.toolTip = issue.stringValue
             issue.textColor = .systemRed
+            return false
         }
     }
 
     @objc func save() {
         guard canExport else { return }
+        if destination == .pdf && !applyButton.isHidden && !commitPDFEdits() { return }
         let dialog = NSSavePanel()
         dialog.allowedContentTypes = [.pdf]
         dialog.nameFieldStringValue = "Answer.pdf"

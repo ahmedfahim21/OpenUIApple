@@ -150,7 +150,7 @@ extension Studio {
                 guard let page = pdf.document?.page(at: 0) else { throw CocoaError(.fileReadCorruptFile) }
                 page.annotations.first?.widgetStringValue = "Mira"
                 applyForm()
-                precondition(targets.selectedSegment == 0 && document.state["$name"] == "\"Mira\"")
+                precondition(destination == .pdf && document.state["$name"] == "\"Mira\"")
             }
         }
         try document.specJSON.write(to: folder.appendingPathComponent("openui-spec.json"), atomically: true, encoding: .utf8)

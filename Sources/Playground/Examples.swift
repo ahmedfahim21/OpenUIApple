@@ -189,7 +189,7 @@ struct Example: Codable {
         """),
         Example(destination: .pdf, icon: "doc.text", title: "Freelance invoice",
                 request: "Invoice Northwind for the website refresh: a $900 workshop, 12 design hours at $95 and a year of hosting. Add VAT.",
-                hint: "Raise the design hours to 16 and the line, subtotal and VAT update together. Turn on Payment received and a PAID stamp lands on the invoice. In PDFKit it prints with a ruled table, a totals block and the stamp.",
+                hint: "In PDFKit, enter 16 design hours and choose Apply Changes to update the subtotal and VAT. Turn on Payment received and a PAID stamp lands on the invoice. In PDFKit it prints with a ruled table, a totals block and the stamp.",
                 source: """
         $client = "Northwind Traders"
         $due = "2027-01-15"
@@ -236,7 +236,7 @@ struct Example: Codable {
         """),
         Example(destination: .pdf, icon: "signature", title: "Volunteer sign-up",
                 request: "Make a sign-up sheet for the riverside cleanup with shifts, T-shirt sizes and a signature.",
-                hint: "Pick a shift and sign in the pad. The status line confirms the signature. In PDFKit, an unsigned sheet has a real signature field and radio buttons; once signed, the PDF carries your signature as ink.",
+                hint: "Pick a shift in PDFKit, apply the changes, then sign in the AppKit pad. The status line confirms the signature. In PDFKit, an unsigned sheet has a real signature field and radio buttons; once signed, the PDF carries your signature as ink.",
                 source: """
         $name = "Alex Morgan"
         $shift = "Saturday morning"
@@ -295,7 +295,7 @@ struct Example: Codable {
         """),
         Example(destination: .pdf, icon: "bicycle", title: "Bike return",
                 request: "The rider paid a $75 deposit. What do I refund if the helmet is missing?",
-                hint: "Mark the helmet returned in PDFKit and apply the changes. The refund rises from $55 to $75. Reopen PDFKit to save the corrected receipt.",
+                hint: "Mark the helmet returned in PDFKit and apply the changes. The refund rises from $55 to $75. Save the corrected receipt with Command-S.",
                 source: """
         $lock = true
         $light = true
@@ -310,7 +310,7 @@ struct Example: Codable {
         """),
         Example(destination: .pdf, icon: "fork.knife", title: "Catering order",
                 request: "Plan lunch for 36 people including 8 vegetarian meals. Can we fit the order in $450?",
-                hint: "Adjust meal quantities in AppKit. Compare the PDF with the CSV from Use answer.",
+                hint: "In PDFKit, change Standard meals from 28 to 31 and choose Apply Changes. The total rises from $416 to $452, putting lunch $2 over budget.",
                 source: """
         $standard = 28
         $veg = 8

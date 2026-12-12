@@ -111,7 +111,17 @@ extension Studio: NSMenuDelegate {
                 discardPreview()
                 let item = try file.write(to: url)
                 previewFile = item
-                companion.rootView = AnyView(FilePreview(item: item))
+                companion.rootView = AnyView(VStack(spacing: 8) {
+                    FilePreview(item: item)
+                    HStack {
+                        Text("Quick Look shows a copy.").foregroundStyle(.secondary)
+                        Button(form == nil ? "Review in PDFKit" : "Edit in PDFKit") { [weak self] in
+                            guard let self, let index = Destination.allCases.firstIndex(of: .pdf) else { return }
+                            self.targets.selectedSegment = index
+                            self.switchTarget()
+                        }
+                    }
+                })
                 return
             default: return
             }
