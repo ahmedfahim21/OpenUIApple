@@ -15,6 +15,7 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
     var sample = 0
     var drafts: [Int: String] = [:]
     let speeds = NSPopUpButton()
+    let requestLabel = NSTextField(wrappingLabelWithString: "")
     let editor = NSTextView()
     let inspector = NSTextView()
     let answer = AnswerView()
@@ -111,7 +112,9 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
         let left = inspectorPane
         let codeTitle = NSTextField(labelWithString: "OpenUI Lang")
         codeTitle.font = .systemFont(ofSize: 17)
-        for view in [codeTitle, code, status, details] { left.addArrangedSubview(view) }
+        requestLabel.textColor = .secondaryLabelColor
+        requestLabel.isSelectable = true
+        for view in [requestLabel, codeTitle, code, status, details] { left.addArrangedSubview(view) }
         left.orientation = .vertical
         left.alignment = .leading
         left.distribution = .fill
@@ -166,6 +169,7 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
                 view.bottomAnchor.constraint(equalTo: issue.topAnchor, constant: view === pdf ? -38 : 0)])
         }
         NSLayoutConstraint.activate([
+            requestLabel.widthAnchor.constraint(equalTo: left.widthAnchor, constant: -32),
             code.widthAnchor.constraint(equalTo: left.widthAnchor, constant: -32),
             details.widthAnchor.constraint(equalTo: left.widthAnchor, constant: -32),
             details.heightAnchor.constraint(equalTo: left.heightAnchor, multiplier: 0.28)
@@ -202,6 +206,7 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
 
     @objc func loadExample() {
         sampleList.selectRowIndexes(IndexSet(integer: sample), byExtendingSelection: false)
+        requestLabel.stringValue = "“" + Example.all[sample].request + "”"
         window.title = Example.all[sample].title
         editor.string = drafts[sample] ?? Example.all[sample].source
         editor.scrollToBeginningOfDocument(nil)

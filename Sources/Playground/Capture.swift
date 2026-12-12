@@ -27,8 +27,13 @@ extension Studio {
     /// Capture only the playground and its backdrop, even if another app overlaps.
     func capture(_ file: String) async throws {
         guard let screen = window.screen else { throw CaptureFailure.missingWindow }
-        let width = min(1150, screen.frame.width - 128)
-        let height = min(820, screen.frame.height - 116)
+        let budget = CommandLine.arguments.contains("--travel")
+        if budget {
+            sampleList.selectRowIndexes([1], byExtendingSelection: false)
+            inspectorItem.isCollapsed = false
+        }
+        let width = min(budget ? 1260 : 1150, screen.frame.width - 128)
+        let height = min(budget ? 628 : 820, screen.frame.height - 116)
         window.setFrame(NSRect(x: floor(screen.frame.midX - width / 2),
                                y: floor(screen.frame.midY - height / 2),
                                width: width, height: height), display: true)

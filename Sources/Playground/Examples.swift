@@ -1,9 +1,12 @@
 struct Example: Codable {
     let title: String
+    let request: String
     let source: String
 
     static let all = [
-        Example(title: "Studio metrics", source: """
+        Example(title: "Studio metrics",
+                request: "Compare this week’s podcast plays with the last 30 days. Which episodes lead?",
+                source: """
         $range = "Week"
         $goal = 80
         root = Column([title, period, stats, plots, top])
@@ -20,7 +23,9 @@ struct Example: Codable {
         top = Card([Text("Top episodes"), bars])
         bars = BarChart(["Design notes", "After hours", "Field recordings"], $range == "Week" ? [428, 314, 163] : [1850, 1286, 914])
         """),
-        Example(title: "Travel budget", source: """
+        Example(title: "Travel budget",
+                request: "Four nights in Kyoto at $120 a night, plus an $85 rail pass. What if we stay longer?",
+                source: """
         $days = 4
         $rate = 120
         $rail = true
@@ -38,7 +43,9 @@ struct Example: Codable {
         cost = BarChart(["Stay", "Rail"], [$days * $rate, $rail ? 85 : 0])
         reset = Button("Restore defaults", @Reset($days, $rate, $rail, $city))
         """),
-        Example(title: "Trip checklist", source: """
+        Example(title: "Trip checklist",
+                request: "I booked the train for a weekend in Kyoto. Help me track the hotel and packing.",
+                source: """
         $tickets = true
         $hotel = false
         $bag = false
@@ -51,7 +58,9 @@ struct Example: Codable {
         progress = Progress(($tickets ? 34 : 0) + ($hotel ? 33 : 0) + ($bag ? 33 : 0))
         clear = Button("Restore defaults", @Reset($tickets, $hotel, $bag))
         """),
-        Example(title: "Registration form", source: """
+        Example(title: "Registration form",
+                request: "Make a studio visit form for Friday or Saturday. Let each visitor bring a guest.",
+                source: """
         $name = "Kai"
         $day = "Friday"
         $guest = false
@@ -63,26 +72,34 @@ struct Example: Codable {
         summary = Text($name + "  ·  " + $day)
         reset = Button("Start over", @Reset($name, $day, $guest))
         """),
-        Example(title: "Monthly budget", source: """
+        Example(title: "Monthly budget",
+                request: "Compare my December spending with the budget. How much is left for food?",
+                source: """
         root = Card([title, chart, table])
         title = Heading("December spending")
         chart = BarChart(["Rent", "Food", "Transit"], [920, 380, 125])
         table = Table(["Category", "Budget", "Spent"], [["Rent", "$920", "$920"], ["Food", "$400", "$380"], ["Transit", "$150", "$125"]])
         """),
-        Example(title: "Walking tour", source: """
+        Example(title: "Walking tour",
+                request: "Show me the Louvre, Pont Neuf and Notre-Dame in that order along the Seine.",
+                source: """
         root = Card([title, places, stops])
         title = Heading("Seine stops · direct connections")
         places = Route([["Louvre", 48.8606, 2.3376], ["Pont Neuf", 48.857, 2.341], ["Notre-Dame", 48.853, 2.3499]])
         stops = List(["Start at the Louvre", "Cross Pont Neuf", "Finish at Notre-Dame"])
         """),
-        Example(title: "Study card", source: """
+        Example(title: "Study card",
+                request: "Quiz me on stable sorting. Give me a hint before revealing the answer.",
+                source: """
         $show = false
         root = Card([question, hint, reveal])
         question = Heading("What is a stable sort?")
         hint = Text($show ? "Equal elements keep their original order." : "Think about equal elements.")
         reveal = Button($show ? "Hide answer" : "Reveal answer", @Set($show, !$show))
         """),
-        Example(title: "Print quote", source: """
+        Example(title: "Print quote",
+                request: "Quote four photo prints. Let me change the quantity before I save the estimate.",
+                source: """
         $copies = 4
         quote = Query("price", {copies: $copies}, "Calculating…")
         save = Mutation("saveQuote", {copies: $copies})

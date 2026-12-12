@@ -84,13 +84,19 @@ extension Studio: NSTableViewDelegate, NSTableViewDataSource {
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) { sender.title = "  Copy model prompt" }
     }
 
+    private static let strings = NSColor(name: nil) { appearance in
+        appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
+            ? NSColor(srgbRed: 0.49, green: 0.86, blue: 0.59, alpha: 1)
+            : NSColor(srgbRed: 0.04, green: 0.42, blue: 0.24, alpha: 1)
+    }
+
     func highlight() {
         guard let storage = editor.textStorage, !editor.hasMarkedText() else { return }
         storage.beginEditing()
         storage.addAttribute(.foregroundColor, value: NSColor.textColor, range: NSRange(location: 0, length: storage.length))
         for (pattern, color) in [(#"\b[A-Z]\w*|@\w+"#, NSColor.systemIndigo),
                                  (#"\$\w+"#, .systemBrown),
-                                 (#""(?:[^"\\]|\\.)*""#, .systemGreen.blended(withFraction: 0.35, of: .labelColor) ?? .systemGreen)] {
+                                 (#""(?:[^"\\]|\\.)*""#, Self.strings)] {
             guard let regex = try? NSRegularExpression(pattern: pattern) else { preconditionFailure(pattern) }
             for match in regex.matches(in: editor.string, range: NSRange(location: 0, length: storage.length)) {
                 storage.addAttribute(.foregroundColor, value: color, range: match.range)
