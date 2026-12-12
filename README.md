@@ -109,7 +109,9 @@ Choose a tab to browse its examples. Press Command-I to inspect the request and 
 
 ### Stream from a real model
 
-The Ask field in the toolbar streams a live answer into the same window, so you can watch AppKit, PDFKit and MapKit build it as it arrives. Type a request, or press Return on an empty field to send the selected example’s request. Keys come from environment variables and never touch the repository.
+Switch the toolbar from Saved to Live and each example you pick is generated afresh by your model, streaming into whichever tab is open. Generate (Command-R) asks again, the Ask field takes your own request, and answers are kept for the session so switching back costs nothing. Saved replays the recorded answers, offline.
+
+Choose a model in Settings (Command-Comma): OpenUI Cloud, which checks each answer against this library and repairs it as it streams, or any OpenAI-compatible endpoint, including a local Ollama or LM Studio server. Test Connection checks it. Keys are saved in your Keychain, never in the repository. Environment variables work too, for scripts and CI:
 
 ```sh
 # OpenUI Cloud: validates each answer against this library and repairs it as it streams
@@ -120,7 +122,7 @@ OPENAI_API_KEY=sk-... OPENAI_MODEL=gpt-4.1-mini swift run Playground
 OPENAI_BASE_URL=http://localhost:11434/v1 OPENAI_MODEL=llama3.2 swift run Playground
 ```
 
-`OPENUI_MODEL` picks the Cloud model (default `openai/gpt-5.5`). Add `--ask "Split a 96 dollar dinner three ways"` to start a live answer at launch. Without a key the field stays disabled and says what to set. A refused key or a cut-off answer is shown in red, never replaced by a sample.
+Settings win over the environment once you edit them. `OPENUI_MODEL` picks the Cloud model (default `openai/gpt-5.5`). `--ask "Split a 96 dollar dinner three ways"` starts in Live with that request. Without a model, Live opens Settings and says what is missing. A refused key or a cut-off answer is shown in red, never replaced by the saved answer.
 
 ![OpenUI Apple playground](Sources/OpenUIApple/OpenUIApple.docc/Resources/StudioMac.png)
 
