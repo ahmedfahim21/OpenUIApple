@@ -78,9 +78,21 @@ public enum AppleCatalog {
     }()
 
     /// Ordered positional signatures with short descriptions, suitable for a component browser.
+    ///
+    /// Use these strings to populate a component browser or inspect the exact positional order expected by the Apple library. The first entry begins with the component name and its arguments.
+    ///
+    /// ```swift
+    /// for signature in AppleCatalog.signatures { print(signature) }
+    /// ```
+    ///
+    /// This list contains the built-in components. For custom registrations, use the configured document’s ``AppleDocument/specJSON``. See <doc:Components> for examples.
     public static let signatures = components.map { $0.signature + " — " + $0.description }
 
     /// Instructions and the complete catalog for a text-generating model.
+    ///
+    /// Give these instructions to the model alongside your app’s trusted data and a separate user request. For a trip estimate, supply the rates and ask for a control to change the number of nights.
+    ///
+    /// The model returns OpenUI Lang text. Send each new piece to ``AppleDocument/push(_:)`` and finish once. Use ``AppleDocument/prompt`` instead when your app registers extra controls, tools or external actions.
     public static let prompt = """
     Return only OpenUI Lang. Declare $variables before use. Put root = Card([title, body])
     before named child statements so controls appear progressively. Use one assignment per line.

@@ -2,6 +2,14 @@
 
 Deliver partial answers, validate input and recover from interrupted connections.
 
+## What happens during a stream
+
+Consider the trip checklist. A traveler checks Book the train while the hotel and packing controls are still arriving. The renderer needs both the partial program and the current selection. Keeping one document lets an edit made between chunks survive the next render.
+
+@Image(source: "AnswerFlow.svg", alt: "Text arrives in chunks. One document supplies controls, places and editable fields.")
+
+The first line can refer to components the model has yet to describe. When a later line defines one of those components, the view can place it next to the controls already on screen. The same logic works when the network splits a word or a quoted label across chunks.
+
 ## Stream a response
 
 Pass decoded OpenUI Lang text to ``AppleDocument/consume(_:)``. Strip transport headers and SSE framing before yielding chunks. The document updates on the main actor.

@@ -139,11 +139,33 @@ final class Diagnostics: @unchecked Sendable {
 public final class AppleDocument {
     private let tools: ToolSession
     /// Statement identifiers currently waiting for a query or mutation.
+    ///
+    /// Use these identifiers to show progress next to the affected controls. In Print quote, the price appears under the statement `quote`. The handler is named `price`. Compare against the statement name.
+    ///
+    /// ```swift
+    /// let estimating = document.pendingTools.contains("quote")
+    /// ```
+    ///
+    /// When the operation leaves this set, check ``toolFailures`` before treating it as successful.
     public var pendingTools: Set<String> { tools.pending }
     /// Failures by statement identifier. A failed query stays failed until explicitly retried or its input changes.
+    ///
+    /// A price service can fail even when the entire program is valid. Look up the affected statement to show an error beside the estimate. Check ``errors`` separately for malformed controls.
+    ///
+    /// ```swift
+    /// if let reason = document.toolFailures["quote"] {
+    ///     print("Could not refresh the estimate", reason)
+    /// }
+    /// ```
+    ///
+    /// Review handler error text before displaying it to a customer. Use ``retryQueries()`` for failed reads.
     public var toolFailures: [String: String] { tools.failures }
 
     /// Retries failed reads only. A failed write always needs another button press.
+    ///
+    /// Offer a retry when the connection returns. For example, a failed price lookup can run again without repeating a successful Save quote action. The document keeps successful queries cached when their inputs stay the same.
+    ///
+    /// This method returns immediately during streaming. After you call it, observe ``pendingTools`` and ``toolFailures`` from ``onChange``.
     public func retryQueries() {
         guard !streaming else { return }
         for q in result.queryStatements where tools.failures[q.statementId] != nil { tools.invalidate(q.statementId) }
@@ -154,8 +176,21 @@ public final class AppleDocument {
     private let custom: [String: NativeComponent]
     private let onAction: ((HostAction) -> Void)?
     /// An ordered library specification to share with your backend. Preserves positional argument order.
+    ///
+    /// Send this JSON to the prompt generator that serves this particular app. If you register a custom Score control, a server using only the built-in catalog cannot describe that control to the model.
+    ///
+    /// ```swift
+    /// let schema = Data(document.specJSON.utf8)
+    /// try schema.write(to: destination, options: .atomic)
+    /// ```
+    ///
+    /// Preserve key order when transporting the schema. OpenUI Lang maps arguments to properties by position. Use ``prompt`` if your backend accepts plain text instructions.
     public let specJSON: String
     /// The built-in prompt extended with registered component names and host action permissions.
+    ///
+    /// Use these instructions when the document registers a custom component or a tool. For example, a model generating the Print quote program needs to know which handler calculates the price and which handler saves it.
+    ///
+    /// Send the instructions as trusted configuration and keep the user request separate. The host must still validate tool arguments and permissions. See ``AppleCatalog/prompt`` for the built-in catalog.
     public let prompt: String
     private var parser: StreamParser
     private var result: ParseResult
@@ -178,6 +213,15 @@ public final class AppleDocument {
     /// Parser, runtime and component diagnostics for the latest render.
     ///
     /// Check again after ``finish()`` for unresolved references and incomplete input.
+    ///
+    /// A forward reference can be unresolved for most of the stream. Keep rendering the available controls while text arrives, then show any remaining problems next to the answer.
+    ///
+    /// ```swift
+    /// document.finish()
+    /// for issue in document.errors { print(issue) }
+    /// ```
+    ///
+    /// A valid answer can still encounter a network error. Inspect ``toolFailures`` for registered operations and catch transport errors from ``consume(_:)``.
     public private(set) var errors: [String] = []
     /// Called after a stream update, reset or local edit.
     ///
@@ -190,28 +234,82 @@ public final class AppleDocument {
     /// ```
     public var onChange: (() -> Void)?
     /// Visible leaf identifiers and component names in display order.
+    ///
+    /// Use this list in an inspector to check which controls have appeared so far. A card containing a heading and checkbox contributes two leaves. Removing the checkbox changes the list on the next render.
+    ///
+    /// ```swift
+    /// let outline = document.nodes.joined(separator: "\n")
+    /// ```
+    ///
+    /// Treat these strings as diagnostics. Use named bindings in ``state`` when another part of the app needs a value.
     public var nodes: [String] { blocks.map { "\($0.id)  \($0.type)" } }
     /// Current bindings and local fields as JSON-formatted strings keyed by variable name or field ID.
     ///
     /// For a checked control bound to `$packed`, `state["$packed"] == "true"`.
+    ///
+    /// Use this snapshot to inspect a selection or restore context in your app. Strings retain their JSON quotation marks. Decode a value before using it as a Swift string.
+    ///
+    /// ```swift
+    /// if let day = document.state["$day"] {
+    ///     let selected = try JSONDecoder().decode(String.self, from: Data(day.utf8))
+    ///     print(selected)
+    /// }
+    /// ```
+    ///
+    /// A snapshot may include private form data. Send only the fields needed by the receiving service.
     public var state: [String: String] {
         Dictionary(uniqueKeysWithValues: store.snapshot.entries.map { ($0.key, $0.value.description) })
     }
     /// Whether at least one valid geographic pin is available for ``AnswerMap``.
+    ///
+    /// A location can arrive after the rest of the response. Recheck this property from ``onChange`` to enable a map destination when the first valid point appears.
+    ///
+    /// ```swift
+    /// map.isHidden = !document.hasMap
+    /// if document.hasMap { map.display(document) }
+    /// ```
+    ///
+    /// A single pin is sufficient. A Route requires at least two stops. Review ``errors`` before presenting a route as complete.
     public var hasMap: Bool { blocks.contains { !$0.pins.isEmpty } }
 
     /// Compiles the component library and prepares an empty stream. Throws if the schema is invalid.
+    ///
+    /// Create one document per answer and retain it alongside an ``AnswerView``. The default configuration supports local bindings and reset actions. It has no external handlers.
+    ///
+    /// ```swift
+    /// let document = try AppleDocument()
+    /// document.push("root = Text(\"Hello from AppKit\")")
+    /// document.finish()
+    /// ```
+    ///
+    /// Use ``init(components:tools:onAction:)`` to supply host operations. See <doc:GettingStarted> to connect a controller.
     public convenience init() throws { try self.init(components: []) }
 
     /// Registers typed native components and opts into host events.
     ///
     /// Invalid or duplicate registrations throw before any program is evaluated.
     /// Host events are disabled until the stream finishes and all fields validate.
+    ///
+    /// Pass an empty component array if you only need to receive actions. Inspect each request before opening a destination or forwarding context.
+    ///
+    /// ```swift
+    /// let document = try AppleDocument(components: []) { request in
+    ///     if case .openURL(let address) = request {
+    ///         print("Requested host", address.host ?? "unknown")
+    ///     }
+    /// }
+    /// ```
+    ///
+    /// For a complete view registration, see ``NativeComponent``.
     public convenience init(components: [NativeComponent], onAction: ((HostAction) -> Void)? = nil) throws {
         try self.init(components: components, tools: [], onAction: onAction)
     }
 
     /// Creates a document with allowlisted query and mutation handlers.
+    ///
+    /// Use this initializer for answers that need a data source. Register the smallest set of operations the current user can access. Two registrations cannot share a tool name.
+    ///
+    /// The Print quote example registers a query to calculate a total and a mutation to save it. Changing the quantity reruns the query. Only a button press requests a save. See ``AppleTool`` for a typed handler and <doc:Examples> for the program.
     public init(components: [NativeComponent], tools registrations: [AppleTool], onAction: ((HostAction) -> Void)? = nil) throws {
         var registry: [String: NativeComponent] = [:]
         for item in components {
@@ -245,6 +343,16 @@ public final class AppleDocument {
     }
 
     /// Discards the program, all edits and diagnostics, then notifies the view.
+    ///
+    /// Call this before feeding an unrelated answer into an existing window. Cancel the old producer first, otherwise it can keep delivering text to the new answer.
+    ///
+    /// ```swift
+    /// document.reset()
+    /// document.push("root = Heading(\"Next trip\")")
+    /// document.finish()
+    /// ```
+    ///
+    /// Reset cancels pending operations. It cannot undo work a service has already completed. To restore just one field, use `@Reset($day)` in the program.
     public func reset() {
         revision += 1
         tools.reset()
@@ -263,6 +371,17 @@ public final class AppleDocument {
     /// - Parameter chunk: Only the new text since the previous call, without transport framing.
     ///
     /// Keep line breaks between statements. A chunk can end in the middle of a string.
+    ///
+    /// A program can name a control before defining it. The title below can appear before the second field arrives. Keep the same document for all three pieces.
+    ///
+    /// ```swift
+    /// document.push("root = Card([title, day])\n")
+    /// document.push("title = Heading(\"Visit\")\n")
+    /// document.push("day = Text(\"Friday\")")
+    /// document.finish()
+    /// ```
+    ///
+    /// If your server sends cumulative snapshots, extract each new suffix first. Passing the entire answer again duplicates the program. See <doc:Streaming>.
     public func push(_ chunk: String) {
         if !streaming { tools.reset() }
         result = parser.push(LangText(chunk))
@@ -276,6 +395,16 @@ public final class AppleDocument {
     var hostReady: Bool { !streaming && errors.isEmpty && onAction != nil }
     private var streaming = false
     /// Completes parsing and publishes final diagnostics without discarding local edits.
+    ///
+    /// Call once after the last text chunk. This resolves the remaining references, reports incomplete input and lets eligible queries start. A completed parse can still have pending operations.
+    ///
+    /// ```swift
+    /// document.finish()
+    /// let ready = document.errors.isEmpty && document.pendingTools.isEmpty
+    ///     && document.toolFailures.isEmpty
+    /// ```
+    ///
+    /// ``consume(_:)`` calls this for you on normal completion. Use ``reset()`` before starting another answer.
     public func finish() {
         result = parser.finish()
         render(streaming: false)
@@ -285,6 +414,15 @@ public final class AppleDocument {
     ///
     /// Use a fresh document for a new answer. A transport failure propagates to the caller
     /// and leaves the last partial render visible. Call ``reset()`` to discard it.
+    ///
+    /// Strip transport framing such as SSE event names and decode UTF-8 before yielding text. The document reports each change through ``onChange``. A clean end calls ``finish()`` automatically.
+    ///
+    /// ```swift
+    /// try await document.consume(chunks)
+    /// for issue in document.errors { print(issue) }
+    /// ```
+    ///
+    /// See <doc:Streaming> for cancellation and recovery.
     public func consume(_ chunks: AsyncThrowingStream<String, Error>) async throws {
         for try await chunk in chunks {
             try Task.checkCancellation()

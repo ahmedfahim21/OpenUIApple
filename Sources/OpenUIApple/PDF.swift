@@ -9,11 +9,37 @@ struct FormIssue: LocalizedError {
 }
 
 /// An editable PDFKit preview tied to the answer that created it.
+///
+/// Create a preview with ``AppleDocument/makeForm()`` when someone needs to
+/// review a generated form before sharing it. The person edits fields in a
+/// PDFView and confirms them once. The original window then refreshes its
+/// summary from the committed values.
+///
+/// Keep the source document and the preview alive together. Use ``fieldCount``
+/// to decide whether to show an Apply Changes button. See <doc:GettingStarted>
+/// for the complete review and export sequence.
 @MainActor
 public final class AnswerForm {
     /// Display this document in a PDFView.
+    ///
+    /// Assign this object to the preview and retain the enclosing ``AnswerForm``. The form tracks exactly which PDF annotations correspond to fields in the live answer.
+    ///
+    /// ```swift
+    /// let form = try document.makeForm()
+    /// preview.document = form.pdf
+    /// ```
+    ///
+    /// If you save a copy to disk, edits in another app stay in that copy. To commit the in-app preview, call ``apply()`` before discarding the form.
     public let pdf: PDFDocument
     /// Number of controls that can send changes back to the answer.
+    ///
+    /// Use the count to decide whether to offer Apply Changes. A form with a name, day selection and guest checkbox has three editable fields. Its summary and reset button add none.
+    ///
+    /// ```swift
+    /// applyButton.isHidden = form.fieldCount == 0
+    /// ```
+    ///
+    /// Several controls can share one binding. If two edits disagree, ``apply()`` rejects the changes together.
     public var fieldCount: Int { fields.count }
     private weak var owner: AppleDocument?
     private let revision: Int
@@ -86,6 +112,16 @@ extension AppleDocument {
     public func pdf() throws -> PDFDocument { try makeForm().pdf }
 
     /// Creates a live preview. Call ``AnswerForm/apply()`` to commit PDF edits.
+    ///
+    /// Use a form when a person needs to correct an answer in a PDFView. Keep the returned object until they apply or discard their edits. For a save-only workflow, use ``pdf()``.
+    ///
+    /// ```swift
+    /// let form = try document.makeForm()
+    /// preview.document = form.pdf
+    /// applyButton.isHidden = form.fieldCount == 0
+    /// ```
+    ///
+    /// If the original answer changes, create another preview before committing. See <doc:GettingStarted> for a complete review workflow.
     public func makeForm() throws -> AnswerForm {
         var fields: [(Block, PDFAnnotation)] = []
         let data = NSMutableData()

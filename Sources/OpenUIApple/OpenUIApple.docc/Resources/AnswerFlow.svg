@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="400" viewBox="0 0 840 400" role="img" aria-labelledby="title desc">
+<title id="title">One answer, three native views</title>
+<desc id="desc">OpenUI Lang arrives in chunks. AppleDocument combines the program and local edits. The app can show controls, map pins or editable PDF fields.</desc>
+<defs>
+  <linearGradient id="paper" x2="1" y2="1"><stop stop-color="#f3f6fc"/><stop offset="1" stop-color="#f4f2fa"/></linearGradient>
+  <linearGradient id="ink"><stop stop-color="#344ec5"/><stop offset="1" stop-color="#7641ba"/></linearGradient>
+  <marker id="arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#71799b"/></marker>
+</defs>
+<rect width="840" height="400" rx="24" fill="url(#paper)"/>
+<g font-family="-apple-system,BlinkMacSystemFont,Helvetica,Arial,sans-serif" text-anchor="middle" fill="#202535" font-size="22">
+  <text x="420" y="44">OpenUI Lang</text>
+  <g fill="#6774bb"><rect x="330" y="59" width="48" height="7" rx="3.5"/><rect x="385" y="59" width="22" height="7" rx="3.5"/><rect x="414" y="59" width="64" height="7" rx="3.5"/><rect x="485" y="59" width="25" height="7" rx="3.5"/></g>
+  <g fill="none" stroke="#71799b" stroke-width="2" marker-end="url(#arrow)">
+    <path d="M420 76V107"/><path d="M420 203V268"/>
+    <path d="M420 232H177Q159 232 159 250V268"/><path d="M420 232H663Q681 232 681 250V268"/>
+  </g>
+  <rect x="245" y="114" width="350" height="90" rx="18" fill="url(#ink)"/>
+  <text x="420" y="151" fill="white" font-size="26">AppleDocument</text>
+  <text x="420" y="181" fill="white" font-size="18">Program and current values</text>
+  <g fill="#fff" stroke="#d4d9e8"><rect x="36" y="276" width="246" height="92" rx="16"/><rect x="297" y="276" width="246" height="92" rx="16"/><rect x="558" y="276" width="246" height="92" rx="16"/></g>
+  <text x="159" y="315">AppKit</text><text x="420" y="315">MapKit</text><text x="681" y="315">PDFKit</text>
+  <g font-size="18" fill="#50576b"><text x="159" y="344">Interactive controls</text><text x="420" y="344">Places and stops</text><text x="681" y="344">Editable fields</text></g>
+</g>
+</svg>

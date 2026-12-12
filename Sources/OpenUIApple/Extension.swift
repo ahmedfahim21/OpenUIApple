@@ -7,8 +7,16 @@ import OpenUILang
 /// never opens a URL or sends a message. The host decides what is appropriate.
 public enum HostAction: Equatable, Sendable {
     /// An HTTPS URL with a host. Check your domain allowlist before opening it.
+    ///
+    /// A booking button might propose an HTTPS reservation page. Inspect the exact host, path and parameters before presenting it. Decide whether the action needs confirmation.
+    ///
+    /// The document rejects insecure destinations and URLs containing credentials. A permitted scheme alone does not establish trust. Register the handler with ``AppleDocument/init(components:onAction:)``.
     case openURL(URL)
     /// A follow-up request with optional context serialized as JSON.
+    ///
+    /// Use the message as the proposed next turn. A travel planner could request nearby places once a person chooses a destination. Show the proposed message to the user when appropriate.
+    ///
+    /// Treat the context as untrusted input. Decode only the fields your server accepts and keep unrelated form data local. The host controls when to start the next stream.
     case continueConversation(message: String, contextJSON: String?)
 }
 

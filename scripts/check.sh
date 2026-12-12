@@ -14,7 +14,7 @@ awk '
   /^```$/ { code=0 }
   code { print }
   END { if (count < 4) exit 1 }
-' Sources/OpenUIApple/OpenUIApple.docc/OpenUIApple.md > "$guide"
+' Sources/OpenUIApple/OpenUIApple.docc/GettingStarted.md > "$guide"
 swiftc -typecheck -warnings-as-errors -swift-version 6 -I "$products" "$guide"
 git diff --exit-code -- Package.resolved
 

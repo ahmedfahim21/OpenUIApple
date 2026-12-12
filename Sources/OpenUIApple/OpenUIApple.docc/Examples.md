@@ -1,5 +1,7 @@
 # Explore the playground
 
+Compare eight requests with the native interfaces they produce.
+
 Each request below comes with a saved OpenUI Lang response. Run `swift run Playground` in the repository, select an example and press Command-I to compare the request, source and state. Press Command-R to replay the stream. These examples use local data.
 
 In your app, give the model ``AppleCatalog/prompt`` and the request on your server, then stream the returned program to ``AppleDocument/consume(_:)``. Give the model verified data for facts such as prices, availability and coordinates.

@@ -18,7 +18,43 @@ import OpenUILang
 /// ```
 public struct AppleTool {
     /// Whether an operation may run automatically or needs an explicit action.
-    public enum Kind: String { case query, mutation }
+    ///
+    /// Choose a query for repeatable reads such as estimating a print price.
+    /// Choose a mutation when the operation changes stored data. The document
+    /// rejects a program that tries to call a mutation as a query.
+    public enum Kind: String {
+        /// Reads data after the answer finishes or the query inputs change.
+        ///
+        /// Use a query for a read that is safe to repeat. The Print quote example
+        /// recalculates the price when the quantity changes. An unrelated edit
+        /// reuses the cached result.
+        ///
+        /// After a failure, offer a retry through ``AppleDocument/retryQueries()``.
+        case query
+
+        /// Changes data after an explicit action requests the operation.
+        ///
+        /// In Print quote, pressing Save quote runs a named mutation. A second
+        /// press during the same operation cannot start a duplicate write.
+        /// Later action steps run only if the operation succeeds.
+        ///
+        /// Authorize each write in the handler. Retrying queries leaves failed
+        /// mutations untouched.
+        case mutation
+
+        /// Decodes a tool category from an exact configuration value.
+        ///
+        /// The accepted values are `query` and `mutation`. Reject unknown spellings
+        /// when reading a configuration file. Do not give an unrecognized operation
+        /// permission to run automatically.
+        public init?(rawValue: String) {
+            switch rawValue {
+            case "query": self = .query
+            case "mutation": self = .mutation
+            default: return nil
+            }
+        }
+    }
     let name: String
     let kind: Kind
     let description: String

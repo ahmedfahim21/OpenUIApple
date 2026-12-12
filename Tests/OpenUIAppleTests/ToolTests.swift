@@ -4,6 +4,13 @@ import Testing
 
 @MainActor
 struct ToolTests {
+    @Test func toolKindRequiresExplicitValue() {
+        #expect(AppleTool.Kind(rawValue: "query") == .query)
+        #expect(AppleTool.Kind(rawValue: "mutation") == .mutation)
+        #expect(AppleTool.Kind(rawValue: "Mutation") == nil)
+        #expect(AppleTool.Kind(rawValue: "") == nil)
+    }
+
     struct Args: Codable { let n: Int }
     enum Failure: Error { case offline }
 

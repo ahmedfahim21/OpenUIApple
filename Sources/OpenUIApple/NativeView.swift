@@ -24,6 +24,16 @@ public final class AnswerView: NSScrollView {
     private weak var owner: AppleDocument?
 
     /// Creates an empty view ready to install in a window or view controller.
+    ///
+    /// Install the view as a controller’s root view or constrain its edges to a container. It supplies its own vertical scrolling.
+    ///
+    /// ```swift
+    /// let answer = AnswerView()
+    /// controller.view = answer
+    /// answer.display(document)
+    /// ```
+    ///
+    /// Keep the document alive in the controller. Connect ``AppleDocument/onChange`` before pushing text so later chunks refresh this view.
     public init() {
         super.init(frame: .zero)
         drawsBackground = false
@@ -45,6 +55,16 @@ public final class AnswerView: NSScrollView {
     required init?(coder: NSCoder) { nil }
 
     /// Call after each change. Preserve the field editor and selection across chunks.
+    ///
+    /// Reuse a single view for the answer. Replacing it on every chunk discards selection and keyboard focus.
+    ///
+    /// ```swift
+    /// document.onChange = { [weak document, weak answer] in
+    ///     if let document { answer?.display(document) }
+    /// }
+    /// ```
+    ///
+    /// If you connect after a response has already started, call this method once immediately to display the current state.
     public func display(_ document: AppleDocument) {
         if owner !== document {
             rows.values.forEach { $0.removeFromSuperview() }
@@ -112,6 +132,10 @@ public final class AnswerMap: MKMapView, MKMapViewDelegate {
     private var routes: [[Pin]] = []
 
     /// Draws ordered route stops as a line, without requesting driving directions.
+    ///
+    /// MapKit invokes this delegate method when a Route adds a polyline. It connects the supplied coordinates in their original order. The line can cross water or buildings.
+    ///
+    /// For navigation, request directions separately in the host app. The Walking tour in <doc:Examples> illustrates the difference between ordered stops and a calculated route.
     public func mapView(_ mapView: MKMapView, rendererFor overlay: MKOverlay) -> MKOverlayRenderer {
         guard let line = overlay as? MKPolyline else { return MKOverlayRenderer(overlay: overlay) }
         let renderer = MKPolylineRenderer(polyline: line)
@@ -122,6 +146,16 @@ public final class AnswerMap: MKMapView, MKMapViewDelegate {
 
     private var current: [Pin] = []
     /// Frames new locations and preserves the camera when the pins stay unchanged.
+    ///
+    /// Call this from the same change handler that refreshes your ``AnswerView``. A later chunk can add stops to a route, while an unrelated text change leaves the current zoom intact.
+    ///
+    /// ```swift
+    /// answer.display(document)
+    /// map.display(document)
+    /// map.isHidden = !document.hasMap
+    /// ```
+    ///
+    /// Passing a reset document removes the previous annotations and route lines.
     public func display(_ document: AppleDocument) { update(document.blocks) }
 
     func update(_ blocks: [Block]) {
