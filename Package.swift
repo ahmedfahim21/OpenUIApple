@@ -3,7 +3,7 @@ import PackageDescription
 
 let package = Package(
     name: "OpenUIApple",
-    platforms: [.macOS(.v14)],
+    platforms: [.macOS(.v14), .iOS(.v17), .watchOS(.v10), .visionOS("26.0")],
     products: [
         .library(name: "OpenUIApple", targets: ["OpenUIApple"]),
         .library(name: "OpenUIAppleWidgets", targets: ["OpenUIAppleWidgets"]),
