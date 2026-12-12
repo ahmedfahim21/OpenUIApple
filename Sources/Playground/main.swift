@@ -48,11 +48,13 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
     var timer: Timer?
     var remaining = Substring()
     var dirty = true
+    /// Whether the maps in the current answer have been fetched as images for the PDF.
+    var snapshotting = false
 
     override init() {
         let copy = CustomAction("CopyToClipboard", parameters: ["text"], description: "Copies text to the clipboard")
         do {
-            document = try AppleDocument(components: [], tools: PrintQuotes().tools, actions: [copy]) { [relay] event in
+            document = try AppleDocument(components: [], tools: PrintQuotes().tools + AppleTool.maps(), actions: [copy]) { [relay] event in
                 relay.handle?(event)
             }
         } catch { fatalError("Cannot initialize the component schema: \(error)") }
@@ -360,24 +362,61 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
             issue.textColor = .secondaryLabelColor
             switch destination {
             case .app: issue.stringValue = notice ?? ""
-            case .pdf: issue.stringValue = "Edit a field, then apply changes to see them in AppKit."
+            case .pdf:
+                issue.stringValue = Example.all[sample].attachment != nil
+                    ? "The lease with the answer’s highlights. Hover a mark or open a note to read it."
+                    : "Edit a field, then apply changes to see them in AppKit."
             case .map:
                 issue.stringValue = document.hasMap
-                    ? "Select a pin or zoom in. Lines connect stops directly. Map tiles require internet."
+                    ? "Routes follow Apple Maps directions. Select a pin or zoom in. Needs internet."
                     : "Add a Map or Route with valid coordinates in the inspector."
             }
             issue.toolTip = issue.stringValue
         }
         if !pdf.isHidden && dirty {
             do {
-                form = try document.makeForm()
-                pdf.document = form?.pdf
-                pdf.document?.pagesAllowEditing(timer == nil)
+                if let attachment = Example.all[sample].attachment, drafts[sample] == nil {
+                    // Print the reviewed document, then mark the answer's quotes in it.
+                    let original = try AppleDocument()
+                    original.push(attachment)
+                    original.finish()
+                    let reviewed = try original.pdf()
+                    let missing = document.annotate(reviewed)
+                    form = nil
+                    pdf.document = reviewed
+                    if !missing.isEmpty {
+                        issue.stringValue = missing.map(\.message).joined(separator: "  ·  ")
+                        issue.textColor = .systemRed
+                    }
+                } else {
+                    form = try document.makeForm()
+                    pdf.document = form?.pdf
+                    pdf.document?.pagesAllowEditing(timer == nil)
+                }
                 dirty = false
             } catch { form = nil; pdf.document = nil; NSApp.presentError(error) }
+            printMaps()
         }
         applyButton.isHidden = pdf.isHidden || (form?.fieldCount ?? 0) == 0
         applyButton.isEnabled = timer == nil && document.pendingTools.isEmpty
+    }
+
+    /// Fetches the answer's maps as images once its directions have arrived, then reprints the PDF.
+    func printMaps() {
+        guard document.hasMap, !snapshotting, timer == nil, document.pendingTools.isEmpty, document.toolFailures.isEmpty else { return }
+        snapshotting = true
+        Task {
+            defer { snapshotting = false }
+            do {
+                let shown = sample
+                guard try await document.snapshotMaps() > 0, sample == shown else { return }
+                dirty = true
+                displayTarget()
+            } catch {
+                issue.stringValue = "Map image unavailable: " + error.localizedDescription
+                issue.textColor = .systemRed
+            }
+        }
     }
 
     @objc func applyForm() {

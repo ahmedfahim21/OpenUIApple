@@ -1,8 +1,16 @@
 import AppKit
+import MapKit
 import PDFKit
 import OpenUIApple
 
 extension Studio {
+    /// Waits for queries such as Apple Maps directions, and fails loudly if one did not succeed.
+    func settle(_ title: String) async throws {
+        for _ in 0..<2000 where !document.pendingTools.isEmpty { try await Task.sleep(for: .milliseconds(10)) }
+        precondition(document.pendingTools.isEmpty, "Timed out loading \(title)")
+        precondition(document.toolFailures.isEmpty, "\(title): \(document.toolFailures)")
+    }
+
     /// Generate documentation from the same programs that ship in the playground.
     func generateExamples() async throws {
         let folder = URL(fileURLWithPath: ".build/gallery", isDirectory: true)
@@ -31,12 +39,14 @@ extension Studio {
         // Exercise the toolbar from a non-map, non-form dashboard.
         targets.selectedSegment = 1
         switchTarget()
-        precondition(form?.fieldCount == 3 && !pdf.isHidden)
+        precondition((form?.fieldCount ?? 0) > 0 && !pdf.isHidden)
         sampleList.selectRowIndexes([1], byExtendingSelection: false)
         let checklist = sample
         targets.selectedSegment = 2
         switchTarget()
+        try await settle("Walking tour")
         precondition(map.annotations.count == 3 && map.overlays.count == 1)
+        precondition((map.overlays.first as? MKPolyline)?.pointCount ?? 0 > 3, "Walking tour should follow a path, not straight lines")
         targets.selectedSegment = 1
         switchTarget()
         precondition(sample == checklist && !pdf.isHidden)
@@ -51,22 +61,31 @@ extension Studio {
             precondition(sample == i && destination == example.destination)
             precondition(targets.isEnabled(forSegment: 2))
             if destination == .pdf {
-                precondition(!pdf.isHidden && !applyButton.isHidden && (form?.fieldCount ?? 0) > 0)
-                precondition(visibleSamples.allSatisfy { Example.all[$0].destination == .pdf })
+                try await settle(example.title)
+                precondition(!pdf.isHidden && visibleSamples.allSatisfy { Example.all[$0].destination == .pdf })
+                if example.attachment != nil {
+                    // Every quote in the review must be found in the attached document.
+                    let marks = (0..<(pdf.document?.pageCount ?? 0)).flatMap { pdf.document?.page(at: $0)?.annotations ?? [] }
+                    precondition(form == nil && applyButton.isHidden && issue.textColor != .systemRed, "\(example.title): \(issue.stringValue)")
+                    precondition(marks.filter { $0.type == "Text" }.count == document.nodes.filter { $0.hasSuffix("Highlight") }.count)
+                } else {
+                    precondition(!applyButton.isHidden && (form?.fieldCount ?? 0) > 0)
+                }
             } else if destination == .map {
-                precondition(!map.isHidden && map.annotations.count >= 3)
-                precondition(map.overlays.count == (example.source.contains("Route(") ? 1 : 0))
+                let overlays = example.source.components(separatedBy: "Route(").count + example.source.components(separatedBy: "Area(").count - 2
+                try await settle(example.title)
+                precondition(!map.isHidden && map.annotations.count >= 3, "\(example.title): \(map.annotations.count) pins")
+                precondition(map.overlays.count == overlays)
                 play()
                 precondition(destination == .map && !map.isHidden)
                 if timer != nil { play() }
+                try await settle(example.title)
                 precondition(document.hasMap && !map.isHidden && map.annotations.count >= 3)
             }
             document.reset()
             for chunk in example.source.split(separator: "\n") { document.push(chunk + "\n") }
             document.finish()
-            for _ in 0..<500 where !document.pendingTools.isEmpty { try await Task.sleep(for: .milliseconds(10)) }
-            precondition(document.pendingTools.isEmpty, "Timed out loading \(example.title)")
-            precondition(document.toolFailures.isEmpty)
+            try await settle(example.title)
             precondition(document.errors.isEmpty, "\(example.title): \(document.errors)")
             window.contentView?.layoutSubtreeIfNeeded()
             precondition(answer.bounds.width > 450, "Missing preview width")
@@ -75,9 +94,9 @@ extension Studio {
                 guard let png = capture.representation(using: .png, properties: [:]) else { throw CocoaError(.fileWriteUnknown) }
                 try png.write(to: folder.appendingPathComponent("studio.png"))
             }
-            if example.title == "Registration form" {
+            if example.title == "Volunteer sign-up" {
                 let pdf = try document.pdf()
-                guard pdf.write(to: folder.appendingPathComponent("registration.pdf")) else {
+                guard pdf.write(to: folder.appendingPathComponent("signup.pdf")) else {
                     throw CocoaError(.fileWriteUnknown)
                 }
             }
@@ -100,7 +119,7 @@ extension Studio {
                 throw CocoaError(.fileWriteUnknown)
             }
             try bytes.write(to: folder.appendingPathComponent("example-\(i).png"))
-            if example.title == "Registration form" {
+            if example.title == "Volunteer sign-up" {
                 targets.selectedSegment = 1
                 switchTarget()
                 precondition(!applyButton.isHidden && applyButton.isEnabled)
