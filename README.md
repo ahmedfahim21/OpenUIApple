@@ -109,7 +109,7 @@ Choose a tab to browse its examples. Press Command-I to inspect the request and 
 
 ### Stream from a real model
 
-Switch the toolbar from Saved to Live and each example you pick is generated afresh by your model, streaming into whichever tab is open. Generate (Command-R) asks again, the Ask field takes your own request, and answers are kept for the session so switching back costs nothing. Saved replays the recorded answers, offline.
+Switch the toolbar from Saved to Live and each example you pick is generated afresh by your model, streaming into whichever tab is open. Each example sends its request with the facts a person would give (the figures, receipts, addresses or the lease to review), so the model builds a complete answer instead of asking for data. Generate (Command-R) asks again, the Ask field takes your own request, and answers are kept for the session so switching back costs nothing. Saved replays the recorded answers, offline.
 
 Choose a model in Settings (Command-Comma): OpenUI Cloud, which checks each answer against this library and repairs it as it streams, or any OpenAI-compatible endpoint, including a local Ollama or LM Studio server. Test Connection checks it. Keys are saved in your Keychain, never in the repository. Environment variables work too, for scripts and CI:
 
@@ -122,7 +122,7 @@ OPENAI_API_KEY=sk-... OPENAI_MODEL=gpt-4.1-mini swift run Playground
 OPENAI_BASE_URL=http://localhost:11434/v1 OPENAI_MODEL=llama3.2 swift run Playground
 ```
 
-Settings win over the environment once you edit them. `OPENUI_MODEL` picks the Cloud model (default `openai/gpt-5.5`), and `THESYS_API_BASE_URL` points at another Gateway origin (default `https://api.thesys.dev`; the API lives under `/v1`). `--ask "Split a 96 dollar dinner three ways"` starts in Live with that request. Without a model, Live opens Settings and says what is missing. A refused key or a cut-off answer is shown in red, never replaced by the saved answer.
+Settings win over the environment once you edit them. `OPENUI_MODEL` picks the Cloud model (default `openai/gpt-5.5`), and `THESYS_API_BASE_URL` points at another Gateway origin (default `https://api.thesys.dev`; the API lives under `/v1`). `--ask "Split a 96 dollar dinner three ways"` starts in Live with that request, and `--example "Lease review" --ask ""` generates one example live. `--example` alone opens an example in Saved. Without a model, Live opens Settings and says what is missing. A refused key or a cut-off answer is shown in red, never replaced by the saved answer.
 
 ![OpenUI Apple playground](Sources/OpenUIApple/OpenUIApple.docc/Resources/StudioMac.png)
 
