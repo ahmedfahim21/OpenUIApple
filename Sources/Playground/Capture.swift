@@ -20,7 +20,7 @@ extension Studio {
                 sampleList.selectRowIndexes([row], byExtendingSelection: false)
                 guard sample == index else { throw CaptureFailure.missingExample }
                 inspectorItem.isCollapsed = destination != .pdf && !["Travel budget", "Print quote", "Meeting planner"].contains(example.title)
-                try await captureWindow(output.appendingPathComponent(example.title + ".png"))
+                try await captureWindow(output.appendingPathComponent(example.title + ".png"), exportPDF: true)
             }
         } else {
             // With --ask, capture the finished live answer.
@@ -33,11 +33,11 @@ extension Studio {
         }
     }
 
-    private func captureWindow(_ file: URL) async throws {
+    private func captureWindow(_ file: URL, exportPDF: Bool = false) async throws {
         guard let screen = window.screen else { throw CaptureFailure.missingWindow }
         let compact = destination == .app && !inspectorItem.isCollapsed
-        let width = min(inspectorItem.isCollapsed ? 1150 : 1260, screen.visibleFrame.width)
-        let height = min(compact ? 640 : 820, screen.visibleFrame.height)
+        let width = min(destination == .map ? 1420 : (inspectorItem.isCollapsed ? 1150 : 1260), screen.visibleFrame.width)
+        let height = min(destination == .map ? (width * 9 / 16).rounded() : (compact ? 640 : 820), screen.visibleFrame.height)
         window.setFrame(NSRect(x: floor(screen.visibleFrame.midX - width / 2),
                                y: floor(screen.visibleFrame.midY - height / 2),
                                width: width, height: height), display: true)
@@ -48,7 +48,15 @@ extension Studio {
         }
         try await settle(Example.all[sample].title)
         if destination == .pdf {
-            guard let page = pdf.document?.page(at: 0) else { throw CaptureFailure.missingExample }
+            for _ in 0..<1000 where snapshotting { try await Task.sleep(for: .milliseconds(20)) }
+            guard !snapshotting, issue.textColor != .systemRed,
+                  let preview = pdf.document, let page = preview.page(at: 0) else {
+                throw CaptureFailure.missingExample
+            }
+            if exportPDF {
+                let output = file.deletingPathExtension().appendingPathExtension("pdf")
+                guard preview.write(to: output) else { throw CocoaError(.fileWriteUnknown) }
+            }
             pdf.autoScales = false
             pdf.scaleFactor = (pdf.bounds.height - 16) / page.bounds(for: .mediaBox).height
             pdf.goToFirstPage(nil)
