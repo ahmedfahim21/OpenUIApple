@@ -196,6 +196,44 @@ func answerThroughBackend(_ request: String, in document: AppleDocument) async t
 
 The stream throws [ModelError](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/modelerror/) when the endpoint refuses the request, reports an error, stops at its output limit or closes early. The partial answer stays visible, so show the error beside it.
 
+## Register an AppKit component
+
+Suppose your venue already uses an AppKit capacity meter. Register it once with the document so the model can place it next to a guest stepper. The argument names match the decoded payload. AppKit creates the meter once and updates its value as the count changes.
+
+```swift
+@MainActor
+func venueAnswer(in view: AnswerView) throws -> AppleDocument {
+    struct Attendance: Decodable { let guests: Int }
+    let meter = NativeComponent("Capacity", arguments: ["guests"],
+        description: "Occupied seats in the 80-seat studio",
+        make: {
+            let indicator = NSLevelIndicator()
+            indicator.levelIndicatorStyle = .continuousCapacity
+            indicator.maxValue = 80
+            indicator.warningValue = 70
+            indicator.criticalValue = 80
+            indicator.setAccessibilityLabel("Occupied seats")
+            return indicator
+        },
+        update: { (indicator: NSLevelIndicator, value: Attendance) in
+            indicator.integerValue = value.guests
+        },
+        pdfText: { "\($0.guests) of 80 seats occupied" })
+    let model = try AppleDocument(components: [meter])
+    model.onChange = { [weak model, weak view] in
+        if let model { view?.display(model) }
+    }
+    model.push("""
+    $guests = 69
+    root = Column([Stepper("Guests", 0, 80, $guests), Capacity($guests)])
+    """)
+    model.finish()
+    return model
+}
+```
+
+Keep the returned document alive. Increase Guests to 70 to reach the warning threshold. Export the answer and the PDF reads “70 of 80 seats occupied.” Use the document’s prompt when connecting a model so it knows the new signature. Keep the update closure free of side effects because streaming can call it more than once.
+
 ## Connect a backend
 
 Use the [component spec](https://ahmedfahim21.github.io/OpenUIApple/openui-spec.json) with the official TypeScript prompt generator, or use the [model prompt](https://ahmedfahim21.github.io/OpenUIApple/prompt.txt) directly. Export [specJSON](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/specjson/) instead when you register custom components. Keep the order of the properties intact.

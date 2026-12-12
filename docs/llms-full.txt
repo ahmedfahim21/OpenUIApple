@@ -2,9 +2,19 @@
 
 https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/
 
-A Swift package for rendering streamed OpenUI Lang in macOS apps with AppKit, MapKit and PDFKit, plus a companion product for widgets and Live Activities.
+A native AppKit renderer for streamed OpenUI Lang. Install the Swift package in a Mac app and reuse the answer in maps, PDFs, widgets and Live Activities.
 
 ## Overview
+
+### Watch the renderer
+
+In this one-minute recording, a saved answer streams into AppKit, a widget picks up two metrics, and a PDF edit changes the original order. The playground drives the controls with a script so you can follow the values. The examples run locally without a model key.
+
+[Podcast metrics appear as the answer streams. Changing lunch quantities in PDFKit updates the AppKit total. A Kyoto budget shows the Lang source and controls together.](https://ahmedfahim21.github.io/OpenUIApple/videos/com.ahmedfahim.OpenUIApple/Renderer.mp4)
+
+Run `swift run Playground` in the repository, choose Studio metrics and press Command-R to replay it. Switch Week to Month. The listener count should change from 12,480 to 48,612.
+
+### From a route to the next stop
 
 A dispatcher asks for the order of four Berlin deliveries. The Mac needs a route and drive times. At the first door the driver needs one thing, the next address. Open Delivery run in [Explore the playground](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/examples/) to see how a checkbox changes the remaining parcels and next customer.
 
@@ -40,7 +50,17 @@ The document belongs to your app. You decide where to display it, which data to 
 
 ## Conformance
 
-The package runs the OpenUI Lang 1.0 conformance fixtures in its test suite. Programs stream through [AppleDocument](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/) and interaction cases click and type into real AppKit controls. It passes 58 of 59 program cases and all 12 interaction cases. The remaining case, a plain list of actions used as data, fails in the reference parser the package depends on and is tracked as a known issue.
+Run `swift test --filter ConformanceTests` to check the pinned OpenUI Lang 1.0 fixtures. All 59 program cases and all 12 interaction cases pass. The latter use native controls to check state changes, events and tool calls. These counts describe the fixture suite, which uses its own schema. See [Component reference](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/components/) for the Apple catalog.
+
+The Swift parser validates action unions more strictly than the reference fixtures. When loading a schema with an ActionExpression union, the renderer also permits a list as inert data. Only an executable action plan enables a button. A regression test verifies that pressing a button with a plain list cannot change state or dispatch a host event.
+
+## Measure streaming
+
+Run `OPENUI_BENCH=1 swift test -c release --filter StreamingTests` on a Mac. The test pushes a heading followed by order updates in 64-character chunks. Each push includes parsing, view reconciliation and layout in a 760 × 600 offscreen window. The clock starts after document and window setup. It excludes model latency, transport and screen presentation.
+
+One Apple M4 running macOS 26.7.3, one warm-up and ten measured runs per size. The test reports nearest-rank percentiles. Peak resident memory for the entire test process reached 98 MiB after the smaller workload and 126 MiB after the larger one. Those are cumulative high-water marks. The two workloads use text rows, so measure maps and charts separately in your own app.
+
+The same suite checks keyboard focus, selection, navigation to a late-arriving field and recovery after a disconnected stream. See [Streaming, bindings and recovery](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/streaming/) for the host-side recovery steps.
 
 ## Where the answer can go
 
@@ -2442,6 +2462,44 @@ func answerThroughBackend(_ request: String, in document: AppleDocument) async t
 ```
 
 The stream throws [ModelError](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/modelerror/) when the endpoint refuses the request, reports an error, stops at its output limit or closes early. The partial answer stays visible, so show the error beside it.
+
+## Register an AppKit component
+
+Suppose your venue already uses an AppKit capacity meter. Register it once with the document so the model can place it next to a guest stepper. The argument names match the decoded payload. AppKit creates the meter once and updates its value as the count changes.
+
+```swift
+@MainActor
+func venueAnswer(in view: AnswerView) throws -> AppleDocument {
+    struct Attendance: Decodable { let guests: Int }
+    let meter = NativeComponent("Capacity", arguments: ["guests"],
+        description: "Occupied seats in the 80-seat studio",
+        make: {
+            let indicator = NSLevelIndicator()
+            indicator.levelIndicatorStyle = .continuousCapacity
+            indicator.maxValue = 80
+            indicator.warningValue = 70
+            indicator.criticalValue = 80
+            indicator.setAccessibilityLabel("Occupied seats")
+            return indicator
+        },
+        update: { (indicator: NSLevelIndicator, value: Attendance) in
+            indicator.integerValue = value.guests
+        },
+        pdfText: { "\($0.guests) of 80 seats occupied" })
+    let model = try AppleDocument(components: [meter])
+    model.onChange = { [weak model, weak view] in
+        if let model { view?.display(model) }
+    }
+    model.push("""
+    $guests = 69
+    root = Column([Stepper("Guests", 0, 80, $guests), Capacity($guests)])
+    """)
+    model.finish()
+    return model
+}
+```
+
+Keep the returned document alive. Increase Guests to 70 to reach the warning threshold. Export the answer and the PDF reads “70 of 80 seats occupied.” Use the document’s prompt when connecting a model so it knows the new signature. Keep the update closure free of side effects because streaming can call it more than once.
 
 ## Connect a backend
 
