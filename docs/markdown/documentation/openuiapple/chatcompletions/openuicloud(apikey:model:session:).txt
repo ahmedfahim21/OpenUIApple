@@ -1,0 +1,11 @@
+# openUICloud(apiKey:model:session:)
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/chatcompletions/openuicloud(apikey:model:session:)/
+
+A client for OpenUI Cloud, which checks each answer against your library and corrects errors as it streams.
+
+static func openUICloud(apiKey: String, model: String = "openai/gpt-5.5", session: URLSession = .shared) -> [ChatCompletions](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/chatcompletions/)
+
+## Discussion
+
+Create a key in the [Thesys Console](https://console.thesys.dev/keys) and send [cloudPrompt](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/cloudprompt/) as the system prompt.

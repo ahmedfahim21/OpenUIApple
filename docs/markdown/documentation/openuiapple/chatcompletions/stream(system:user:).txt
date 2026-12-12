@@ -1,0 +1,11 @@
+# stream(system:user:)
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/chatcompletions/stream(system:user:)/
+
+Sends the prompt and request, and yields the answer’s text as it arrives.
+
+func stream(system: String, user: String) -> AsyncThrowingStream<String, Error>
+
+## Discussion
+
+The stream throws [ModelError](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/modelerror/) when the endpoint refuses the request, reports an error, stops at its output limit or closes before the answer is complete. Cancelling the consuming task cancels the request.

@@ -1,0 +1,7 @@
+# errorDescription
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/modelerror/errordescription/
+
+Inherited from `LocalizedError.errorDescription`.
+
+var errorDescription: String? { get }

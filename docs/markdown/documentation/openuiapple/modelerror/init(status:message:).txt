@@ -1,0 +1,7 @@
+# init(status:message:)
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/modelerror/init(status:message:)/
+
+Creates an error.
+
+init(status: Int?, message: String)

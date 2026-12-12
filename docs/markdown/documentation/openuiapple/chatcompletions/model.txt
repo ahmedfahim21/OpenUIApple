@@ -1,0 +1,7 @@
+# model
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/chatcompletions/model/
+
+The model name, such as `openai/gpt-5.5` on OpenUI Cloud.
+
+var model: String

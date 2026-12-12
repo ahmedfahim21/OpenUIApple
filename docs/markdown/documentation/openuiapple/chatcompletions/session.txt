@@ -1,0 +1,7 @@
+# session
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/chatcompletions/session/
+
+The session that sends requests.
+
+var session: URLSession

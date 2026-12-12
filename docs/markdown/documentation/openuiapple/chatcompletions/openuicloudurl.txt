@@ -1,0 +1,7 @@
+# openUICloudURL
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/chatcompletions/openuicloudurl/
+
+The OpenUI Cloud API root.
+
+static let openUICloudURL: URL

@@ -352,6 +352,25 @@ Queries whose arguments are unchanged keep their results. Read [issues](https://
 
 ---
 
+# cloudPrompt
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/cloudprompt/
+
+The system prompt for OpenUI Cloud: a configuration block carrying this document’s library, followed by [prompt](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/prompt/).
+
+@MainActor let cloudPrompt: String
+
+## Discussion
+
+OpenUI Cloud reads the block, checks the model’s answer against the library and corrects errors as it streams. Send it with [openUICloud(apiKey:model:session:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/chatcompletions/openuicloud(apikey:model:session:)/). For any other provider, send [prompt](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/prompt/).
+
+```swift
+let model = ChatCompletions.openUICloud(apiKey: key)
+try await document.consume(model.stream(system: document.cloudPrompt, user: request))
+```
+
+---
+
 # consume(_:)
 
 https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/consume(_:)/
@@ -933,6 +952,117 @@ let document = try AppleDocument(components: [], tools: AppleTool.maps())
 - `places` takes `{names, near}` and returns `[[name, latitude, longitude]]` for `Map` and `Route`.
 - `directions` takes `{stops, near, mode}`, with stops as names or `[name, latitude, longitude]` and mode `driving` or `walking`. It returns `{minutes, km, stops, path, legs}`. Pass `stops` and `path` to `Route`. Each leg has `from`, `to`, `minutes` and `km`.
 - `nearby` takes `{query, near, meters}` and returns `{pins, rows, count}`, nearest first. Each row is `[name, distance]`.
+
+---
+
+# ChatCompletions
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/chatcompletions/
+
+Streams a model’s answer from an OpenAI-compatible Chat Completions endpoint, such as OpenUI Cloud.
+
+struct ChatCompletions
+
+## Overview
+
+The client sends one system prompt and one request, then yields the answer’s text as it arrives. Pass the stream straight to [consume(_:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/consume(_:)/):
+
+```swift
+let model = ChatCompletions.openUICloud(apiKey: key)
+try await document.consume(model.stream(system: document.cloudPrompt, user: "Split a 96 dollar dinner three ways"))
+```
+
+Any endpoint that speaks the same protocol works, including OpenAI, OpenRouter, Groq and a local Ollama or LM Studio server. With those, send [prompt](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/prompt/) as the system prompt instead of [cloudPrompt](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/cloudprompt/).
+
+A shipped app should not contain a provider key. Point `baseURL` at your own backend, which adds the key and forwards the request, and leave `apiKey` empty. See [Stream from a model](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/gettingstarted#stream-from-a-model/).
+
+---
+
+# apiKey
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/chatcompletions/apikey/
+
+Sent as a bearer token. Leave it empty for a local server or your own backend.
+
+var apiKey: String?
+
+---
+
+# baseURL
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/chatcompletions/baseurl/
+
+The API root that `chat/completions` is appended to, such as `https://api.thesys.dev/v1`.
+
+var baseURL: URL
+
+---
+
+# init(baseURL:model:apiKey:session:)
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/chatcompletions/init(baseurl:model:apikey:session:)/
+
+Creates a client for an OpenAI-compatible endpoint.
+
+init(baseURL: URL, model: String, apiKey: String? = nil, session: URLSession = .shared)
+
+---
+
+# model
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/chatcompletions/model/
+
+The model name, such as `openai/gpt-5.5` on OpenUI Cloud.
+
+var model: String
+
+---
+
+# openUICloud(apiKey:model:session:)
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/chatcompletions/openuicloud(apikey:model:session:)/
+
+A client for OpenUI Cloud, which checks each answer against your library and corrects errors as it streams.
+
+static func openUICloud(apiKey: String, model: String = "openai/gpt-5.5", session: URLSession = .shared) -> [ChatCompletions](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/chatcompletions/)
+
+## Discussion
+
+Create a key in the [Thesys Console](https://console.thesys.dev/keys) and send [cloudPrompt](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/cloudprompt/) as the system prompt.
+
+---
+
+# openUICloudURL
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/chatcompletions/openuicloudurl/
+
+The OpenUI Cloud API root.
+
+static let openUICloudURL: URL
+
+---
+
+# session
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/chatcompletions/session/
+
+The session that sends requests.
+
+var session: URLSession
+
+---
+
+# stream(system:user:)
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/chatcompletions/stream(system:user:)/
+
+Sends the prompt and request, and yields the answer’s text as it arrives.
+
+func stream(system: String, user: String) -> AsyncThrowingStream<String, Error>
+
+## Discussion
+
+The stream throws [ModelError](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/modelerror/) when the endpoint refuses the request, reports an error, stops at its output limit or closes before the answer is complete. Cancelling the consuming task cancels the request.
 
 ---
 
@@ -1885,6 +2015,30 @@ func printablePDF(_ document: AppleDocument) async throws -> PDFDocument {
 }
 ```
 
+## Stream from a model
+
+[ChatCompletions](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/chatcompletions/) streams an answer from OpenUI Cloud or any OpenAI-compatible endpoint, and its stream goes straight into [consume(_:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/consume(_:)/). With OpenUI Cloud, send [cloudPrompt](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/cloudprompt/): it carries your library, so Cloud checks the answer against it and repairs errors as it streams. With any other provider, send [prompt](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/prompt/).
+
+```swift
+@MainActor
+func answer(_ request: String, in document: AppleDocument, key: String) async throws {
+    let model = ChatCompletions.openUICloud(apiKey: key)
+    try await document.consume(model.stream(system: document.cloudPrompt, user: request))
+}
+```
+
+A provider key must not ship inside your app. In production, point the client at your own backend, which adds the key and forwards the request. Leave `apiKey` empty:
+
+```swift
+@MainActor
+func answerThroughBackend(_ request: String, in document: AppleDocument) async throws {
+    let backend = ChatCompletions(baseURL: URL(string: "https://api.example.com/openui")!, model: "openai/gpt-5.5")
+    try await document.consume(backend.stream(system: document.cloudPrompt, user: request))
+}
+```
+
+The stream throws [ModelError](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/modelerror/) when the endpoint refuses the request, reports an error, stops at its output limit or closes early. The partial answer stays visible, so show the error beside it.
+
 ## Connect a backend
 
 Use the [component spec](https://ahmedfahim21.github.io/OpenUIApple/openui-spec.json) with the official TypeScript prompt generator, or use the [model prompt](https://ahmedfahim21.github.io/OpenUIApple/prompt.txt) directly. Export [specJSON](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/specjson/) instead when you register custom components. Keep the order of the properties intact.
@@ -1938,7 +2092,7 @@ swift run Playground
 
 Choose Freelance invoice and raise the design hours. The line, subtotal and VAT update together. Choose Copy summary and paste it anywhere. Press Command-R to stream the example again and Command-I to inspect the source, the live state and the last host event.
 
-The playground streams local example programs. No model key is required. Map tiles need an internet connection.
+The playground streams local example programs, so no model key is required. To watch a real model build the answer, launch it with `THESYS_API_KEY` for OpenUI Cloud, or `OPENAI_API_KEY` or `OPENAI_BASE_URL` with `OPENAI_MODEL` for another provider, then type a request in the toolbar’s Ask field. Map tiles need an internet connection.
 
 ## Next steps
 
@@ -2127,6 +2281,66 @@ https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/issue/state
 The statement the problem belongs to, when known.
 
 let statementId: String?
+
+---
+
+# ModelError
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/modelerror/
+
+A request a model endpoint refused or an answer it could not complete.
+
+struct ModelError
+
+---
+
+# description
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/modelerror/description/
+
+Inherited from `CustomStringConvertible.description`.
+
+var description: String { get }
+
+---
+
+# errorDescription
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/modelerror/errordescription/
+
+Inherited from `LocalizedError.errorDescription`.
+
+var errorDescription: String? { get }
+
+---
+
+# init(status:message:)
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/modelerror/init(status:message:)/
+
+Creates an error.
+
+init(status: Int?, message: String)
+
+---
+
+# message
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/modelerror/message/
+
+The endpoint’s explanation, or what went wrong with the stream.
+
+let message: String
+
+---
+
+# status
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/modelerror/status/
+
+The HTTP status, when the endpoint refused the request.
+
+let status: Int?
 
 ---
 
