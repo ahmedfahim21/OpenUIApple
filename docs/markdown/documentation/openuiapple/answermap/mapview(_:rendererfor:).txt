@@ -2,12 +2,10 @@
 
 https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answermap/mapview(_:rendererfor:)/
 
-Draws ordered route stops as a line, without requesting driving directions.
+Draws routes and areas.
 
 @MainActor func mapView(_ mapView: MKMapView, rendererFor overlay: MKOverlay) -> MKOverlayRenderer
 
 ## Discussion
 
-MapKit invokes this delegate method when a Route adds a polyline. It connects the supplied coordinates in their original order. The line can cross water or buildings.
-
-For navigation, request directions separately in the host app. The Walking tour in [Explore the playground](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/examples/) illustrates the difference between ordered stops and a calculated route.
+MapKit invokes this delegate method for each overlay. A Route with a `path`, such as the one the `directions` tool from [maps()](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appletool/maps()/) returns, follows that path. A Route without one connects its stops with straight lines that can cross water or buildings. An Area draws a shaded circle.

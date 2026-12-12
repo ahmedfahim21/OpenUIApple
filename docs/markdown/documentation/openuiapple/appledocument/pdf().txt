@@ -8,7 +8,7 @@ Creates a paginated, editable PDF snapshot of the current answer.
 
 ## Discussion
 
-Checkboxes, inputs and selections become native form fields. Tables, chart values and map coordinates print as text. Buttons are omitted. PDF edits stay in that document.
+Checkboxes, inputs, selections and radio buttons become native form fields, and a Signature becomes a signature field, or the drawn signature when someone has signed. Charts print as vector graphics, tables as ruled rows, and Stamp and Watermark as marks on the page. Maps print as images after [snapshotMaps()](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/snapshotmaps()/), otherwise as coordinates. Buttons are omitted. PDF edits stay in that document.
 
 ```swift
 let pdf = try document.pdf()

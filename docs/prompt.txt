@@ -27,12 +27,24 @@ Input(label: string, value: $binding<string>, rules: object) — Text entry with
 Select(label: string, options: string[], value: $binding<string>) — One of the options
 Segmented(label: string, options: string[], value: $binding<string>) — Short exclusive choices
 DatePicker(label: string, value: $binding<string>) — Calendar day as YYYY-MM-DD
+Radio(label: string, options: string[], value: $binding<string>) — One of a few options, all visible
+TextArea(label: string, value: $binding<string>) — Multi-line text entry
+Signature(label: string, value: $binding<array>) — Signature pad. Value is the drawn strokes, [] until signed
 Slider(label: string, min: number, max: number, value: $binding<number>) — Continuous numeric range
 Stepper(label: string, min: number, max: number, value: $binding<number>) — Increment a number by one
 Button(label: string, action: ActionExpression) — Action permitted by the host
 Progress(value: number) — Percentage from 0 to 100
-BarChart(labels: string[], values: number[]) — Nonnegative bars
+BarChart(labels: string[], values: number[]|object) — Bars per label. Values are numbers, or {series: numbers} for grouped bars
+LineChart(labels: string[], values: number[]|object) — Trend across ordered labels. Values are numbers, or {series: numbers} for several lines
+AreaChart(labels: string[], values: number[]|object) — Stacked areas across ordered labels. Values are numbers or {series: numbers}
+PieChart(labels: string[], values: number[]) — Share of a whole as a donut
 Gauge(label: string, value: number) — Circular percentage from 0 to 100
 Sparkline(label: string, values: number[]) — Ordered numeric series
+Highlight(quote: string, note: string, tone: string) — Exact quote from the attached PDF to highlight, with a note. tone: info or warning
+Stamp(text: string, tone: string) — Rubber stamp such as PAID or APPROVED. Empty text hides it. tone: positive, negative or neutral
+Watermark(text: string) — Diagonal text on every printed page, such as DRAFT. Empty text hides it
+PageBreak() — Start a new printed page
 Map(pins: [string,number,number][]) — Points as [title, latitude, longitude]
-Route(pins: [string,number,number][]) — Connect ordered points with straight lines
+Route(pins: [string,number,number][], path: [number,number][]) — Ordered stops. With a path of [latitude, longitude] points, draws that path; otherwise straight lines
+Area(label: string, latitude: number, longitude: number, meters: number) — Circle of a radius in meters around a point
+LookAround(label: string, latitude: number, longitude: number) — Street-level imagery of a place

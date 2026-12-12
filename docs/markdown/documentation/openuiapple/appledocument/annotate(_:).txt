@@ -1,0 +1,21 @@
+# annotate(_:)
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/annotate(_:)/
+
+Highlights each quoted passage from the answer’s `Highlight` components in a PDF you already have.
+
+@discardableResult @MainActor func annotate(_ pdf: PDFDocument) -> [[Issue](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/issue/)]
+
+## Return Value
+
+An issue with the code `quote-not-found` for every quote missing from the PDF, so you can tell the person instead of silently showing fewer highlights.
+
+## Discussion
+
+Give the model the text of a document, such as a lease the person opened, and ask it to flag clauses with `Highlight(quote, note, tone)`. Then pass the same PDF here. Each quote is found regardless of case, line breaks and curly quotes, highlighted on every line it spans, and its note added as a comment in the margin. Open the result in a `PDFView` or save it.
+
+```swift
+let lease = PDFDocument(url: leaseURL)!
+let missing = document.annotate(lease)
+pdfView.document = lease
+```

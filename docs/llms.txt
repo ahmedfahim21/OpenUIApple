@@ -8,7 +8,7 @@
 - [pdf](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answerform/pdf/): Display this document in a PDFView.
 - [AnswerMap](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answermap/): A MapKit view showing all valid pins in an answer.
 - [display(_:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answermap/display(_:)/): Frames new locations and preserves the camera when the pins stay unchanged.
-- [mapView(_:rendererFor:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answermap/mapview(_:rendererfor:)/): Draws ordered route stops as a line, without requesting driving directions.
+- [mapView(_:rendererFor:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answermap/mapview(_:rendererfor:)/): Draws routes and areas.
 - [AnswerView](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answerview/): A scrollable AppKit view that reconciles streamed components in place.
 - [display(_:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answerview/display(_:)/): Call after each change. Preserve the field editor and selection across chunks.
 - [init()](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answerview/init()/): Creates an empty view ready to install in a window or view controller.
@@ -16,6 +16,7 @@
 - [prompt](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/applecatalog/prompt/): Instructions and the complete catalog for a text-generating model.
 - [signatures](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/applecatalog/signatures/): Ordered positional signatures with short descriptions, suitable for a component browser.
 - [AppleDocument](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/): A session that parses OpenUI Lang and owns one answer’s interactive state.
+- [annotate(_:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/annotate(_:)/): Highlights each quoted passage from the answer’s `Highlight` components in a PDF you already have.
 - [applyPatch(_:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/applypatch(_:)/): Merges an edit from the model into the current program and keeps every edit the person made.
 - [consume(_:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/consume(_:)/): Consumes an asynchronous sequence of decoded text chunks with cooperative cancellation.
 - [errors](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/errors/): Parser, runtime and component diagnostics for the latest render.
@@ -35,6 +36,7 @@
 - [push(_:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/push(_:)/): Appends decoded text and evaluates available components.
 - [reset()](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/reset()/): Discards the program, all edits and diagnostics, then notifies the view.
 - [retryQueries()](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/retryqueries()/): Retries failed reads only. A failed write always needs another button press.
+- [snapshotMaps()](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/snapshotmaps()/): Renders every map in the answer as an image for [pdf()](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/pdf()/) and [makeForm()](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/makeform()/).
 - [specJSON](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/specjson/): An ordered library specification to share with your backend. Preserves positional argument order.
 - [state](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/state/): Current bindings and local fields as JSON-formatted strings keyed by variable name or field.
 - [toolFailures](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/toolfailures/): Failures by statement identifier. A failed query stays failed until explicitly retried or its input changes.
@@ -45,10 +47,11 @@
 - [init(rawValue:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appletool/kind/init(rawvalue:)/): Decodes a tool category from an exact configuration value.
 - [AppleTool.Kind.mutation](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appletool/kind/mutation/): Changes data after an explicit action requests the operation.
 - [AppleTool.Kind.query](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appletool/kind/query/): Reads data after the answer finishes or the query inputs change.
-- [Component reference](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/components/): Use these 30 signatures in your OpenUI Lang program. Arguments are positional.
+- [maps()](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appletool/maps()/): Query tools backed by Apple Maps: `places`, `directions` and `nearby`.
+- [Component reference](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/components/): Use these 42 signatures in your OpenUI Lang program. Arguments are positional.
 - [CustomAction](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/customaction/): A host action the model may attach to a button, such as `@CopyToClipboard(text)`.
 - [init(_:parameters:description:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/customaction/init(_:parameters:description:)/): Creates a registration. Every parameter is required. A button whose argument is null does nothing.
-- [Explore the playground](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/examples/): Try 14 everyday requests and the native interfaces they produce.
+- [Explore the playground](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/examples/): Try 16 everyday requests and the native interfaces they produce.
 - [Build your first answer](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/gettingstarted/): Add an interactive checklist to an existing Mac app, then reuse the same controller in SwiftUI.
 - [HostAction](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/hostaction/): An event the embedding app can review after a button press, in the shape the OpenUI Lang 1.0 spec gives hosts.
 - [formName](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/hostaction/formname/): The name of the nearest enclosing `Form`, or `nil` outside a named form.

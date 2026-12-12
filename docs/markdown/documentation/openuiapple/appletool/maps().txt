@@ -1,0 +1,19 @@
+# maps()
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appletool/maps()/
+
+Query tools backed by Apple Maps: `places`, `directions` and `nearby`.
+
+@MainActor static func maps() -> [[AppleTool](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appletool/)]
+
+## Discussion
+
+Register them to let the model name places instead of guessing coordinates, draw real routes with travel times and find points of interest. Each call sends the place names to Apple Maps, so register these tools only when that suits your app.
+
+```swift
+let document = try AppleDocument(components: [], tools: AppleTool.maps())
+```
+
+- `places` takes `{names, near}` and returns `[[name, latitude, longitude]]` for `Map` and `Route`.
+- `directions` takes `{stops, near, mode}`, with stops as names or `[name, latitude, longitude]` and mode `driving` or `walking`. It returns `{minutes, km, stops, path, legs}`. Pass `stops` and `path` to `Route`. Each leg has `from`, `to`, `minutes` and `km`.
+- `nearby` takes `{query, near, meters}` and returns `{pins, rows, count}`, nearest first. Each row is `[name, distance]`.
