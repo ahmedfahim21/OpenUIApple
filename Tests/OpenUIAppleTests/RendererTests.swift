@@ -75,6 +75,13 @@ struct RendererTests {
         #expect(!doc.errors.isEmpty)
     }
 
+    @Test func invalidFields() throws {
+        let doc = try AppleDocument()
+        doc.push(#"root = Form([Checkbox("Flag", "yes"), Input("Name", 2), Select("Day", ["Tue"], "Fri")])"#)
+        doc.finish()
+        #expect(doc.errors == ["Checkbox needs a Boolean value.", "Input needs a string value.", "Select needs unique options and a matching value."])
+    }
+
     @Test func roundTrip() throws {
         let doc = try AppleDocument()
         let rows = (0..<90).map { "Checkbox(\"Task \($0)\", false)" }.joined(separator: ",")

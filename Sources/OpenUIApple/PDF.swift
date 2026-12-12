@@ -47,6 +47,7 @@ extension AppleDocument {
                 let check = block.type == "Checkbox"
                 reserve(check ? 22 : 54)
                 let top = y
+                let firstPage = index
                 write(block.label, size: 13, inset: check ? 26 : 0)
                 if !check { reserve(30) }
                 let bounds = check ? CGRect(x: 48, y: top - 17, width: 16, height: 16)
@@ -72,7 +73,7 @@ extension AppleDocument {
                     field.widgetStringValue = block.value.text
                     y -= 30
                 }
-                widgets.append((index, field))
+                widgets.append((check ? firstPage : index, field))
             default:
                 for line in block.lines { write(line, size: block.type == "Heading" ? 23 : 13) }
             }

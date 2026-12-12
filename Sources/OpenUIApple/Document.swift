@@ -33,6 +33,10 @@ extension PropValue {
         if case .null = kind { return "" }
         return description
     }
+    var isString: Bool {
+        if case .string = kind { return true }
+        return false
+    }
     var number: Double? {
         if case .number(let n) = kind, n.isFinite { return n }
         return nil
@@ -49,7 +53,7 @@ struct Pin: Equatable {
 
     init?(_ value: PropValue) {
         let row = value.array
-        guard row.count == 3, !row[0].text.isEmpty,
+        guard row.count == 3, row[0].isString, !row[0].text.isEmpty,
               let lat = row[1].number, let lon = row[2].number,
               (-90...90).contains(lat), (-180...180).contains(lon) else { return nil }
         name = row[0].text
@@ -178,6 +182,12 @@ public final class AppleDocument {
     }
 
     private func visit(_ node: ElementNode, path: String) {
+        guard blocks.count < 512 else {
+            if errors.last != "Limit of 512 visible components exceeded." {
+                errors.append("Limit of 512 visible components exceeded.")
+            }
+            return
+        }
         if node.typeName == "Card" || node.typeName == "Form" {
             for (i, child) in (node.props["children"] ?? .null).array.enumerated() {
                 if case .element(let nested) = child.kind {
@@ -195,6 +205,12 @@ public final class AppleDocument {
                           value: store.get(key) ?? raw, partial: node.partial)
         if !streaming {
             switch block.type {
+            case "Checkbox" where block.value != .bool(true) && block.value != .bool(false):
+                errors.append("Checkbox needs a Boolean value.")
+            case "Input" where !block.value.isString:
+                errors.append("Input needs a string value.")
+            case "Select" where !block.options.contains(block.value.text) || !block.value.isString || Set(block.options).count != block.options.count:
+                errors.append("Select needs unique options and a matching value.")
             case "Button" where block.action == nil: errors.append("Only @Set and @Reset actions are supported.")
             case "Map" where block.pins.count != block["pins"].array.count: errors.append("Invalid map pin at \(id)")
             case "Progress" where !(0...100).contains(block.value.number ?? -1): errors.append("Progress must be 0–100.")
