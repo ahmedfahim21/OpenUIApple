@@ -1,12 +1,22 @@
 # ``OpenUIApple``
 
-A Swift package for rendering streamed OpenUI Lang in macOS apps with AppKit, MapKit and PDFKit, plus a companion product for widgets and Live Activities.
+A native AppKit renderer for streamed OpenUI Lang. Install the Swift package in a Mac app and reuse the answer in maps, PDFs, widgets and Live Activities.
 
 @Metadata {
     @DisplayName("OpenUI Apple")
 }
 
 ## Overview
+
+### Watch the renderer
+
+In this one-minute recording, a saved answer streams into AppKit, a widget picks up two metrics, and a PDF edit changes the original order. The playground drives the controls with a script so you can follow the values. The examples run locally without a model key.
+
+@Video(source: "Renderer.mp4", poster: "RendererPoster.png", alt: "Podcast metrics appear as the answer streams. Changing lunch quantities in PDFKit updates the AppKit total. A Kyoto budget shows the Lang source and controls together.")
+
+Run `swift run Playground` in the repository, choose Studio metrics and press Command-R to replay it. Switch Week to Month. The listener count should change from 12,480 to 48,612.
+
+### From a route to the next stop
 
 A dispatcher asks for the order of four Berlin deliveries. The Mac needs a route and drive times. At the first door the driver needs one thing, the next address. Open Delivery run in <doc:Examples> to see how a checkbox changes the remaining parcels and next customer.
 
@@ -42,7 +52,22 @@ The document belongs to your app. You decide where to display it, which data to 
 
 ## Conformance
 
-The package runs the OpenUI Lang 1.0 conformance fixtures in its test suite. Programs stream through ``AppleDocument`` and interaction cases click and type into real AppKit controls. It passes 58 of 59 program cases and all 12 interaction cases. The remaining case, a plain list of actions used as data, fails in the reference parser the package depends on and is tracked as a known issue.
+Run `swift test --filter ConformanceTests` to check the pinned OpenUI Lang 1.0 fixtures. All 59 program cases and all 12 interaction cases pass. The latter use native controls to check state changes, events and tool calls. These counts describe the fixture suite, which uses its own schema. See <doc:Components> for the Apple catalog.
+
+The Swift parser validates action unions more strictly than the reference fixtures. When loading a schema with an ActionExpression union, the renderer also permits a list as inert data. Only an executable action plan enables a button. A regression test verifies that pressing a button with a plain list cannot change state or dispatch a host event.
+
+## Measure streaming
+
+Run `OPENUI_BENCH=1 swift test -c release --filter StreamingTests` on a Mac. The test pushes a heading followed by order updates in 64-character chunks. Each push includes parsing, view reconciliation and layout in a 760 × 600 offscreen window. The clock starts after document and window setup. It excludes model latency, transport and screen presentation.
+
+| Native rows | Bytes | First populated layout, p50 | Per chunk, p95 | Full replay, p50 |
+| --- | --- | --- | --- | --- |
+| 13 | 668 | 1.38 ms | 1.38 ms | 6.19 ms |
+| 101 | 5,511 | 1.28 ms | 10.90 ms | 343.00 ms |
+
+One Apple M4 running macOS 26.7.3, one warm-up and ten measured runs per size. The test reports nearest-rank percentiles. Peak resident memory for the entire test process reached 98 MiB after the smaller workload and 126 MiB after the larger one. Those are cumulative high-water marks. The two workloads use text rows, so measure maps and charts separately in your own app.
+
+The same suite checks keyboard focus, selection, navigation to a late-arriving field and recovery after a disconnected stream. See <doc:Streaming> for the host-side recovery steps.
 
 ## Where the answer can go
 

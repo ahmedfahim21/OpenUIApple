@@ -2,9 +2,9 @@
 
 # OpenUI Apple
 
-A Swift package for rendering streamed OpenUI Lang in macOS apps. Bind AppKit controls, MapKit pins and editable PDFKit forms to one document.
+A native AppKit renderer for streamed OpenUI Lang, distributed as a Swift package. Bind AppKit controls, MapKit pins and editable PDFKit forms to one document.
 
-[Developer guide](https://ahmedfahim21.github.io/OpenUIApple/) · [42 components](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/components/) · [20 examples](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/examples/) · [MIT](LICENSE)
+[Watch the 60-second demo](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/#Watch-the-renderer) · [Developer guide](https://ahmedfahim21.github.io/OpenUIApple/) · [42 components](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/components/) · [20 examples](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/examples/) · [MIT](LICENSE)
 
 “What if we stay another night in Kyoto?” A model can return a budget with a stepper for nights and a switch for the rail pass. Change either and the total updates locally. Ask for a walking tour and Apple Maps plans the real route. Ask about a lease and the PDF comes back with its risky clauses highlighted. Your app chooses which tools the model can use.
 
@@ -26,7 +26,11 @@ The [device gallery](https://ahmedfahim21.github.io/OpenUIApple/documentation/op
 
 ## Spec coverage
 
-The test suite runs the OpenUI Lang 1.0 conformance fixtures through the real renderer: 58 of 59 program cases, and 12 of 12 interaction cases clicked and typed into AppKit controls. The remaining case fails in the reference Swift parser and is tracked as a known issue. Incremental edits (`applyPatch`), spec-shaped host events with form state, custom actions and validation rules are all supported.
+The test suite runs the OpenUI Lang 1.0 conformance fixtures through the real renderer: 59 of 59 program cases and 12 of 12 interaction cases clicked and typed into AppKit controls. Incremental edits (`applyPatch`), spec-shaped host events with form state, custom actions and validation rules are all supported.
+
+Run `swift test --filter ConformanceTests` to reproduce both counts. The fixtures use the spec’s own component library. The 42 components in the Apple catalog are a separate measure.
+
+For layout timings, run `OPENUI_BENCH=1 swift test -c release --filter StreamingTests`. The benchmark mounts real controls in an offscreen AppKit window. [See workloads and results](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/#Measure-streaming).
 
 ## Install with Swift Package Manager
 
