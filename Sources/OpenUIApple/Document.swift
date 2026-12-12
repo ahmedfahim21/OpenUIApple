@@ -673,7 +673,9 @@ public final class AppleDocument {
                 if !streaming && !["", "row", "column"].contains(direction) {
                     problem("Expected row or column at " + path)
                 }
-                kind = direction == "row" || (buttons && direction.isEmpty) ? "Row" : "VerticalStack"
+                let row = direction == "row" || (buttons && direction.isEmpty)
+                kind = row ? (buttons ? "ButtonRow" : "Row") : "VerticalStack"
+                if buttons && row { spacing = min(spacing, 10) }
                 let gaps: [String: CGFloat] = ["none": 0, "xs": 4, "s": 8, "m": 14, "l": 20, "xl": 28, "2xl": 36]
                 if let gap = node.props["gap"]?.text, !gap.isEmpty {
                     if let points = gaps[gap] { spacing = points }

@@ -118,9 +118,10 @@ public final class AnswerView: NSScrollView {
                     }
                 case .group(_, let type, let children, let spacing):
                     let group = rows[node.key] as? NSStackView ?? (type == "Card" || type == "Form" ? Surface() : NSStackView())
-                    group.orientation = type == "Row" ? .horizontal : .vertical
-                    group.distribution = type == "Row" ? .fillEqually : .fill
-                    group.alignment = type == "Row" ? .centerY : .leading
+                    let horizontal = type == "Row" || type == "ButtonRow"
+                    group.orientation = horizontal ? .horizontal : .vertical
+                    group.distribution = type == "Row" ? .fillEqually : (type == "ButtonRow" ? .gravityAreas : .fill)
+                    group.alignment = horizontal ? .centerY : .leading
                     group.spacing = spacing
                     if type == "Card" {
                         group.edgeInsets = NSEdgeInsets(top: 18, left: 20, bottom: 18, right: 20)
@@ -251,6 +252,11 @@ final class Grid: NSScrollView, NSTableViewDataSource, NSTableViewDelegate {
         table.reloadData()
     }
     var headers: [String] = []
+    /// Columns that hold only numbers or amounts, aligned on the trailing edge.
+    private var numeric: [Bool] = []
+    var fittedHeight: NSLayoutConstraint?
+    static let amount = #/[-+]?[$€£¥₹]?\s?[-+]?[\d,]+(\.\d+)?\s?%?/#
+
     func update(_ block: Block) {
         let labels = block["headers"].array.map(\.text)
         if labels != headers {
@@ -266,27 +272,45 @@ final class Grid: NSScrollView, NSTableViewDataSource, NSTableViewDelegate {
             }
         }
         let next = block["rows"].array.map { $0.array.map(\.text) }
-        if next != source { source = next; refresh() }
+        if next != source {
+            source = next
+            numeric = labels.indices.map { c in
+                let values = next.compactMap { $0.indices.contains(c) ? $0[c] : nil }.filter { !$0.isEmpty }
+                return !values.isEmpty && values.allSatisfy { $0.wholeMatch(of: Self.amount) != nil }
+            }
+            for (i, column) in table.tableColumns.enumerated() where numeric.indices.contains(i) {
+                column.headerCell.alignment = numeric[i] ? .right : .natural
+            }
+            search.isHidden = next.count <= 6
+            let header = max(table.headerView?.frame.height ?? 0, 32)
+            fittedHeight?.constant = min(CGFloat(next.count) * (table.rowHeight + table.intercellSpacing.height) + header + 6, 320)
+            refresh()
+        }
     }
     func numberOfRows(in tableView: NSTableView) -> Int { data.count }
     func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int) -> NSView? {
         guard let column = tableColumn, let i = Int(column.identifier.rawValue),
               data.indices.contains(row), data[row].indices.contains(i) else { return nil }
         let identifier = NSUserInterfaceItemIdentifier("GridCell")
+        let trailing = numeric.indices.contains(i) && numeric[i]
         if let cell = tableView.makeView(withIdentifier: identifier, owner: self) as? NSTableCellView {
             cell.textField?.stringValue = data[row][i]
+            cell.textField?.alignment = trailing ? .right : .natural
+            cell.textField?.font = trailing ? .monospacedDigitSystemFont(ofSize: 13, weight: .regular) : .systemFont(ofSize: 13)
             return cell
         }
         let cell = NSTableCellView()
         cell.identifier = identifier
         let label = NSTextField(labelWithString: data[row][i])
+        label.alignment = trailing ? .right : .natural
+        label.font = trailing ? .monospacedDigitSystemFont(ofSize: 13, weight: .regular) : .systemFont(ofSize: 13)
         label.lineBreakMode = .byTruncatingTail
         label.translatesAutoresizingMaskIntoConstraints = false
         cell.addSubview(label)
         cell.textField = label
         NSLayoutConstraint.activate([
             label.leadingAnchor.constraint(equalTo: cell.leadingAnchor),
-            label.trailingAnchor.constraint(equalTo: cell.trailingAnchor),
+            label.trailingAnchor.constraint(equalTo: cell.trailingAnchor, constant: -6),
             label.centerYAnchor.constraint(equalTo: cell.centerYAnchor)
         ])
         return cell
@@ -415,7 +439,9 @@ private final class NativeRow: NSStackView, NSTextFieldDelegate {
             grid.table.rowHeight = 28
             grid.autohidesScrollers = true
             grid.documentView = grid.table
-            grid.heightAnchor.constraint(equalToConstant: 160).isActive = true
+            grid.fittedHeight = grid.heightAnchor.constraint(equalToConstant: 160)
+            grid.fittedHeight?.isActive = true
+            grid.table.columnAutoresizingStyle = .uniformColumnAutoresizingStyle
             control = grid
         case "Map", "Route":
             let map = AnswerMap()
@@ -460,8 +486,12 @@ private final class NativeRow: NSStackView, NSTextFieldDelegate {
         caption.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         caption.maximumNumberOfLines = 2
         let trailing: NSView = (control as? NSStepper).map { pair($0, size: 15) } ?? control
+        let spacer = NSView()
+        spacer.setContentHuggingPriority(NSLayoutConstraint.Priority(1), for: .horizontal)
+        spacer.setContentCompressionResistancePriority(NSLayoutConstraint.Priority(1), for: .horizontal)
         trailing.setContentHuggingPriority(.required, for: .horizontal)
         trailing.setContentCompressionResistancePriority(.required, for: .horizontal)
+        addArrangedSubview(spacer)
         addArrangedSubview(trailing)
         switch control {
         case is NSTextField where block.type == "Input":
