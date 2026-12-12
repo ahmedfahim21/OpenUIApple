@@ -2,21 +2,12 @@
 
 https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/state/
 
-Current bindings and local fields as JSON-formatted strings keyed by variable name or field ID.
+Current bindings and local fields as JSON-formatted strings keyed by variable name or field.
 
 @MainActor var state: [String : String] { get }
 
 ## Discussion
 
-For a checked control bound to `$packed`, `state["$packed"] == "true"`.
+For a checked control bound to `$packed`, `state["$packed"] == "true"`. A field without a binding is keyed by its name, prefixed with its form’s name inside a named `Form`: `contact/email`.
 
-Use this snapshot to inspect a selection or restore context in your app. Strings retain their JSON quotation marks. Decode a value before using it as a Swift string.
-
-```swift
-if let day = document.state["$day"] {
-    let selected = try JSONDecoder().decode(String.self, from: Data(day.utf8))
-    print(selected)
-}
-```
-
-A snapshot may include private form data. Send only the fields needed by the receiving service.
+Use [value(_:as:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/value(_:as:)/) to read a decoded value. A snapshot may include private form data. Send only the fields needed by the receiving service.

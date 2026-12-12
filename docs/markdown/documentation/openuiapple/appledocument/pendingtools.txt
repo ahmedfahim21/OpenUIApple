@@ -14,4 +14,4 @@ Use these identifiers to show progress next to the affected controls. In Print q
 let estimating = document.pendingTools.contains("quote")
 ```
 
-When the operation leaves this set, check [toolFailures](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/toolfailures/) before treating it as successful.
+While a query refreshes, controls keep showing its last result. When the operation leaves this set, check [toolFailures](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/toolfailures/) before treating it as successful.

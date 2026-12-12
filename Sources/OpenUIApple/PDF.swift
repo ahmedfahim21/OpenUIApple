@@ -85,6 +85,10 @@ public final class AnswerForm {
                 guard value.isString, block.options.contains(value.text) else {
                     throw FormIssue("Choose an available option for " + block.label)
                 }
+            case "DatePicker":
+                guard value.isString, CalendarDay.date(value.text) != nil else {
+                    throw FormIssue("Enter " + block.label + " as YYYY-MM-DD")
+                }
             default:
                 guard value == .bool(true) || value == .bool(false) else {
                     throw FormIssue("Expected a checkbox for " + block.label)
@@ -126,68 +130,153 @@ extension AppleDocument {
         var fields: [(Block, PDFAnnotation)] = []
         let data = NSMutableData()
         var page = CGRect(x: 0, y: 0, width: 612, height: 792)
+        let title = blocks.first { $0.type == "Heading" }?["text"].text ?? "Answer"
+        let info = [kCGPDFContextTitle: title, kCGPDFContextCreator: "OpenUI Apple"] as CFDictionary
         guard let consumer = CGDataConsumer(data: data),
-              let context = CGContext(consumer: consumer, mediaBox: &page, nil) else {
+              let context = CGContext(consumer: consumer, mediaBox: &page, info) else {
             throw CocoaError(.fileWriteUnknown)
         }
+        let left: CGFloat = 48, width: CGFloat = 516
+        let ink = NSColor(white: 0.1, alpha: 1), muted = NSColor(white: 0.42, alpha: 1)
         var headings: [(Int, CGFloat, String)] = []
         var widgets: [(Int, PDFAnnotation)] = []
         var index = 0
         var y: CGFloat = 742
+        var headingCount = 0
         context.beginPDFPage(nil)
-        func reserve(_ height: CGFloat) {
-            if y - height < 48 {
-                context.endPDFPage()
-                context.beginPDFPage(nil)
-                index += 1
-                y = 742
-            }
+        /// Starts a new page when fewer than `height` points remain. Returns whether it did.
+        @discardableResult func reserve(_ height: CGFloat) -> Bool {
+            guard y - height < 48 else { return false }
+            context.endPDFPage()
+            context.beginPDFPage(nil)
+            index += 1
+            y = 742
+            return true
         }
-        func write(_ text: String, size: CGFloat, inset: CGFloat = 0) {
-            let string = NSAttributedString(string: text, attributes: [
-                .font: NSFont.systemFont(ofSize: size),
-                .foregroundColor: NSColor.black
+        func attributed(_ text: String, _ size: CGFloat, _ color: NSColor, mono: Bool = false) -> NSAttributedString {
+            NSAttributedString(string: text, attributes: [
+                .font: mono ? NSFont.monospacedDigitSystemFont(ofSize: size, weight: .regular) : NSFont.systemFont(ofSize: size),
+                .foregroundColor: color
             ])
+        }
+        /// One line at a baseline, truncated to `room`, aligned to the left or right of its box.
+        func line(_ text: String, x: CGFloat, baseline: CGFloat, room: CGFloat, size: CGFloat, color: NSColor, right: Bool = false, mono: Bool = false) {
+            let full = CTLineCreateWithAttributedString(attributed(text, size, color, mono: mono))
+            let ellipsis = CTLineCreateWithAttributedString(attributed("…", size, color))
+            let fitted = CTLineCreateTruncatedLine(full, Double(room), .end, ellipsis) ?? full
+            let drawn = CGFloat(CTLineGetTypographicBounds(fitted, nil, nil, nil))
+            context.textPosition = CGPoint(x: right ? x + room - drawn : x, y: baseline)
+            CTLineDraw(fitted, context)
+        }
+        func rule(_ at: CGFloat, gray: CGFloat = 0.86, thickness: CGFloat = 0.5) {
+            context.setFillColor(NSColor(white: gray, alpha: 1).cgColor)
+            context.fill(CGRect(x: left, y: at - thickness / 2, width: width, height: thickness))
+        }
+        /// Wrapped text across lines and pages.
+        func write(_ text: String, size: CGFloat, color: NSColor = ink, inset: CGFloat = 0) {
+            let string = attributed(text, size, color)
             let typesetter = CTTypesetterCreateWithAttributedString(string)
             var start = 0
             while start < string.length {
-                let length = CTTypesetterSuggestLineBreak(typesetter, start, 516 - inset)
+                let length = CTTypesetterSuggestLineBreak(typesetter, start, Double(width - inset))
                 guard length > 0 else { break }
                 reserve(size + 8)
-                context.textPosition = CGPoint(x: 48 + inset, y: y - size)
+                context.textPosition = CGPoint(x: left + inset, y: y - size)
                 CTLineDraw(CTTypesetterCreateLine(typesetter, CFRange(location: start, length: length)), context)
-                y -= size + 8
+                y -= size + 6
                 start += length
             }
+        }
+        /// A ruled table. Columns that hold only numbers or amounts are right aligned. The header repeats on each page.
+        func table(_ header: [String], _ rows: [[String]]) {
+            let columns = max(header.count, rows.map(\.count).max() ?? 0)
+            guard columns > 0 else { return }
+            let cell = { (row: [String], column: Int) in row.indices.contains(column) ? row[column] : "" }
+            let amount = #/[-+]?[$€£¥₹]?\s?[-+]?[\d,]+(\.\d+)?\s?%?/#
+            let numeric = (0..<columns).map { c in
+                let values = rows.map { cell($0, c) }.filter { !$0.isEmpty }
+                return !values.isEmpty && values.allSatisfy { $0.wholeMatch(of: amount) != nil }
+            }
+            var widths = (0..<columns).map { c in
+                ([cell(header, c)] + rows.map { cell($0, c) }).map {
+                    CGFloat(CTLineGetTypographicBounds(CTLineCreateWithAttributedString(attributed($0, 10.5, ink)), nil, nil, nil))
+                }.max()! + 18
+            }
+            let total = widths.reduce(0, +)
+            if total > width { widths = widths.map { $0 * width / total } } else { widths[0] += width - total }
+            func drawHeader() {
+                var x = left
+                for c in 0..<columns {
+                    line(cell(header, c), x: x, baseline: y - 12, room: widths[c] - 12, size: 9.5, color: muted, right: numeric[c])
+                    x += widths[c]
+                }
+                y -= 18
+                rule(y, gray: 0.55)
+            }
+            reserve(46)
+            drawHeader()
+            for row in rows {
+                if reserve(21) { drawHeader() }
+                var x = left
+                for c in 0..<columns {
+                    line(cell(row, c), x: x, baseline: y - 14, room: widths[c] - 12, size: 10.5, color: ink, right: numeric[c], mono: numeric[c])
+                    x += widths[c]
+                }
+                y -= 21
+                rule(y)
+            }
+            y -= 6
         }
         for block in blocks {
             switch block.type {
             case "Button": continue
             case "Heading":
-                reserve(31)
-                headings.append((index, y, block["text"].text))
-                write(block["text"].text, size: 23)
-            case "Checkbox", "Toggle", "Input", "Select", "Segmented":
+                let text = block["text"].text
+                let size: CGFloat = headingCount == 0 ? 24 : 15
+                if headingCount > 0 { y -= 8 }
+                reserve(size + 16)
+                headings.append((index, y, text))
+                write(text, size: size)
+                headingCount += 1
+            case "Badge":
+                write(block["text"].text.uppercased(), size: 9, color: muted)
+            case "Text", "TextContent":
+                write(block["text"].text, size: block["size"].text.hasPrefix("small") ? 10 : 11.5, color: NSColor(white: 0.22, alpha: 1))
+            case "Divider":
+                reserve(14)
+                rule(y - 7, gray: 0.7)
+                y -= 14
+            case "Metric":
+                reserve(26)
+                line(block.label, x: left, baseline: y - 16, room: width * 0.6, size: 11, color: muted)
+                line(block.value.text, x: left + width * 0.4, baseline: y - 16, room: width * 0.6, size: 14, color: ink, right: true, mono: true)
+                y -= 24
+                rule(y)
+            case "Table":
+                table(block["headers"].array.map(\.text), block["rows"].array.map { $0.array.map(\.text) })
+            case "BarChart":
+                table(["", ""], zip(block["labels"].array, block["values"].array).map { [$0.text, $1.text] })
+            case "Checkbox", "Toggle", "Input", "Select", "Segmented", "DatePicker":
                 let check = block.type == "Checkbox" || block.type == "Toggle"
-                reserve(check ? 22 : 54)
+                reserve(check ? 24 : 50)
                 let top = y
                 let firstPage = index
-                write(block.label, size: 13, inset: check ? 26 : 0)
-                if !check { reserve(30) }
-                let bounds = check ? CGRect(x: 48, y: top - 17, width: 16, height: 16)
-                                   : CGRect(x: 48, y: y - 26, width: 516, height: 26)
+                write(block.label, size: check ? 11.5 : 10, color: check ? ink : muted, inset: check ? 24 : 0)
+                if !check { reserve(28) }
+                let bounds = check ? CGRect(x: left, y: top - 15, width: 14, height: 14)
+                                   : CGRect(x: left, y: y - 24, width: width, height: 24)
                 let field = PDFAnnotation(bounds: bounds, forType: .widget, withProperties: nil)
                 field.fieldName = "field_\(widgets.count)"
                 field.contents = block.label
-                field.backgroundColor = NSColor(white: 0.95, alpha: 1)
-                field.font = .systemFont(ofSize: 13)
+                field.backgroundColor = NSColor(white: 0.955, alpha: 1)
+                field.font = .systemFont(ofSize: 12)
                 field.fontColor = .black
                 if check {
                     field.widgetFieldType = .button
                     field.widgetControlType = .checkBoxControl
                     field.buttonWidgetStateString = "Yes"
                     field.buttonWidgetState = block.value == .bool(true) ? .onState : .offState
-                    if y == top { y -= 22 }
+                    if y == top { y -= 20 }
                 } else {
                     if block.type == "Select" || block.type == "Segmented" {
                         field.widgetFieldType = .choice
@@ -200,9 +289,9 @@ extension AppleDocument {
                 fields.append((block, field))
                 widgets.append((check ? firstPage : index, field))
             default:
-                for line in block.lines { write(line, size: 13) }
+                for text in block.lines { write(text, size: 11.5) }
             }
-            y -= 9
+            y -= 8
         }
         context.endPDFPage()
         // Embed destinations in the original page stream. A PDFKit save can

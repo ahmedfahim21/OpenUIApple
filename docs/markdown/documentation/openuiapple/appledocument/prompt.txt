@@ -2,12 +2,12 @@
 
 https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/prompt/
 
-The built-in prompt extended with registered component names and host action permissions.
+The built-in prompt extended with registered component names, tools and host action permissions.
 
 @MainActor let prompt: String
 
 ## Discussion
 
-Use these instructions when the document registers a custom component or a tool. For example, a model generating the Print quote program needs to know which handler calculates the price and which handler saves it.
+Use these instructions when the document registers a custom component, a tool or a custom action. For example, a model generating the Print quote program needs to know which handler calculates the price and which handler saves it.
 
 Send the instructions as trusted configuration and keep the user request separate. The host must still validate tool arguments and permissions. See [prompt](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/applecatalog/prompt/) for the built-in catalog.

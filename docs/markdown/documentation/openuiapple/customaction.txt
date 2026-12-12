@@ -1,0 +1,20 @@
+# CustomAction
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/customaction/
+
+A host action the model may attach to a button, such as `@CopyToClipboard(text)`.
+
+struct CustomAction
+
+## Overview
+
+Register custom actions with [init(components:tools:actions:onAction:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/init(components:tools:actions:onaction:)/). The prompt lists them, the parser accepts them and a button press sends [HostAction.Request.custom(name:paramsJSON:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/hostaction/request-swift.enum/custom(name:paramsjson:)/) to your handler. A document without a handler rejects every custom action.
+
+```swift
+let copy = CustomAction("CopyToClipboard", parameters: ["text"], description: "Copies text to the clipboard")
+let document = try AppleDocument(components: [], tools: [], actions: [copy]) { event in
+    if case .custom("CopyToClipboard", let params) = event.request { print(params) }
+}
+document.push(#"root = Button("Copy", @CopyToClipboard("hello"))"#)
+document.finish()
+```

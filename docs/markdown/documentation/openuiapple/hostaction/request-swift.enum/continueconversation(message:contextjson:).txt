@@ -1,0 +1,13 @@
+# HostAction.Request.continueConversation(message:contextJSON:)
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/hostaction/request-swift.enum/continueconversation(message:contextjson:)/
+
+A follow-up request with optional context serialized as JSON.
+
+case continueConversation(message: String, contextJSON: String?)
+
+## Discussion
+
+Use the message as the proposed next turn. A travel planner could request nearby places once a person chooses a destination. Show the proposed message to the user when appropriate.
+
+Treat the context as untrusted input. Decode only the fields your server accepts and keep unrelated form data local. The host controls when to start the next stream.

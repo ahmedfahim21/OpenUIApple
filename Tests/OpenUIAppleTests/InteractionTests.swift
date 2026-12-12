@@ -194,3 +194,52 @@ extension InteractionTests {
         #expect(doc.state == ["$copies":"5"] && value.stringValue == "5")
     }
 }
+
+extension InteractionTests {
+    @Test func groupedFormRowsStayUniqueWhileStreaming() throws {
+        let doc = try AppleDocument()
+        let view = AnswerView()
+        doc.onChange = { view.display(doc) }
+        defer { doc.onChange = nil }
+        let source = """
+        $due = "2026-12-20"
+        $paid = false
+        root = Column([Form([client, due, paid, send])])
+        client = Input("Client", "Northwind")
+        due = DatePicker("Due", $due)
+        paid = Checkbox("Paid", $paid)
+        send = Button("Mark paid", @Set($paid, true))
+        """
+        for character in source { doc.push(String(character)) }
+        doc.finish()
+        #expect(doc.errors.isEmpty)
+        let form = try #require(view.stack.arrangedSubviews.first as? NSStackView)
+        #expect(form.arrangedSubviews.count == 4)
+        #expect(Set(form.arrangedSubviews.compactMap { $0.identifier?.rawValue }).count == 4)
+        let row = try #require(form.arrangedSubviews.first as? NSStackView)
+        #expect(row.orientation == .horizontal)
+        let picker = try #require(control(NSDatePicker.self, in: view))
+        picker.dateValue = try #require(CalendarDay.date("2027-01-05"))
+        picker.sendAction(picker.action, to: picker.target)
+        #expect(try doc.value("$due", as: String.self) == "2027-01-05")
+        let invalid = try load(#"root = DatePicker("Due", "20/12/2026")"#)
+        #expect(invalid.errors == ["DatePicker needs a YYYY-MM-DD value."])
+        #expect(CalendarDay.date("2026-02-30") == nil)
+    }
+
+    @Test func pdfTablesAlignAmountsAndCarryTheTitle() throws {
+        let doc = try load("""
+        root = Card([Heading("Invoice INV-204"), Table(["Item", "Hours", "Amount"], [["Design review", "6", "$720.00"], ["Prototype", "10", "$1,200.00"]]), Metric("Total", "$1,920.00")])
+        """)
+        let pdf = try doc.pdf()
+        #expect(pdf.documentAttributes?[PDFDocumentAttribute.titleAttribute] as? String == "Invoice INV-204")
+        let text = try #require(pdf.string)
+        for piece in ["Design review", "$1,200.00", "Total", "$1,920.00", "Amount"] { #expect(text.contains(piece)) }
+        let page = try #require(pdf.page(at: 0))
+        let amountRange = try #require(text.range(of: "$720.00"))
+        let headerRange = try #require(text.range(of: "Amount"))
+        let amount = try #require(page.selection(for: NSRange(amountRange, in: text)))
+        let header = try #require(page.selection(for: NSRange(headerRange, in: text)))
+        #expect(abs(amount.bounds(for: page).maxX - header.bounds(for: page).maxX) < 2)
+    }
+}

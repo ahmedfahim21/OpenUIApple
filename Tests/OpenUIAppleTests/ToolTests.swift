@@ -130,3 +130,40 @@ struct ToolTests {
         #expect(doc.blocks.first?.lines == ["New"] && doc.pendingTools.isEmpty && doc.toolFailures.isEmpty)
     }
 }
+
+extension ToolTests {
+    @Test func refetchKeepsLastResultUntilTheNewOneArrives() async throws {
+        let double = AppleTool("double", kind: .query, description: "Double n") { (args: Args) in
+            try await Task.sleep(for: .milliseconds(20))
+            return args.n * 2
+        }
+        let doc = try AppleDocument(components: [], tools: [double])
+        doc.push("$n = 2\nprice = Query(\"double\", {n: $n}, 0)\nroot = Metric(\"Price\", price)")
+        doc.finish()
+        try await settle(doc)
+        #expect(doc.blocks.first?.value.number == 4)
+        doc.edit("$n", .number(3))
+        #expect(doc.pendingTools == ["price"])
+        #expect(doc.blocks.first?.value.number == 4)
+        try await settle(doc)
+        #expect(doc.blocks.first?.value.number == 6)
+    }
+
+    @Test func failedRefetchFallsBackToDefaultsAndExplainsDecoding() async throws {
+        var calls = 0
+        let read = AppleTool("read", kind: .query, description: "Read") { (args: Args) in
+            calls += 1
+            if calls == 2 { throw Failure.offline }
+            return args.n
+        }
+        let doc = try AppleDocument(components: [], tools: [read])
+        doc.push("$n = 1\nq = Query(\"read\", {n: $n}, 0)\nbad = Query(\"read\", {wrong: 1}, 0)\nroot = Card([Metric(\"Q\", q), Metric(\"Bad\", bad)])")
+        doc.finish()
+        try await settle(doc)
+        #expect(doc.blocks.first?.value.number == 1)
+        #expect(doc.toolFailures["bad"]?.contains("keyNotFound") == true)
+        doc.edit("$n", .number(5))
+        try await settle(doc)
+        #expect(doc.toolFailures["q"] != nil && doc.blocks.first?.value.number == 0)
+    }
+}

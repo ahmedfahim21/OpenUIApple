@@ -1,0 +1,7 @@
+# message
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/issue/message/
+
+Text for a developer or a model. Review it before showing it to a customer.
+
+let message: String

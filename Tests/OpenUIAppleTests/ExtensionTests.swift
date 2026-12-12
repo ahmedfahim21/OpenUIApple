@@ -44,7 +44,7 @@ struct ExtensionTests {
         model.finish()
         #expect(model.errors.isEmpty && events.isEmpty)
         for block in model.blocks { model.perform(try #require(block.action)) }
-        #expect(events == [.openURL(URL(string:"https://example.com")!), .continueConversation(message:"Next",contextJSON:nil)])
+        #expect(events.map(\.request) == [.openURL(URL(string:"https://example.com")!), .continueConversation(message:"Next",contextJSON:nil)])
         for bad in ["file:///tmp/secret", "https://admin@example.com", "javascript:alert(1)"] {
             model.reset()
             model.push("root = Button(\"Open\", @OpenUrl(\"\(bad)\"))")

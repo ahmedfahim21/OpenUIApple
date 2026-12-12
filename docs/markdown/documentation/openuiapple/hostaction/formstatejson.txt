@@ -1,0 +1,11 @@
+# formStateJSON
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/hostaction/formstatejson/
+
+The form state when the action ran, as JSON.
+
+let formStateJSON: String
+
+## Discussion
+
+Inside a form: `{"contact": {"email": {"value": "a@b.co", "componentType": "input"}}}`. Outside a form: page `$variables` with plain values plus page-level fields, for example `{"$note": "new", "note": {"value": "rush", "componentType": "input"}}`.

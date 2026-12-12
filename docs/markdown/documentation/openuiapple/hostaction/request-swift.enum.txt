@@ -1,0 +1,7 @@
+# HostAction.Request
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/hostaction/request-swift.enum/
+
+What the button asked the host to do.
+
+enum Request

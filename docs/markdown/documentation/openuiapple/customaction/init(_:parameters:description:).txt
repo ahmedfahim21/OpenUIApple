@@ -1,0 +1,13 @@
+# init(_:parameters:description:)
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/customaction/init(_:parameters:description:)/
+
+Creates a registration. Every parameter is required. A button whose argument is null does nothing.
+
+init(_ name: String, parameters: [String], description: String)
+
+name: An uppercase identifier that is not a built-in action or component.
+
+parameters: Ordered positional parameter names.
+
+description: Instructions for the model prompt.

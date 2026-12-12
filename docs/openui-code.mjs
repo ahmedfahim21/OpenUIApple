@@ -1,6 +1,6 @@
 // Only the Apple catalog and its sample programs use these untyped DocC blocks.
 export function isOpenUI(source) {
-  return /^(?:root\s*=\s*[A-Z]\w*\(|[A-Z]\w*\((?:\w+: |\)$))/m.test(source)
+  return /^(?:\$?[a-z]\w*\s*=\s*[A-Z]\w*\(|[A-Z]\w*\((?:\w+: |\)$))/m.test(source)
 }
 
 const token = /"(?:[^"\\]|\\.)*"|\/\/.*|[$@][A-Za-z_]\w*|\b[A-Z]\w*(?=\()|\b(?:true|false|null|root)\b|\b\d+(?:\.\d+)?(?:[Ee][+-]?\d+)?\b/g

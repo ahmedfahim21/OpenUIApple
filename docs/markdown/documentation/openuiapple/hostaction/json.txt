@@ -1,0 +1,7 @@
+# json
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/hostaction/json/
+
+The complete event as the spec’s host event object: `type`, `humanFriendlyMessage`, `params`, `formName` and `formState`.
+
+let json: String

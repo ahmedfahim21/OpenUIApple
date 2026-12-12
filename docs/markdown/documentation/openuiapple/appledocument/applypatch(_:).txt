@@ -1,0 +1,19 @@
+# applyPatch(_:)
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/applypatch(_:)/
+
+Merges an edit from the model into the current program and keeps every edit the person made.
+
+@MainActor func applyPatch(_ patch: String)
+
+## Discussion
+
+In edit mode the model receives the current program and answers with only the statements it changed. A statement with an existing name replaces it, a new name is added and `name = null` deletes one. Statements `root` can no longer reach are removed. State declarations and their values stay. Prose around a fenced patch is ignored.
+
+Collect the whole patch before calling this method. Merging a half-written patch could remove statements that its unfinished `root` cannot reach yet.
+
+```swift
+document.applyPatch(#"total = Metric("Total", $nights * 140)"#)
+```
+
+Queries whose arguments are unchanged keep their results. Read [issues](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/issues/) afterwards for problems in the merged program.

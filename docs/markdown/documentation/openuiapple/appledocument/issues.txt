@@ -1,0 +1,11 @@
+# issues
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/issues/
+
+Parser, runtime, tool and component problems for the latest render, with codes and statements.
+
+@MainActor var issues: [[Issue](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/issue/)] { get }
+
+## Discussion
+
+Check again after [finish()](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/finish()/) for unresolved references and incomplete input. Each issue names the statement it came from when one is known, so a host can show a diagnostic in place of a component it could not draw. [errors](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/errors/) lists the same problems as text.

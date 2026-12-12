@@ -1,0 +1,7 @@
+# code
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/issue/code/
+
+An OpenUI Lang error code, or `renderer` for this package’s own checks.
+
+let code: String

@@ -10,7 +10,7 @@ Stack(children: Component[], direction: string, gap: string) — Native row or c
 Buttons(buttons: Button[], direction: string) — Button group, row by default
 TextContent(text: string, size: string) — Selectable plain text with small, default or large sizing
 Card(children: Component[]) — Vertical card
-Form(children: Component[]) — Stack of editable controls
+Form(children: Component[], name: string) — Stack of editable controls. A name groups their values in host events
 Row(children: Component[]) — Equal-width horizontal group
 Column(children: Component[]) — Vertical group
 SoundHeader(text: string, label: string) — Audio title and subtitle
@@ -26,6 +26,7 @@ Toggle(label: string, value: $binding<boolean>) — Switch
 Input(label: string, value: $binding<string>, rules: object) — Text entry with optional validation object
 Select(label: string, options: string[], value: $binding<string>) — One of the options
 Segmented(label: string, options: string[], value: $binding<string>) — Short exclusive choices
+DatePicker(label: string, value: $binding<string>) — Calendar day as YYYY-MM-DD
 Slider(label: string, min: number, max: number, value: $binding<number>) — Continuous numeric range
 Stepper(label: string, min: number, max: number, value: $binding<number>) — Increment a number by one
 Button(label: string, action: ActionExpression) — Action permitted by the host

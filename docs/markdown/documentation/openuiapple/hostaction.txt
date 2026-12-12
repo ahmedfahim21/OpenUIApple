@@ -2,10 +2,20 @@
 
 https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/hostaction/
 
-An action request that the embedding app can review after a button press.
+An event the embedding app can review after a button press, in the shape the OpenUI Lang 1.0 spec gives hosts.
 
-enum HostAction
+struct HostAction
 
 ## Overview
 
-Attach a handler with [init(components:onAction:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/init(components:onaction:)/). The renderer never opens a URL or sends a message. The host decides what is appropriate.
+Attach a handler with [init(components:tools:actions:onAction:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/init(components:tools:actions:onaction:)/). The renderer never opens a URL, sends a message or runs a custom action itself. The host decides what is appropriate.
+
+Each event carries the form state as of when its action ran. Inside a `Form` with a name, [formName](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/hostaction/formname/) is that name and [formStateJSON](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/hostaction/formstatejson/) holds its unbound fields. Outside a form, the state holds the page’s `$variables` and page-level fields. Forward [json](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/hostaction/json/) unchanged to a backend that expects the spec’s event object.
+
+```swift
+let document = try AppleDocument(components: [], tools: [], actions: []) { event in
+    if case .openURL(let address) = event.request {
+        print("Requested host", address.host ?? "unknown")
+    }
+}
+```

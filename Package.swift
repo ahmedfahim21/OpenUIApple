@@ -12,7 +12,7 @@ let package = Package(
     targets: [
         .target(name: "OpenUIApple", dependencies: [.product(name: "OpenUILang", package: "openui")]),
         .executableTarget(name: "Playground", dependencies: ["OpenUIApple"]),
-        .testTarget(name: "OpenUIAppleTests", dependencies: ["OpenUIApple"])
+        .testTarget(name: "OpenUIAppleTests", dependencies: ["OpenUIApple"], resources: [.copy("Fixtures")])
     ],
     swiftLanguageModes: [.v5]
 )

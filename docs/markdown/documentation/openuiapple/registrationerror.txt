@@ -1,0 +1,7 @@
+# RegistrationError
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/registrationerror/
+
+A registration that the document refused before evaluating any program.
+
+struct RegistrationError

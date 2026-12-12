@@ -21,6 +21,12 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
     var drafts: [Int: String] = [:]
     let speeds = NSPopUpButton()
     let requestLabel = NSTextField(wrappingLabelWithString: "")
+    let hintLabel = NSTextField(wrappingLabelWithString: "")
+    /// Hands host events to the studio, which exists only after the document.
+    final class Relay { var handle: ((HostAction) -> Void)? }
+    let relay = Relay()
+    var notice: String?
+    var lastEvent: String?
     let editor = NSTextView()
     let inspector = NSTextView()
     let answer = AnswerView()
@@ -44,9 +50,14 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
     var dirty = true
 
     override init() {
-        do { document = try AppleDocument(components: [], tools: PrintQuotes().tools) }
-        catch { fatalError("Cannot initialize the component schema: \(error)") }
+        let copy = CustomAction("CopyToClipboard", parameters: ["text"], description: "Copies text to the clipboard")
+        do {
+            document = try AppleDocument(components: [], tools: PrintQuotes().tools, actions: [copy]) { [relay] event in
+                relay.handle?(event)
+            }
+        } catch { fatalError("Cannot initialize the component schema: \(error)") }
         super.init()
+        relay.handle = { [weak self] event in self?.received(event) }
     }
 
     func scroll(_ text: NSTextView) -> NSScrollView {
@@ -119,7 +130,10 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
         codeTitle.font = .systemFont(ofSize: 17)
         requestLabel.textColor = .secondaryLabelColor
         requestLabel.isSelectable = true
-        for view in [requestLabel, codeTitle, code, status, details] { left.addArrangedSubview(view) }
+        hintLabel.textColor = .tertiaryLabelColor
+        hintLabel.font = .systemFont(ofSize: 12)
+        hintLabel.isSelectable = true
+        for view in [requestLabel, hintLabel, codeTitle, code, status, details] { left.addArrangedSubview(view) }
         left.orientation = .vertical
         left.alignment = .leading
         left.distribution = .fill
@@ -175,6 +189,7 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
         }
         NSLayoutConstraint.activate([
             requestLabel.widthAnchor.constraint(equalTo: left.widthAnchor, constant: -32),
+            hintLabel.widthAnchor.constraint(equalTo: left.widthAnchor, constant: -32),
             code.widthAnchor.constraint(equalTo: left.widthAnchor, constant: -32),
             details.widthAnchor.constraint(equalTo: left.widthAnchor, constant: -32),
             details.heightAnchor.constraint(equalTo: left.heightAnchor, multiplier: 0.28)
@@ -218,6 +233,9 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
     @objc func loadExample() {
         selectSidebarRow()
         requestLabel.stringValue = "“" + Example.all[sample].request + "”"
+        hintLabel.stringValue = "Try this: " + Example.all[sample].hint
+        notice = nil
+        lastEvent = nil
         window.title = Example.all[sample].title
         editor.string = drafts[sample] ?? Example.all[sample].source
         editor.scrollToBeginningOfDocument(nil)
@@ -296,7 +314,8 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
         export.isEnabled = timer == nil && document.pendingTools.isEmpty && document.toolFailures.isEmpty && document.errors.isEmpty && !document.nodes.isEmpty
         let state = document.state.sorted { $0.key < $1.key }.map { "\($0.key) = \($0.value)" }
         status.stringValue = "\(timer == nil ? "Ready" : "Streaming")   ·   \(document.nodes.count) nodes   ·   \(document.errors.count) diagnostics"
-        let groups = [document.errors, state, document.nodes].filter { !$0.isEmpty }
+        let event = lastEvent.map { ["Last host event", $0] } ?? []
+        let groups = [document.errors, event, state, document.nodes].filter { !$0.isEmpty }
         inspector.string = groups.map { $0.joined(separator: "\n") }.joined(separator: "\n\n")
         displayTarget()
     }
@@ -340,7 +359,7 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
         if timer == nil && document.errors.isEmpty && document.toolFailures.isEmpty && document.pendingTools.isEmpty {
             issue.textColor = .secondaryLabelColor
             switch destination {
-            case .app: issue.stringValue = ""
+            case .app: issue.stringValue = notice ?? ""
             case .pdf: issue.stringValue = "Edit a field, then apply changes to see them in AppKit."
             case .map:
                 issue.stringValue = document.hasMap
@@ -387,6 +406,30 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
             guard let data = output.dataRepresentation() else { throw CocoaError(.fileWriteUnknown) }
             try data.write(to: url, options: .atomic)
         } catch { NSApp.presentError(error) }
+    }
+}
+
+extension Studio {
+    /// The playground is the host: it copies text for @CopyToClipboard and reports every other event without acting on it.
+    func received(_ event: HostAction) {
+        switch event.request {
+        case .custom("CopyToClipboard", let params):
+            let text = (try? JSONDecoder().decode([String: String].self, from: Data(params.utf8)))?["text"] ?? ""
+            NSPasteboard.general.clearContents()
+            NSPasteboard.general.setString(text, forType: .string)
+            notice = "Copied to the clipboard: " + text
+        case .custom(let name, _):
+            notice = "Received @" + name
+        case .continueConversation(let message, _):
+            notice = "Your app would send this follow-up to the model: “" + message + "”"
+        case .openURL(let url):
+            notice = "Your app would open " + (url.host ?? url.absoluteString)
+        }
+        let object = try? JSONSerialization.jsonObject(with: Data(event.json.utf8))
+        lastEvent = object.flatMap { try? JSONSerialization.data(withJSONObject: $0, options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]) }
+            .map { String(decoding: $0, as: UTF8.self) } ?? event.json
+        if inspectorItem.isCollapsed { inspectorItem.animator().isCollapsed = false }
+        refresh()
     }
 }
 

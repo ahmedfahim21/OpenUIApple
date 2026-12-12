@@ -1,0 +1,16 @@
+# value(_:as:)
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/value(_:as:)/
+
+Decodes the current value of a `$variable` or field, or returns `nil` when it has no value.
+
+@MainActor func value<T>(_ name: String, as type: T.Type = T.self) throws -> T? where T : Decodable
+
+## Discussion
+
+```swift
+let nights = try document.value("$nights", as: Int.self)
+let day = try document.value("$day", as: String.self)
+```
+
+Throws: A `DecodingError` when the value has a different shape.
