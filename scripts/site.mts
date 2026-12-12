@@ -43,6 +43,7 @@ copyFileSync('.build/gallery/prompt.txt',dir+'/prompt.txt')
 copyFileSync('Sources/OpenUIApple/OpenUIApple.docc/Resources/registration.pdf',dir+'/registration.pdf')
 cpSync('scripts/icons',dir+'/icons',{recursive:true})
 copyFileSync('scripts/assistant.js',dir+'/assistant.js')
+copyFileSync('scripts/openui-code.mjs',dir+'/openui-code.mjs')
 copyFileSync('scripts/brand.js',dir+'/brand.js')
 const extras = '<script defer src="'+base+'brand.js"></script><script defer src="'+base+'assistant.js"></script>'
 for (const file of files.filter(f=>f.endsWith('.html'))) {

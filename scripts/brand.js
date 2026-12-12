@@ -5,6 +5,12 @@
   const mark = '<img alt="" src="' + base + 'icons/openui-apple.svg" width="30" height="30">'
   const style = document.createElement('style')
   style.textContent = `
+    @media(max-width:680px){
+      main pre:has(.openui-lang),main pre code.openui-lang,main pre code.openui-lang .code-line-container,main pre code.openui-lang .code-line{
+        white-space:pre-wrap;overflow-wrap:anywhere;min-width:0
+      }
+      main pre code.openui-lang .code-line{display:inline-block;width:100%;box-sizing:border-box;padding-left:1.5em;text-indent:-1.5em}
+    }
     .package-brand{display:inline-flex;align-items:center;gap:9px;color:inherit!important;font-weight:400;text-decoration:none!important}
     .package-links{border-top:1px solid #8884;margin:36px auto 0;padding:30px 0 24px;display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:28px;font-size:14px;line-height:1.5}
     .package-links a{display:flex;align-items:center;gap:8px;width:fit-content;margin:6px 0}
@@ -36,7 +42,14 @@
       <a href="https://github.com/ahmedfahim21">@ahmedfahim21</a>
       <a href="#app-main">Back to top ↑</a>
     </div>`
+  let highlight
+  import(base + 'openui-code.mjs').then(module => {
+    highlight = module.highlight
+    mount()
+  })
   function mount() {
+    const main = document.querySelector('main')
+    if (main && highlight) highlight(main)
     const title = document.querySelector('.documentation-nav h2.nav-title')
     if (title && !title.querySelector('.package-brand')) title.innerHTML = brand
     const container = Array.from(document.querySelectorAll('main .container')).at(-1)
