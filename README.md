@@ -6,13 +6,15 @@ A native AppKit renderer for OpenUI Lang, distributed as a Swift package. One st
 
 [Watch the 60-second demo](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/#Watch-the-renderer) · [Guide](https://ahmedfahim21.github.io/OpenUIApple/) · [42 components](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/components/) · [20 examples](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/examples/) · [MIT](LICENSE)
 
-![A delivery route on Mac and a Live Activity on the iPhone simulator](Sources/OpenUIApple/OpenUIApple.docc/Resources/DeliveryLive.png)
+![Berlin deliveries in the native AppKit window and iPhone simulator, with one stop complete and Bookshop Mitte next](Sources/OpenUIApple/OpenUIApple.docc/Resources/DeliveryLive.png)
 
 ```sh
 git clone https://github.com/ahmedfahim21/OpenUIApple.git && cd OpenUIApple && swift run Playground
 ```
 
 No key needed. The playground replays saved answers, or generates fresh ones with your model.
+
+For the Mac window pictured above, run `swift run DeliveryBoard` from the repository. Check Bookshop Mitte and watch the next stop and parcel count change. The route uses Apple Maps and needs internet access. The [iPhone sample](Examples/Delivery) starts its own route with the same stops. Each app keeps its progress locally.
 
 ## Why this renderer
 

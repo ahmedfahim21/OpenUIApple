@@ -18,9 +18,11 @@ Run `swift run Playground` in the repository, choose Studio metrics and press Co
 
 A dispatcher asks for the order of four Berlin deliveries. The Mac shows the route and drive times. At the first door, the driver needs only the next address.
 
-![An iMac frame shows the playground’s Berlin route. An iPhone simulator Lock Screen shows Bookshop Mitte as the next delivery.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/DeliveryLive.png)
+![The native Mac delivery board and light iPhone simulator app show one of four stops complete. Bookshop Mitte is next.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/DeliveryLive.png)
 
-The map uses MapKit directions; the iPhone runs the same four stops locally. Both are real captures. Your app supplies any sync between them. Tick a stop in Delivery run ([Explore the playground](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/examples/)) and the parcels left and next customer update.
+Run `swift run DeliveryBoard` in the repository to open the [Mac example](https://github.com/ahmedfahim21/OpenUIApple/tree/main/Examples/Delivery/Mac). Check Bookshop Mitte. The van now has eight parcels left, and Clinic Prenzlauer Berg is next. The checklist and the map use separate documents so checking a stop leaves the driving route in place. Apple Maps needs internet access.
+
+The image pairs a native Mac window with the iPhone simulator in a device frame. Both apps use the same four sample stops. They keep progress locally. To inspect the underlying language in the playground, open Delivery run in [Explore the playground](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/examples/).
 
 ## Change an answer without another request
 
