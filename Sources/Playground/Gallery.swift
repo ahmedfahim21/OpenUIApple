@@ -28,9 +28,39 @@ extension Studio {
         window.contentView?.layoutSubtreeIfNeeded()
         precondition(inspectorPane.bounds.width > 250 && answer.bounds.width > 400)
         inspectorItem.isCollapsed = true
+        // Exercise the toolbar from a non-map, non-form dashboard.
+        targets.selectedSegment = 1
+        switchTarget()
+        precondition(form?.fieldCount == 3 && !pdf.isHidden)
+        sampleList.selectRowIndexes([1], byExtendingSelection: false)
+        let checklist = sample
+        targets.selectedSegment = 2
+        switchTarget()
+        precondition(map.annotations.count == 3 && map.overlays.count == 1)
+        targets.selectedSegment = 1
+        switchTarget()
+        precondition(sample == checklist && !pdf.isHidden)
         for (i, example) in Example.all.enumerated() {
-            sample = i
-            loadExample()
+            precondition(NSImage(systemSymbolName: example.icon, accessibilityDescription: nil) != nil)
+            if destination != example.destination {
+                targets.selectedSegment = Destination.allCases.firstIndex(of: example.destination)!
+                switchTarget()
+            }
+            guard let row = visibleSamples.firstIndex(of: i) else { throw CocoaError(.fileReadCorruptFile) }
+            sampleList.selectRowIndexes([row], byExtendingSelection: false)
+            precondition(sample == i && destination == example.destination)
+            precondition(targets.isEnabled(forSegment: 2))
+            if destination == .pdf {
+                precondition(!pdf.isHidden && !applyButton.isHidden && (form?.fieldCount ?? 0) > 0)
+                precondition(visibleSamples.allSatisfy { Example.all[$0].destination == .pdf })
+            } else if destination == .map {
+                precondition(!map.isHidden && map.annotations.count >= 3)
+                precondition(map.overlays.count == (example.source.contains("Route(") ? 1 : 0))
+                play()
+                precondition(destination == .map && !map.isHidden)
+                if timer != nil { play() }
+                precondition(document.hasMap && !map.isHidden && map.annotations.count >= 3)
+            }
             document.reset()
             for chunk in example.source.split(separator: "\n") { document.push(chunk + "\n") }
             document.finish()
@@ -50,6 +80,11 @@ extension Studio {
                 guard pdf.write(to: folder.appendingPathComponent("registration.pdf")) else {
                     throw CocoaError(.fileWriteUnknown)
                 }
+            }
+            // Capture the AppKit representation of the same answer for local inspection.
+            if destination == .pdf {
+                targets.selectedSegment = 0
+                switchTarget()
             }
             // Online map tiles do not participate in offline documentation captures.
             guard !document.hasMap else { continue }

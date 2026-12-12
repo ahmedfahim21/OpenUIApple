@@ -13,7 +13,7 @@ extension Studio: NSTableViewDelegate, NSTableViewDataSource {
         let sidebar = NSView()
         let title = NSTextField(labelWithString: "Playground")
         title.font = .systemFont(ofSize: 21)
-        let group = NSTextField(labelWithString: "Examples")
+        let group = sectionLabel
         group.textColor = .secondaryLabelColor
         group.font = .systemFont(ofSize: 12)
         let scroll = NSScrollView()
@@ -53,16 +53,16 @@ extension Studio: NSTableViewDelegate, NSTableViewDataSource {
         return sidebar
     }
 
-    func numberOfRows(in tableView: NSTableView) -> Int { Example.all.count }
+    func numberOfRows(in tableView: NSTableView) -> Int { visibleSamples.count }
 
     func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int) -> NSView? {
-        let icons = ["waveform", "airplane", "checklist", "person.text.rectangle", "chart.bar", "map", "rectangle.on.rectangle", "bolt"]
+        let example = Example.all[visibleSamples[row]]
         let image = NSImageView()
-        image.image = NSImage(systemSymbolName: icons[row], accessibilityDescription: nil)
+        image.image = NSImage(systemSymbolName: example.icon, accessibilityDescription: nil)
         image.symbolConfiguration = .init(pointSize: 15, weight: .regular)
         image.contentTintColor = .controlAccentColor
         image.widthAnchor.constraint(equalToConstant: 22).isActive = true
-        let text = NSTextField(labelWithString: Example.all[row].title)
+        let text = NSTextField(labelWithString: example.title)
         text.font = .systemFont(ofSize: 14)
         let cell = NSStackView(views: [image, text, NSView()])
         cell.spacing = 8
@@ -70,10 +70,9 @@ extension Studio: NSTableViewDelegate, NSTableViewDataSource {
     }
 
     func tableViewSelectionDidChange(_ notification: Notification) {
-        let index = sampleList.selectedRow
-        guard index >= 0, sample != index else { return }
-        sample = index
-        targets.selectedSegment = 0
+        let row = sampleList.selectedRow
+        guard !updatingSidebar, visibleSamples.indices.contains(row), sample != visibleSamples[row] else { return }
+        sample = visibleSamples[row]
         loadExample()
     }
 

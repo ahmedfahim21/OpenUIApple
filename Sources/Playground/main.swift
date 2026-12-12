@@ -13,6 +13,11 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
     let window = NSWindow(contentRect: .init(x: 0, y: 0, width: 1150, height: 776),
                           styleMask: [.titled, .closable, .resizable, .miniaturizable], backing: .buffered, defer: false)
     var sample = 0
+    var destination = Destination.app
+    var visibleSamples = Destination.app.samples
+    var selections: [Destination: Int] = [:]
+    var updatingSidebar = false
+    let sectionLabel = NSTextField(labelWithString: Destination.app.section)
     var drafts: [Int: String] = [:]
     let speeds = NSPopUpButton()
     let requestLabel = NSTextField(wrappingLabelWithString: "")
@@ -31,7 +36,7 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
     let sampleList = NSTableView()
     let issue = NSTextField(labelWithString: "")
 
-    lazy var targets = NSSegmentedControl(labels: ["AppKit", "PDFKit", "MapKit"], trackingMode: .selectOne, target: self, action: #selector(switchTarget))
+    lazy var targets = NSSegmentedControl(labels: Destination.allCases.map(\.rawValue), trackingMode: .selectOne, target: self, action: #selector(switchTarget))
     lazy var replay = NSButton(title: "Replay", target: self, action: #selector(play))
     lazy var export = NSButton(title: "Export PDF…", target: self, action: #selector(save))
     var timer: Timer?
@@ -166,7 +171,7 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
             NSLayoutConstraint.activate([view.centerXAnchor.constraint(equalTo: panel.centerXAnchor),
                 view.widthAnchor.constraint(lessThanOrEqualToConstant: 940), width,
                 view.topAnchor.constraint(equalTo: panel.safeAreaLayoutGuide.topAnchor, constant: 4),
-                view.bottomAnchor.constraint(equalTo: issue.topAnchor, constant: view === pdf ? -38 : 0)])
+                view.bottomAnchor.constraint(equalTo: issue.topAnchor, constant: view === pdf ? -38 : (view === map ? -8 : 0))])
         }
         NSLayoutConstraint.activate([
             requestLabel.widthAnchor.constraint(equalTo: left.widthAnchor, constant: -32),
@@ -183,6 +188,12 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
                 NSApp.terminate(nil)
             }
             return
+        }
+        if let index = Destination.allCases.firstIndex(where: {
+            CommandLine.arguments.contains("--" + $0.rawValue.lowercased())
+        }) {
+            targets.selectedSegment = index
+            switchTarget()
         }
         window.makeKeyAndOrderFront(nil)
         if let i = CommandLine.arguments.firstIndex(of: "--capture"), i + 1 < CommandLine.arguments.count {
@@ -205,7 +216,7 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
 
     @objc func loadExample() {
-        sampleList.selectRowIndexes(IndexSet(integer: sample), byExtendingSelection: false)
+        selectSidebarRow()
         requestLabel.stringValue = "“" + Example.all[sample].request + "”"
         window.title = Example.all[sample].title
         editor.string = drafts[sample] ?? Example.all[sample].source
@@ -280,22 +291,64 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
         }
         issue.toolTip = issue.stringValue
         answer.display(document)
-        targets.setEnabled(document.hasMap, forSegment: 2)
-        if !document.hasMap && targets.selectedSegment == 2 { targets.selectedSegment = 0 }
+
         replay.isEnabled = !editor.string.isEmpty
         export.isEnabled = timer == nil && document.pendingTools.isEmpty && document.toolFailures.isEmpty && document.errors.isEmpty && !document.nodes.isEmpty
         let state = document.state.sorted { $0.key < $1.key }.map { "\($0.key) = \($0.value)" }
         status.stringValue = "\(timer == nil ? "Ready" : "Streaming")   ·   \(document.nodes.count) nodes   ·   \(document.errors.count) diagnostics"
         let groups = [document.errors, state, document.nodes].filter { !$0.isEmpty }
         inspector.string = groups.map { $0.joined(separator: "\n") }.joined(separator: "\n\n")
-        switchTarget()
+        displayTarget()
+    }
+
+    func selectSidebarRow() {
+        guard let row = visibleSamples.firstIndex(of: sample) else { return }
+        sampleList.selectRowIndexes([row], byExtendingSelection: false)
+        sampleList.scrollRowToVisible(row)
     }
 
     @objc func switchTarget() {
-        answer.isHidden = targets.selectedSegment != 0
-        pdf.isHidden = targets.selectedSegment != 1
-        map.isHidden = targets.selectedSegment != 2
+        guard Destination.allCases.indices.contains(targets.selectedSegment) else { return }
+        let next = Destination.allCases[targets.selectedSegment]
+        selections[destination] = sample
+        destination = next
+        sectionLabel.stringValue = next.section
+        visibleSamples = next.samples
+        // A custom map entered in the source inspector can be opened directly.
+        if next == .map && document.hasMap && !visibleSamples.contains(sample) {
+            visibleSamples.append(sample)
+        }
+        updatingSidebar = true
+        sampleList.reloadData()
+        updatingSidebar = false
+        if visibleSamples.contains(sample) {
+            selectSidebarRow()
+            displayTarget()
+            return
+        }
+        guard let first = visibleSamples.first else { return }
+        let previous = selections[next] ?? first
+        sample = visibleSamples.contains(previous) ? previous : first
+        loadExample()
+    }
+
+    func displayTarget() {
+        answer.isHidden = destination != .app
+        pdf.isHidden = destination != .pdf
+        map.isHidden = destination != .map
         if !map.isHidden { map.display(document) }
+        if timer == nil && document.errors.isEmpty && document.toolFailures.isEmpty && document.pendingTools.isEmpty {
+            issue.textColor = .secondaryLabelColor
+            switch destination {
+            case .app: issue.stringValue = ""
+            case .pdf: issue.stringValue = "Edit a field, then apply changes to see them in AppKit."
+            case .map:
+                issue.stringValue = document.hasMap
+                    ? "Select a pin or zoom in. Lines connect stops directly. Map tiles require internet."
+                    : "Add a Map or Route with valid coordinates in the inspector."
+            }
+            issue.toolTip = issue.stringValue
+        }
         if !pdf.isHidden && dirty {
             do {
                 form = try document.makeForm()

@@ -51,7 +51,8 @@ extension Studio {
             try await Task.sleep(for: .milliseconds(100))
         }
         guard window.isKeyWindow else { throw CaptureFailure.inactive }
-        try await Task.sleep(for: .milliseconds(350))
+        try await Task.sleep(for: .milliseconds(destination == .map ? 2000 : 350))
+        guard window.isKeyWindow else { throw CaptureFailure.inactive }
         print("Capture bounds", bounds, "screen", screen.frame, "active", NSApp.isActive, "key", window.isKeyWindow)
         let content = try await SCShareableContent.currentProcess
         let selected = content.windows.filter { [window.windowNumber, background.windowNumber].contains(Int($0.windowID)) }
