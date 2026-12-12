@@ -91,7 +91,16 @@ struct ModelSettings: Equatable {
         case .cloud:
             guard let key else { return .missing("Add your OpenUI Cloud key in Settings.") }
             let model = Self.trimmed(model) ?? Self.value("OPENUI_MODEL", environment) ?? defaultModel
-            return .ready(.init(client: .openUICloud(apiKey: key, model: model), usesCloud: true, label: "OpenUI Cloud · " + model))
+            // Like OpenUI's own examples, THESYS_API_BASE_URL names the Gateway origin; the API lives under /v1.
+            guard let origin = Self.value("THESYS_API_BASE_URL", environment) else {
+                return .ready(.init(client: .openUICloud(apiKey: key, model: model), usesCloud: true, label: "OpenUI Cloud · " + model))
+            }
+            guard var url = URL(string: origin), url.scheme == "https" || url.scheme == "http", let host = url.host() else {
+                return .missing("THESYS_API_BASE_URL must be an http or https origin, such as https://api.thesys.dev.")
+            }
+            if url.lastPathComponent != "v1" { url = url.appending(path: "v1") }
+            return .ready(.init(client: ChatCompletions(baseURL: url, model: model, apiKey: key), usesCloud: true,
+                                label: "OpenUI Cloud at " + host + " · " + model))
         case .compatible:
             let base = Self.trimmed(baseURL) ?? Self.value("OPENAI_BASE_URL", environment)
             guard let url = URL(string: base ?? Self.defaultEndpoint), url.scheme == "https" || url.scheme == "http", let host = url.host() else {
