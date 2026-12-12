@@ -72,6 +72,8 @@ reset = Button("Restore defaults", @Reset($days, $rate, $rail, $city))
 
 Compare the two lines: spending crossed the $3,000 budget in February, April and June. Drag Trim groceries to 20% and the saving by December updates. The stacked areas and the donut use the same months.
 
+@Image(source: "Spending.png", alt: "A line chart compares spending to the monthly budget above a breakdown by category.")
+
 ```
 $trim = 10
 spent = 18760
@@ -89,6 +91,8 @@ plan = Form([Slider("Trim groceries by %", 0, 30, $trim), Metric("Saved by Decem
 “Split December’s rent and bills between Maya, Leo and Sam. Maya has the bigger room.”
 
 Raise the room premium to $400. Maya’s slice of the donut grows while Leo and Sam pay less. Send the split to see the event the host receives, with every amount in its context.
+
+@Image(source: "Split.png", alt: "Rent and bills split between three roommates with a slider for the larger room.")
 
 ```
 $rent = 2400
@@ -111,6 +115,8 @@ send = Button("Post the split to the flat chat", @ToAssistant("Post this split t
 
 Turn off the gym membership. The yearly saving jumps by $468 and the bars shrink. Copy the cancellation list to paste it into a reminder.
 
+@Image(source: "Subscriptions.png", alt: "Subscription switches update monthly costs, annual costs and savings.")
+
 ```
 $music = true
 $video = true
@@ -131,6 +137,8 @@ copy = Button("Copy the cancellation list", @CopyToClipboard("Cancel: " + ($musi
 
 At 15:00 in London everyone is working. Step to 16:00 and Berlin reaches 17:00, outside working hours, so the verdict changes. Draft the invite to see the times the host receives.
 
+@Image(source: "Meeting.png", alt: "Three local times for the same call and a summary of working hours.")
+
 ```
 $hour = 15
 root = Column([Heading("Find a meeting time"), Text("Working hours are 9:00 to 17:00 in every city."), pick, cities, verdict, invite])
@@ -148,6 +156,8 @@ invite = Button("Draft the calendar invite", @ToAssistant("Draft a one-hour invi
 “Quote four photo prints. Let me change the quantity before I save the estimate.”
 
 Change four prints to six. The registered price handler supplies the new $7.50 total. Save quote is a separate action that stores the estimate in memory. The host owns the price calculation and no order is placed.
+
+@Image(source: "Print.png", alt: "Four copies cost $5.00. The inspector shows the quantity behind the stepper.")
 
 ```
 $copies = 4
@@ -168,6 +178,8 @@ status = Text(save.status == "success" ? save.data : "Saved quotes stay in this 
 “Invoice Northwind for the website refresh: a $900 workshop, 12 design hours at $95 and a year of hosting. Add VAT.”
 
 Raise the design hours to 16 and the line, subtotal and VAT update together. Turn on Payment received and a PAID stamp lands on the invoice. In PDFKit it prints with a ruled table, a totals block and the stamp.
+
+@Image(source: "Invoice.png", alt: "An invoice for Northwind with a VAT checkbox and itemized total.")
 
 ```
 $client = "Northwind Traders"
@@ -193,6 +205,8 @@ actions = Buttons([Button("Copy summary", @CopyToClipboard("INV-2041 · " + $cli
 
 Open PDFKit to see the lease itself with six passages highlighted and a note on each in the margin. Red marks need a change, yellow ones are worth knowing. The AppKit tab lists the same notes.
 
+@Image(source: "Lease.png", alt: "The lease with highlighted clauses and notes in the margin.")
+
 ```
 root = Column([Heading("Lease review"), Text("Flat 4B, 18 Elm Street · 12 months from 1 March 2027"), summary, deposit, notice, repairs, entry, renewal, water, ask])
 summary = Row([Card([Metric("Clauses flagged", 6)]), Card([Metric("Ask to change", 4)])])
@@ -210,6 +224,8 @@ ask = Button("Draft questions for the landlord", @ToAssistant("Draft polite ques
 “Make a sign-up sheet for the riverside cleanup with shifts, T-shirt sizes and a signature.”
 
 Pick a shift and sign in the pad. The status line confirms the signature. In PDFKit, an unsigned sheet has a real signature field and radio buttons; once signed, the PDF carries your signature as ink.
+
+@Image(source: "Volunteer.png", alt: "Riverside cleanup registration with shift choices, shirt size and a signature line.")
 
 [Download the sign-up PDF](https://ahmedfahim21.github.io/OpenUIApple/signup.pdf)
 
@@ -239,6 +255,8 @@ submit = Button("Submit sign-up", @ToAssistant("Submit this volunteer sign-up", 
 
 Turn off Include meals: the reimbursement drops and the meals slice leaves the donut. Every printed page says DRAFT until Manager approved is checked, then an APPROVED stamp replaces it.
 
+@Image(source: "Expense.png", alt: "The Mumbai expense form with receipts and a breakdown by category.")
+
 ```
 $employee = "Priya Nair"
 $from = "2026-12-02"
@@ -265,6 +283,8 @@ submit = Button("Submit for reimbursement", @ToAssistant("Submit this expense re
 
 Open PDFKit: three pages with bookmarks, a printed Apple Maps image of the driving route on the first, the day plan on the second and a fillable checklist on the third. Map images need internet.
 
+@Image(source: "Kyoto.png", alt: "A PDF itinerary with an Apple Maps snapshot, travel times and checklist.")
+
 ```
 $train = true
 $ryokan = false
@@ -286,6 +306,8 @@ notes = TextArea("Notes for the group", $notes)
 
 The model names the places and Apple Maps finds them, then plans a real walking route along the Seine. Minutes and distance come from the same directions. Needs internet.
 
+@Image(source: "ParisWalk.jpg", alt: "The route along the Seine from the Louvre to Notre-Dame via Pont Neuf.")
+
 ```
 walk = Query("directions", {stops: ["Louvre Museum", "Pont Neuf", "Notre-Dame de Paris"], near: "Paris", mode: "walking"}, {minutes: 0, km: 0, stops: [], path: [], legs: []})
 root = Card([Heading("Seine walk"), Row([Metric("Walking time", walk.minutes + " min"), Metric("Distance", walk.km + " km")]), Route(walk.stops, walk.path), Table(["From", "To", "Minutes"], @Each(walk.legs, "l", [l.from, l.to, l.minutes]))])
@@ -296,6 +318,8 @@ root = Card([Heading("Seine walk"), Row([Metric("Walking time", walk.minutes + "
 “Plan today’s four Berlin deliveries for van 2 with drive times, and let the driver tick them off.”
 
 Driving directions give each leg its own time. Tick Café Rosa and Bookshop Mitte: progress and parcels left update, and the next customer in the message moves on. Needs internet.
+
+@Image(source: "Delivery.jpg", alt: "Berlin delivery stops connected by driving directions.")
 
 ```
 $rosa = false
@@ -317,6 +341,8 @@ notify = Button("Message the next customer", @ToAssistant("Tell " + next + " the
 
 Apple Maps searches around the hotel and lists pharmacies nearest first. Switch the radius to 2 km: the shaded circle grows and the search runs again. Needs internet.
 
+@Image(source: "Pharmacy.jpg", alt: "Pins for nearby pharmacies around the Paris hotel.")
+
 ```
 $radius = "1 km"
 meters = $radius == "500 m" ? 500 : ($radius == "1 km" ? 1000 : 2000)
@@ -329,6 +355,8 @@ root = Column([Heading("Pharmacy nearby"), Text("Around Hotel Le Marais, Paris")
 “Compare the three Amsterdam flats I saved: rent, size, the walk to Centraal and what the street looks like.”
 
 Choose Park studio. Look Around shows its street, the walk to Centraal is recalculated and the rent drops to $1,480. Ask for a viewing to see the event the host receives. Needs internet.
+
+@Image(source: "Apartments.jpg", alt: "The shortlisted Amsterdam apartments and their location relative to Centraal.")
 
 ```
 $pick = "Canal flat"

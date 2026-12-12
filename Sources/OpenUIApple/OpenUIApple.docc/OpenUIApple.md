@@ -36,23 +36,19 @@ The package runs the OpenUI Lang 1.0 conformance fixtures in its test suite. Pro
 
 ## Where the answer can go
 
-The library runs on macOS 14 and later. A file, a shared window and a companion app each let someone use an answer in a different way.
+### Explore the answer on Mac
 
-### Sign up on iPad
+In the playground, open Studio metrics and switch from Week to Month. The charts and totals change together. Press Command-I to inspect the program that connects them. Your macOS app can host the same controls with ``AppleDocument``.
 
-Send the [sample sign-up](https://ahmedfahim21.github.io/OpenUIApple/signup.pdf) to a volunteer. They can use [Preview on iPad](https://support.apple.com/guide/ipad/ipadee2d1363/ipados) to complete the fields and add a signature with Apple Pencil. The result is a separate file. Only edits made in your live ``AnswerForm`` can flow back through ``AnswerForm/apply()``.
+@Image(source: "StudioMac.png", alt: "MacBook mockup with a native playground capture of the weekly listening dashboard.")
 
-### Compare a budget on Apple TV
+### Share a PDF with iPhone and iPad
 
-In Travel budget, close the inspector and [share the Mac window over AirPlay](https://support.apple.com/guide/mac-help/mchld7e543a0/mac). One person changes the number of nights on the Mac while everyone sees the updated total on the TV. The controls run on the Mac.
+Choose PDFKit, then Volunteer sign-up. The program turns the organizer’s request into a sheet with three shifts, a shirt size and space for a signature. Export the PDF and send it to a volunteer. They can open the file without installing your app.
 
-### Review a dashboard on Apple Vision Pro
+@Image(source: "SignupDevices.png", alt: "iPad and iPhone simulator captures of the Riverside cleanup PDF in Safari, shown in device frames.")
 
-Use [Mac Virtual Display](https://support.apple.com/118521) to keep Studio metrics visible beside a planning document. The Mac continues rendering the answer. A native spatial interface would require a visionOS target.
-
-### Take one task to Apple Watch
-
-A companion app could show the next stop from Delivery run. Read the `$rosa` binding from ``AppleDocument/state`` in the Mac app, sync that value through your own service and have your iPhone app send the task through [Watch Connectivity](https://developer.apple.com/documentation/watchconnectivity). Your app provides the sync and watchOS view. The package includes neither a Watch target nor a device transport.
+Open the [same sign-up PDF](https://ahmedfahim21.github.io/OpenUIApple/signup.pdf) in Safari. Both simulator captures show Alex Morgan’s Saturday morning shift. The renderer runs on the Mac. The phone and tablet display the exported file, and edits to a copy stay separate from the live ``AnswerForm``.
 
 ## Topics
 

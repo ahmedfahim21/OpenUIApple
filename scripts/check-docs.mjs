@@ -40,3 +40,31 @@ for (const [page, count] of Object.entries({examples: 16, components: 43, stream
   assert.equal(blocks.filter(block => isOpenUI(block.code.join('\n'))).length, count, page)
 }
 console.log('Checked all 62 OpenUI code blocks')
+
+const gallery = JSON.parse(read('data/documentation/openuiapple/examples.json'))
+const seen = new Set()
+let current
+for (const item of gallery.primaryContentSections[0].content) {
+  if (item.type === 'heading' && item.level === 3) {
+    assert.equal(current, undefined)
+    current = item.text
+  }
+  for (const image of (item.inlineContent || []).filter(part => part.type === 'image')) {
+    assert.ok(current && !seen.has(image.identifier), image.identifier)
+    const ref = gallery.references[image.identifier]
+    assert.ok(ref.alt.trim(), current)
+    assert.deepEqual(ref.variants.map(v => v.url.split('/').pop()).sort(),
+      [image.identifier, image.identifier.replace('.', '~dark.')].sort(), current)
+    for (const {url} of ref.variants) {
+      const file = url.split('/').pop()
+      assert.deepEqual(readFileSync(new URL('../docs' + url, import.meta.url)),
+        readFileSync(new URL('../Sources/OpenUIApple/OpenUIApple.docc/Resources/' + file, import.meta.url)), file)
+    }
+    seen.add(image.identifier)
+    current = undefined
+  }
+  if (item.type === 'codeListing') assert.equal(current, undefined, 'Missing capture for ' + current)
+}
+assert.equal(seen.size, 16)
+for (const file of ['SignupDevices.png', 'StudioMac.png']) assert.ok(overview.includes(file), file)
+console.log('Checked 16 screenshot pairs and the device guide')

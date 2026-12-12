@@ -88,7 +88,7 @@ For a network stream, pass decoded text chunks to `document.consume(_:)`. The [g
 
 ## Where it runs
 
-The renderer targets macOS 14+. Send a sign-up sheet to sign on iPad, present a changing budget on Apple TV over AirPlay or review a dashboard on Vision Pro with Mac Virtual Display. These use documents or a shared Mac display. A watchOS checklist needs a companion app. See the [device guide](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/#Where-the-answer-can-go).
+The renderer targets macOS 14+. Open the exported registration PDF in Safari on iPhone or iPad. See the [device guide](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/#Where-the-answer-can-go).
 
 ## Optional Mac playground
 
@@ -106,7 +106,7 @@ Choose a tab to browse its examples. Press Command-I to inspect the request and 
 - PDFKit lists the documents, each showing a different capability: Freelance invoice (PAID stamp), Lease review (highlights in an existing PDF), Volunteer sign-up (radio buttons and a signature), Expense report (DRAFT watermark and a chart) and Kyoto trip pack (three pages with a printed map). Run `swift run Playground --pdfkit` to start there.
 - MapKit lists Walking tour (walking directions), Delivery run (drive time per stop), Pharmacy nearby (search within a radius) and Apartment shortlist (Look Around). They ask Apple Maps, so they need internet. Run `swift run Playground --mapkit` to start there.
 
-![OpenUI Apple playground](Sources/OpenUIApple/OpenUIApple.docc/Resources/Studio.png)
+![OpenUI Apple playground](Sources/OpenUIApple/OpenUIApple.docc/Resources/StudioMac.png)
 
 ## Use the docs with a coding agent
 
@@ -114,7 +114,7 @@ Choose Setup for agents on a [guide page](https://ahmedfahim21.github.io/OpenUIA
 
 ## Verify
 
-Run `bash scripts/check.sh` to build in release mode, test the renderer and the conformance fixtures, and type-check the guide against the locked dependencies. Run `swift test` for a shorter feedback loop, or `swift test --filter ConformanceTests` for the spec suite alone. Run `bash scripts/sync-fixtures.sh` after updating the OpenUI dependency to copy its fixtures. Run `swift run Playground --examples` on a Mac with a graphical session and internet to replay every sample, check every lease quote and map result, and regenerate the gallery in `.build/gallery`. Run `bash scripts/docs.sh` with Xcode 27 and Node 22.15+ to build the DocC site and assistant indexes.
+Run `bash scripts/check.sh` to build in release mode, test the renderer and the conformance fixtures, and type-check the guide against the locked dependencies. Run `swift test` for a shorter feedback loop, or `swift test --filter ConformanceTests` for the spec suite alone. Run `bash scripts/sync-fixtures.sh` after updating the OpenUI dependency to copy its fixtures. Run `swift run Playground --examples` on a Mac with a graphical session and internet to replay every sample, check every lease quote and map result, and regenerate the gallery in `.build/gallery`. For native window captures on macOS 14.4 or later, run `swift run Playground --gallery --capture .build/light --light` and repeat with `.build/dark --dark`. Keep the playground in front until it closes. Run `bash scripts/docs.sh` with Xcode 27 and Node 22.15+ to build the DocC site and assistant indexes.
 
 ---
 

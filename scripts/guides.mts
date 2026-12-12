@@ -5,13 +5,29 @@ const examples: {destination: string, title: string, request: string, hint: stri
 const prompt = readFileSync(".build/gallery/prompt.txt","utf8")
 const fence = (text:string) => "```\n"+text+"\n```"
 const write = (name:string, text:string) => writeFileSync(catalog+"/"+name+".md", text+"\n")
+const screenshots: Record<string, [string, string]> = {
+  "Studio metrics": ["Studio.png", "The week view shows 12,480 listeners, listening trends and a goal slider."],
+  "Travel budget": ["Travel.png", "The request and OpenUI Lang source beside a $565 travel estimate with editable nights and rail pass."],
+  "Spending trend": ["Spending.png", "A line chart compares spending to the monthly budget above a breakdown by category."],
+  "Bill split": ["Split.png", "Rent and bills split between three roommates with a slider for the larger room."],
+  "Subscription audit": ["Subscriptions.png", "Subscription switches update monthly costs, annual costs and savings."],
+  "Meeting planner": ["Meeting.png", "Three local times for the same call and a summary of working hours."],
+  "Print quote": ["Print.png", "Four copies cost $5.00. The inspector shows the quantity behind the stepper."],
+  "Freelance invoice": ["Invoice.png", "An invoice for Northwind with a VAT checkbox and itemized total."],
+  "Lease review": ["Lease.png", "The lease with highlighted clauses and notes in the margin."],
+  "Volunteer sign-up": ["Volunteer.png", "Riverside cleanup registration with shift choices, shirt size and a signature line."],
+  "Expense report": ["Expense.png", "The Mumbai expense form with receipts and a breakdown by category."],
+  "Kyoto trip pack": ["Kyoto.png", "A PDF itinerary with an Apple Maps snapshot, travel times and checklist."],
+  "Walking tour": ["ParisWalk.jpg", "The route along the Seine from the Louvre to Notre-Dame via Pont Neuf."],
+  "Delivery run": ["Delivery.jpg", "Berlin delivery stops connected by driving directions."],
+  "Pharmacy nearby": ["Pharmacy.jpg", "Pins for nearby pharmacies around the Paris hotel."],
+  "Apartment shortlist": ["Apartments.jpg", "The shortlisted Amsterdam apartments and their location relative to Centraal."]
+}
 const sections = examples.map(({title,request,hint,source,destination}, index)=>{
   if (!request.trim() || !hint.trim()) throw Error("Missing example instructions for "+title)
-  const image = title === "Travel budget"
-    ? '@Image(source: "Travel.png", alt: "The request and OpenUI Lang source beside a $565 travel estimate with editable nights and rail pass.")\n\n'
-    : title === "Studio metrics"
-      ? '@Image(source: "Studio.png", alt: "The week view shows 12,480 listeners, listening trends and a goal slider.")\n\n'
-      : ""
+  if (!screenshots[title]) throw Error("Missing screenshot for "+title)
+  const [file, alt] = screenshots[title]
+  const image = '@Image(source: "'+file+'", alt: "'+alt+'")\n\n'
   const pdf = title === "Volunteer sign-up" ? "[Download the sign-up PDF](https://ahmedfahim21.github.io/OpenUIApple/signup.pdf)\n\n" : ""
   const section = examples[index-1]?.destination === destination ? "" : "## "+destination+"\n\n"
   return section+"### "+title+"\n\n“"+request+"”\n\n"+hint+"\n\n"+image+pdf+fence(source)
