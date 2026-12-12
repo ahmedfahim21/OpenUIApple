@@ -9,6 +9,7 @@ extension Studio {
         if CommandLine.arguments.contains("--gallery") {
             try FileManager.default.createDirectory(at: output, withIntermediateDirectories: true)
             for (index, example) in Example.all.enumerated() {
+                if CommandLine.arguments.contains("--mapkit"), example.destination != .map { continue }
                 if destination != example.destination {
                     guard let segment = Destination.allCases.firstIndex(of: example.destination) else {
                         throw CaptureFailure.missingExample
@@ -36,7 +37,7 @@ extension Studio {
     private func captureWindow(_ file: URL, exportPDF: Bool = false) async throws {
         guard let screen = window.screen else { throw CaptureFailure.missingWindow }
         let compact = destination == .app && !inspectorItem.isCollapsed
-        let width = min(destination == .map ? 1420 : (inspectorItem.isCollapsed ? 1150 : 1260), screen.visibleFrame.width)
+        let width = min(destination == .map ? 1200 : (inspectorItem.isCollapsed ? 1150 : 1260), screen.visibleFrame.width)
         let height = min(destination == .map ? (width * 9 / 16).rounded() : (compact ? 640 : 820), screen.visibleFrame.height)
         window.setFrame(NSRect(x: floor(screen.visibleFrame.midX - width / 2),
                                y: floor(screen.visibleFrame.midY - height / 2),
