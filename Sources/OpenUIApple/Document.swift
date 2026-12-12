@@ -159,6 +159,18 @@ public final class AppleDocument {
     public let prompt: String
     private var parser: StreamParser
     private var result: ParseResult
+    private(set) var revision = 0
+
+    func commitForm(_ values: [String: PropValue], revision: Int) throws {
+        guard self.revision == revision, !streaming, pendingTools.isEmpty else {
+            throw FormIssue("The answer changed. Open a fresh preview before applying edits.")
+        }
+        var next = store
+        for (key, value) in values { next.set(key, value) }
+        store = next
+        if !values.isEmpty { render(streaming: false) }
+    }
+
     private var store = Store()
     private(set) var layout: [Layout] = []
     private var visited = 0
@@ -234,6 +246,7 @@ public final class AppleDocument {
 
     /// Discards the program, all edits and diagnostics, then notifies the view.
     public func reset() {
+        revision += 1
         tools.reset()
         parser = library.stream()
         store = Store()
@@ -329,6 +342,7 @@ public final class AppleDocument {
     }
 
     private func render(streaming: Bool, additional: [String] = []) {
+        revision += 1
         self.streaming = streaming
         store.initialize(defaults: result.stateDeclarations, persisted: .empty)
         let diagnostics = Diagnostics()

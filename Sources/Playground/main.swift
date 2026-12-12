@@ -19,6 +19,8 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
     let inspector = NSTextView()
     let answer = AnswerView()
     let pdf = PDFView()
+    var form: AnswerForm?
+    lazy var applyButton = NSButton(title: "Apply Changes", target: self, action: #selector(applyForm))
     let map = AnswerMap()
     let status = NSTextField(labelWithString: "")
     let panel = Canvas()
@@ -147,6 +149,12 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
             issue.trailingAnchor.constraint(equalTo: panel.trailingAnchor, constant: -30),
             issue.bottomAnchor.constraint(equalTo: panel.bottomAnchor, constant: -10)
         ])
+        applyButton.translatesAutoresizingMaskIntoConstraints = false
+        panel.addSubview(applyButton)
+        NSLayoutConstraint.activate([
+            applyButton.trailingAnchor.constraint(equalTo: panel.trailingAnchor, constant: -20),
+            applyButton.bottomAnchor.constraint(equalTo: issue.topAnchor, constant: -4)
+        ])
         for view in [answer, pdf, map] {
             view.translatesAutoresizingMaskIntoConstraints = false
             panel.addSubview(view)
@@ -155,7 +163,7 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
             NSLayoutConstraint.activate([view.centerXAnchor.constraint(equalTo: panel.centerXAnchor),
                 view.widthAnchor.constraint(lessThanOrEqualToConstant: 940), width,
                 view.topAnchor.constraint(equalTo: panel.safeAreaLayoutGuide.topAnchor, constant: 4),
-                view.bottomAnchor.constraint(equalTo: issue.topAnchor)])
+                view.bottomAnchor.constraint(equalTo: issue.topAnchor, constant: view === pdf ? -38 : 0)])
         }
         NSLayoutConstraint.activate([
             code.widthAnchor.constraint(equalTo: left.widthAnchor, constant: -32),
@@ -285,10 +293,26 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
         if !map.isHidden { map.display(document) }
         if !pdf.isHidden && dirty {
             do {
-                pdf.document = try document.pdf()
+                form = try document.makeForm()
+                pdf.document = form?.pdf
                 pdf.document?.pagesAllowEditing(timer == nil)
                 dirty = false
-            } catch { pdf.document = nil; NSApp.presentError(error) }
+            } catch { form = nil; pdf.document = nil; NSApp.presentError(error) }
+        }
+        applyButton.isHidden = pdf.isHidden || (form?.fieldCount ?? 0) == 0
+        applyButton.isEnabled = timer == nil && document.pendingTools.isEmpty
+    }
+
+    @objc func applyForm() {
+        guard let form, !applyButton.isHidden, applyButton.isEnabled, window.makeFirstResponder(nil) else { return }
+        do {
+            try form.apply()
+            targets.selectedSegment = 0
+            switchTarget()
+        } catch {
+            issue.stringValue = error.localizedDescription
+            issue.toolTip = issue.stringValue
+            issue.textColor = .systemRed
         }
     }
 

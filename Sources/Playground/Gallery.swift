@@ -1,4 +1,5 @@
 import AppKit
+import PDFKit
 import OpenUIApple
 
 extension Studio {
@@ -64,6 +65,15 @@ extension Studio {
                 throw CocoaError(.fileWriteUnknown)
             }
             try bytes.write(to: folder.appendingPathComponent("example-\(i).png"))
+            if example.title == "Registration form" {
+                targets.selectedSegment = 1
+                switchTarget()
+                precondition(!applyButton.isHidden && applyButton.isEnabled)
+                guard let page = pdf.document?.page(at: 0) else { throw CocoaError(.fileReadCorruptFile) }
+                page.annotations.first?.widgetStringValue = "Mira"
+                applyForm()
+                precondition(targets.selectedSegment == 0 && document.state["$name"] == "\"Mira\"")
+            }
         }
         try document.specJSON.write(to: folder.appendingPathComponent("openui-spec.json"), atomically: true, encoding: .utf8)
         try AppleCatalog.prompt.write(to: folder.appendingPathComponent("prompt.txt"), atomically: true, encoding: .utf8)

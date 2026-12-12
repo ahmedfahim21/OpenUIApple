@@ -105,3 +105,35 @@ struct RendererTests {
         #expect(pdf.string?.contains("Task 89") == true)
     }
 }
+
+extension RendererTests {
+    @Test func applyPDFEditsTogether() throws {
+        let doc = try AppleDocument()
+        doc.push("""
+        $name = "Kai"
+        $day = "Friday"
+        $guest = false
+        $other = 42
+        root = Form([Input("Name", $name, {required: true}), Select("Day", ["Friday", "Saturday"], $day), Checkbox("Guest", $guest), Text($name + " " + $day)])
+        """)
+        doc.finish()
+        let before = doc.state
+        let form = try doc.makeForm()
+        let fields = try #require(form.pdf.page(at: 0)).annotations
+        try #require(form.fieldCount == 3 && fields.count == 3)
+        var changes = 0
+        doc.onChange = { changes += 1 }
+        fields[0].widgetStringValue = ""
+        fields[1].widgetStringValue = "Saturday"
+        fields[2].buttonWidgetState = .onState
+        #expect(throws: FormIssue.self) { try form.apply() }
+        #expect(doc.state == before && changes == 0)
+        fields[0].widgetStringValue = "Mira"
+        try form.apply()
+        #expect(changes == 1 && doc.errors.isEmpty)
+        #expect(doc.state == ["$name":"\"Mira\"", "$day":"\"Saturday\"", "$guest":"true", "$other":"42"])
+        #expect(doc.blocks.last?.lines == ["Mira Saturday"])
+        #expect(throws: FormIssue.self) { try form.apply() }
+        #expect(changes == 1)
+    }
+}

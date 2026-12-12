@@ -1,6 +1,73 @@
 import AppKit
 import CoreText
 import PDFKit
+import OpenUILang
+
+struct FormIssue: LocalizedError {
+    let errorDescription: String?
+    init(_ message: String) { errorDescription = message }
+}
+
+/// An editable PDFKit preview tied to the answer that created it.
+@MainActor
+public final class AnswerForm {
+    /// Display this document in a PDFView.
+    public let pdf: PDFDocument
+    /// Number of controls that can send changes back to the answer.
+    public var fieldCount: Int { fields.count }
+    private weak var owner: AppleDocument?
+    private let revision: Int
+    private let fields: [(Block, PDFAnnotation)]
+
+    fileprivate init(_ pdf: PDFDocument, owner: AppleDocument, fields: [(Block, PDFAnnotation)]) {
+        self.pdf = pdf
+        self.owner = owner
+        revision = owner.revision
+        self.fields = fields
+    }
+
+    /// Validate edits and update all changed bindings together. End active PDF editing first.
+    ///
+    /// Throws if the answer has changed, a field is invalid or two edits conflict.
+    /// A successful change refreshes dependent expressions and queries. Create a fresh
+    /// preview for subsequent edits. Saved files are independent of the live answer.
+    public func apply() throws {
+        guard let owner else { throw FormIssue("The original answer has closed.") }
+        var edits: [String: PropValue] = [:]
+        for (block, widget) in fields {
+            let value: PropValue
+            if block.type == "Checkbox" || block.type == "Toggle" {
+                value = .bool(widget.buttonWidgetState == .onState)
+            } else {
+                value = .string(widget.widgetStringValue ?? "")
+            }
+            guard value != block.value else { continue }
+            if let prior = edits[block.field], prior != value {
+                throw FormIssue("Conflicting edits for " + block.label)
+            }
+            edits[block.field] = value
+        }
+        for (block, _) in fields {
+            guard let value = edits[block.field] else { continue }
+            switch block.type {
+            case "Input":
+                guard value.isString else { throw FormIssue("Expected text for " + block.label) }
+                if let error = validate(value, parseStructuredRules(block["rules"])) {
+                    throw FormIssue(block.label + " — " + error)
+                }
+            case "Select", "Segmented":
+                guard value.isString, block.options.contains(value.text) else {
+                    throw FormIssue("Choose an available option for " + block.label)
+                }
+            default:
+                guard value == .bool(true) || value == .bool(false) else {
+                    throw FormIssue("Expected a checkbox for " + block.label)
+                }
+            }
+        }
+        try owner.commitForm(edits, revision: revision)
+    }
+}
 
 extension AppleDocument {
     /// Creates a paginated, editable PDF snapshot of the current answer.
@@ -16,7 +83,11 @@ extension AppleDocument {
     /// ```
     ///
     /// - Throws: A Cocoa error if PDFKit cannot create the document or a page.
-    public func pdf() throws -> PDFDocument {
+    public func pdf() throws -> PDFDocument { try makeForm().pdf }
+
+    /// Creates a live preview. Call ``AnswerForm/apply()`` to commit PDF edits.
+    public func makeForm() throws -> AnswerForm {
+        var fields: [(Block, PDFAnnotation)] = []
         let data = NSMutableData()
         var page = CGRect(x: 0, y: 0, width: 612, height: 792)
         guard let consumer = CGDataConsumer(data: data),
@@ -90,6 +161,7 @@ extension AppleDocument {
                     field.widgetStringValue = block.value.text
                     y -= 30
                 }
+                fields.append((block, field))
                 widgets.append((check ? firstPage : index, field))
             default:
                 for line in block.lines { write(line, size: 13) }
@@ -114,6 +186,6 @@ extension AppleDocument {
             }
             pdf.outlineRoot = outline
         }
-        return pdf
+        return AnswerForm(pdf, owner: self, fields: fields)
     }
 }
