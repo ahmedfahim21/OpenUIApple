@@ -49,9 +49,15 @@ public final class AnswerView: NSScrollView {
                 let row: NSView
                 switch node {
                 case .leaf(let block):
-                    let native = rows[node.key] as? NativeRow ?? NativeRow(block, document)
-                    native.update(block)
-                    row = native
+                    if let component = block.custom {
+                        let native = rows[node.key] ?? component.make()
+                        component.apply(native)
+                        row = native
+                    } else {
+                        let native = rows[node.key] as? NativeRow ?? NativeRow(block, document)
+                        native.update(block)
+                        row = native
+                    }
                 case .group(_, let type, let children):
                     let group = rows[node.key] as? NSStackView ?? NSStackView()
                     group.orientation = type == "Row" ? .horizontal : .vertical
@@ -331,7 +337,10 @@ private final class NativeRow: NSStackView, NSTextFieldDelegate {
             menu.setAccessibilityLabel(item.label)
         case let button as NSButton:
             button.title = item.label
-            button.isEnabled = item.type == "Checkbox" || item.action != nil
+            let needsHost = item.action?.steps.contains { step in
+                switch step { case .openURL, .continueConversation: return true; default: return false }
+            } == true
+            button.isEnabled = item.type == "Checkbox" || (item.action != nil && (!needsHost || model?.hostReady == true))
             if item.type == "Checkbox" { button.state = item.value == .bool(true) ? .on : .off }
         case let field as NSTextField where item.type == "Input":
             caption.stringValue = item.label

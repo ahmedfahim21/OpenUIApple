@@ -55,6 +55,8 @@ struct Block {
     let field: String
     let value: PropValue
     let partial: Bool
+    let custom: ConfiguredView?
+    let hostEnabled: Bool
     subscript(_ key: String) -> PropValue { props[key] ?? .null }
     var label: String { self["label"].text }
     var options: [String] { self["options"].array.map(\.text) }
@@ -71,11 +73,22 @@ struct Block {
     var action: ActionPlan? {
         guard !partial, case .action(let plan) = self["action"].kind,
               !plan.steps.isEmpty, plan.steps.allSatisfy({
-                  switch $0 { case .set, .reset: return true; default: return false }
+                  switch $0 {
+                  case .set, .reset: return true
+                  case .continueConversation: return hostEnabled
+                  case .openURL(let target): return hostEnabled && Self.https(target.string) != nil
+                  default: return false
+                  }
               }) else { return nil }
         return plan
     }
+    static func https(_ target: String) -> URL? {
+        guard let url = URL(string: target), url.scheme?.lowercased() == "https",
+              let host = url.host, !host.isEmpty, url.user == nil, url.password == nil else { return nil }
+        return url
+    }
     var lines: [String] {
+        if let custom { return [custom.text] }
         switch type {
         case "List": return self["items"].array.map { "•  " + $0.text }
         case "Map", "Route": return pins.map { "\($0.name)   \($0.latitude), \($0.longitude)" }
@@ -107,6 +120,8 @@ private final class Diagnostics: @unchecked Sendable {
 /// ### Receiving text
 /// - ``init()``
 /// - ``push(_:)``
+/// - ``consume(_:)``
+/// - ``prompt``
 /// - ``finish()``
 /// - ``reset()``
 ///
@@ -122,6 +137,12 @@ private final class Diagnostics: @unchecked Sendable {
 @MainActor
 public final class AppleDocument {
     private let library: Library
+    private let custom: [String: NativeComponent]
+    private let onAction: ((HostAction) -> Void)?
+    /// An ordered library specification to share with your backend. Preserves positional argument order.
+    public let specJSON: String
+    /// The built-in prompt extended with registered component names and host action permissions.
+    public let prompt: String
     private var parser: StreamParser
     private var result: ParseResult
     private var store = Store()
@@ -154,8 +175,32 @@ public final class AppleDocument {
     public var hasMap: Bool { blocks.contains { !$0.pins.isEmpty } }
 
     /// Compiles the component library and prepares an empty stream. Throws if the schema is invalid.
-    public init() throws {
-        library = try Library(json: AppleCatalog.schema)
+    public convenience init() throws { try self.init(components: []) }
+
+    /// Registers typed native components and opts into host events.
+    ///
+    /// Invalid or duplicate registrations throw before any program is evaluated.
+    /// Host events are disabled until the stream finishes and all fields validate.
+    public init(components: [NativeComponent], onAction: ((HostAction) -> Void)? = nil) throws {
+        var registry: [String: NativeComponent] = [:]
+        for item in components {
+            guard item.name.wholeMatch(of: #/[A-Z][A-Za-z0-9_]*/#) != nil,
+                  !AppleCatalog.names.contains(item.name), registry[item.name] == nil,
+                  !["Action", "Query", "Mutation"].contains(item.name),
+                  Set(item.arguments).count == item.arguments.count,
+                  item.arguments.allSatisfy({ $0.wholeMatch(of: #/[A-Za-z][A-Za-z0-9_]*/#) != nil }) else {
+                throw OpenUIError(source: .parser, code: .parseFailed, message: "Invalid or duplicate component: " + item.name)
+            }
+            registry[item.name] = item
+        }
+        custom = registry
+        self.onAction = onAction
+        let schema = AppleCatalog.spec(components)
+        specJSON = schema.string
+        let base = onAction == nil ? AppleCatalog.prompt : AppleCatalog.prompt.replacingOccurrences(
+            of: "Only @Set and @Reset are allowed.", with: "Use @Set, @Reset, @OpenUrl with HTTPS or @ToAssistant.")
+        prompt = ([base] + components.map { $0.name + "(" + $0.arguments.joined(separator: ", ") + ") — " + $0.description }).joined(separator: "\n")
+        library = try Library(json: schema)
         parser = library.stream()
         result = parser.finish()
     }
@@ -182,6 +227,7 @@ public final class AppleDocument {
         render(streaming: true)
     }
 
+    var hostReady: Bool { !streaming && errors.isEmpty && onAction != nil }
     private var streaming = false
     /// Completes parsing and publishes final diagnostics without discarding local edits.
     public func finish() {
@@ -210,6 +256,7 @@ public final class AppleDocument {
     func perform(_ plan: ActionPlan) {
         let diagnostics = Diagnostics()
         var next = store
+        var events: [HostAction] = []
         for step in plan.steps {
             switch step {
             case .set(let key, let expression):
@@ -217,11 +264,18 @@ public final class AppleDocument {
                 next.set(key, result.evaluate(expression, ctx))
             case .reset(let keys):
                 for key in keys { next.set(key, result.stateDeclarations[key] ?? .null, pristine: true) }
+            case .openURL(let target):
+                guard let url = Block.https(target.string), hostReady else { return }
+                events.append(.openURL(url))
+            case .continueConversation(let text, let context):
+                guard hostReady else { return }
+                events.append(.continueConversation(message: text.string, contextJSON: context?.description))
             default: return
             }
         }
         if diagnostics.errors.isEmpty { store = next }
         render(streaming: streaming, additional: diagnostics.errors)
+        if errors.isEmpty { for event in events { onAction?(event) } }
     }
 
     private func render(streaming: Bool, additional: [String] = []) {
@@ -273,8 +327,17 @@ public final class AppleDocument {
         let key: String
         if case .binding(let binding) = raw.kind { key = binding.target }
         else { key = id }
+        var configured: ConfiguredView?
+        if let component = custom[node.typeName] {
+            let payload = PropValue.record(node.props.entries.map { ($0.key, $0.value) }).json().string
+            do { configured = try component.decode(Data(payload.utf8)) }
+            catch {
+                if !streaming { errors.append("Invalid \(node.typeName) at \(id): \(error)") }
+                return nil
+            }
+        }
         let block = Block(id: id, type: node.typeName, props: node.props, field: key,
-                          value: store.get(key) ?? raw, partial: node.partial)
+                          value: store.get(key) ?? raw, partial: node.partial, custom: configured, hostEnabled: onAction != nil)
         if !streaming {
             if let problem = block.validation { errors.append(block.label + " — " + problem) }
             switch block.type {
@@ -291,7 +354,7 @@ public final class AppleDocument {
             case "Slider", "Stepper":
                 if let range = block.bounds, let n = block.value.number, range.contains(n) { break }
                 errors.append(block.type + " needs min < max and an in-range value.")
-            case "Button" where block.action == nil: errors.append("Only @Set and @Reset actions are supported.")
+            case "Button" where block.action == nil: errors.append("Unsupported action. External actions require a host handler and HTTPS for URLs.")
             case "Map", "Route":
                 if block.pins.count != block["pins"].array.count { errors.append("Invalid map pin at \(id)") }
                 if block.type == "Route", block.pins.count < 2 { errors.append("Route needs at least two stops.") }

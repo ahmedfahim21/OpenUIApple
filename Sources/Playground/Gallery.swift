@@ -38,6 +38,7 @@ extension Studio {
             }
             try bytes.write(to: folder.appendingPathComponent("example-\(i).png"))
         }
+        try document.specJSON.write(to: folder.appendingPathComponent("openui-spec.json"), atomically: true, encoding: .utf8)
         try AppleCatalog.prompt.write(to: folder.appendingPathComponent("prompt.txt"), atomically: true, encoding: .utf8)
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.sortedKeys, .prettyPrinted]

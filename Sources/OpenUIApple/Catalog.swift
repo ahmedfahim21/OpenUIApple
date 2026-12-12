@@ -16,6 +16,12 @@ public enum AppleCatalog {
             self.description = description
         }
 
+        init(name: String, arguments: [String], description: String) {
+            self.name = name
+            self.parameters = arguments.map { ($0, "any") }
+            self.description = description
+        }
+
         var signature: String {
             let args = parameters.map { "\($0.0): \($0.1)" }.joined(separator: ", ")
             return "\(name)(\(args))"
@@ -57,7 +63,7 @@ public enum AppleCatalog {
             Component("Segmented", "Short exclusive choices", label, strings, selection),
             Component("Slider", "Continuous numeric range", label, min, max, amount),
             Component("Stepper", "Increment a number by one", label, min, max, amount),
-            Component("Button", "Local @Set or @Reset", label, ("action","Action")),
+            Component("Button", "Local @Set or @Reset", label, ("action","ActionExpression")),
             Component("Progress", "Percentage from 0 to 100", ("value","number")),
             Component("BarChart", "Nonnegative bars", ("labels","string[]"), ("values","number[]")),
             Component("Gauge", "Circular percentage from 0 to 100", label, ("value","number")),
@@ -84,8 +90,16 @@ public enum AppleCatalog {
     """ + signatures.joined(separator: "\n")
 
     // JSONEncoder does not preserve positional property order. OpenUILang records do.
-    static let schema: LangText = PropValue.record([
-        ("components", .record(components.map { ($0.name, .record([("signature", .string($0.signature))])) })),
-        ("schema", .record([("$defs", .record(components.map { ($0.name, $0.definition) }))]))
-    ]).json()
+    static var names: Set<String> { Set(components.map(\.name)) }
+
+    @MainActor static func spec(_ additions: [NativeComponent]) -> LangText {
+        let all = components + additions.map { Component(name: $0.name, arguments: $0.arguments, description: $0.description) }
+        return PropValue.record([
+            ("root", .string("Card")),
+            ("components", .record(all.map { ($0.name, .record([
+                ("signature", .string($0.signature)), ("description", .string($0.description))
+            ])) })),
+            ("schema", .record([("$defs", .record(all.map { ($0.name, $0.definition) }))]))
+        ]).json()
+    }
 }
