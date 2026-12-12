@@ -4,7 +4,7 @@ Deliver partial answers, validate input and recover from interrupted connections
 
 ## What happens during a stream
 
-Consider the trip checklist. A traveler checks Book the train while the hotel and packing controls are still arriving. The renderer needs both the partial program and the current selection. Keeping one document lets an edit made between chunks survive the next render.
+Consider the volunteer sign-up. A volunteer picks a shift while the signature pad and the submit button are still arriving. The renderer needs both the partial program and the current selection. Keeping one document lets an edit made between chunks survive the next render.
 
 @Image(source: "AnswerFlow.svg", alt: "Text arrives in chunks. One document supplies controls, places and editable fields.")
 

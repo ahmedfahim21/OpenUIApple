@@ -210,6 +210,9 @@ public struct Issue: Equatable, Sendable, CustomStringConvertible {
 ///
 /// ### Creating a document
 /// - ``pdf()``
+/// - ``makeForm()``
+/// - ``snapshotMaps()``
+/// - ``annotate(_:)``
 @MainActor
 public final class AppleDocument {
     private let tools: ToolSession

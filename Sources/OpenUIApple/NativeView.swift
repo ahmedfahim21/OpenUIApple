@@ -169,11 +169,9 @@ public final class AnswerMap: MKMapView, MKMapViewDelegate {
     private var routes: [[Pin]] = []
     private var areas: [Double] = []
 
-    /// Draws ordered route stops as a line, without requesting driving directions.
+    /// Draws routes and areas.
     ///
-    /// MapKit invokes this delegate method when a Route adds a polyline. It connects the supplied coordinates in their original order. The line can cross water or buildings.
-    ///
-    /// For navigation, request directions separately in the host app. The Walking tour in <doc:Examples> illustrates the difference between ordered stops and a calculated route.
+    /// MapKit invokes this delegate method for each overlay. A Route with a `path`, such as the one the `directions` tool from ``AppleTool/maps()`` returns, follows that path. A Route without one connects its stops with straight lines that can cross water or buildings. An Area draws a shaded circle.
     public func mapView(_ mapView: MKMapView, rendererFor overlay: MKOverlay) -> MKOverlayRenderer {
         if let circle = overlay as? MKCircle {
             let renderer = MKCircleRenderer(circle: circle)

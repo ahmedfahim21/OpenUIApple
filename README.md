@@ -4,17 +4,17 @@
 
 A Swift package for rendering streamed OpenUI Lang in macOS apps. Bind AppKit controls, MapKit pins and editable PDFKit forms to one document.
 
-[Developer guide](https://ahmedfahim21.github.io/OpenUIApple/) · [30 components](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/components/) · [14 examples](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/examples/) · [MIT](LICENSE)
+[Developer guide](https://ahmedfahim21.github.io/OpenUIApple/) · [42 components](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/components/) · [16 examples](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/examples/) · [MIT](LICENSE)
 
-“What if we stay another night in Kyoto?” A model can return a budget with a stepper for nights and a switch for the rail pass. Change either and the total updates locally. Ask for a walking tour and the same integration can render the stops on a MapKit map. Your app chooses which tools the model can use.
+“What if we stay another night in Kyoto?” A model can return a budget with a stepper for nights and a switch for the rail pass. Change either and the total updates locally. Ask for a walking tour and Apple Maps plans the real route. Ask about a lease and the PDF comes back with its risky clauses highlighted. Your app chooses which tools the model can use.
 
 ## Why AppKit, PDFKit and MapKit
 
 OpenUI already renders in SwiftUI. This package targets the Mac frameworks those renderers leave out:
 
-- AppKit: real `NSStackView`, `NSTableView`, `NSDatePicker` and grouped form rows, embeddable in any existing AppKit window or SwiftUI view.
-- PDFKit: the same answer becomes a fillable PDF. Edit it in a `PDFView`, call `form.apply()` and the values flow back into the live document. An invoice or expense report prints as a ruled document with right-aligned amounts.
-- MapKit: places and routes in an answer become pins and lines without another model call.
+- AppKit and Swift Charts: real `NSStackView`, `NSTableView`, `NSDatePicker`, radio groups, a signature pad and grouped form rows, plus bar, line, area and pie charts, embeddable in any AppKit window or SwiftUI view.
+- PDFKit: the same answer becomes a fillable PDF with radio buttons, multi-line fields and a signature field, or the drawn signature as ink. Charts print as vector graphics, Stamp and Watermark mark the pages, and edits in a `PDFView` flow back with `form.apply()`. `document.annotate(pdf)` highlights quoted clauses in a PDF the person already has.
+- MapKit: `AppleTool.maps()` lets the model name places instead of guessing coordinates. Routes follow Apple Maps directions with real drive or walk times, `nearby` finds points of interest, Area shades a radius, LookAround shows the street, and `snapshotMaps()` prints the map into the PDF.
 
 One `AppleDocument` drives all three, so an edit made in the PDF updates the AppKit totals and the map.
 
@@ -84,11 +84,11 @@ For a network stream, pass decoded text chunks to `document.consume(_:)`. The [g
 - Apply a follow-up edit from the model with `document.applyPatch(_:)`. Values the person entered stay put.
 - Handle buttons in your app. Each `HostAction` carries the request and the values of its form, and `event.json` is the event in the spec’s shape. Register a `CustomAction`, such as copying an invoice summary, to let the model call your code.
 - Show a document’s locations in `AnswerMap` without asking the model for another response.
-- Create `let form = try document.makeForm()` and display `form.pdf` in PDFKit. Call `form.apply()` to validate edits and update dependent values together. Export an independent [fillable PDF](docs/registration.pdf) with `try document.pdf()`.
+- Create `let form = try document.makeForm()` and display `form.pdf` in PDFKit. Call `form.apply()` to validate edits and update dependent values together. Export an independent [fillable PDF](docs/signup.pdf) with `try document.pdf()`.
 
 ## Where it runs
 
-The renderer targets macOS 14+. Export a fillable registration for iPad, present a changing budget on Apple TV over AirPlay or review a dashboard on Vision Pro with Mac Virtual Display. These use documents or a shared Mac display. A watchOS checklist needs a companion app. See the [device guide](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/#Where-the-answer-can-go).
+The renderer targets macOS 14+. Send a sign-up sheet to sign on iPad, present a changing budget on Apple TV over AirPlay or review a dashboard on Vision Pro with Mac Virtual Display. These use documents or a shared Mac display. A watchOS checklist needs a companion app. See the [device guide](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/#Where-the-answer-can-go).
 
 ## Optional Mac playground
 
@@ -102,9 +102,9 @@ swift run Playground
 
 Choose a tab to browse its examples. Press Command-I to inspect the request and program or Command-R to replay the stream.
 
-- AppKit lists all 14 examples. Try Bill split, Subscription audit or Meeting planner, then press a button to see the host event in the inspector.
-- PDFKit lists the documents to send: Freelance invoice, Expense report, Move-out inspection, Registration form and Trip checklist. Edit a field and choose Apply Changes to update the AppKit view. Run `swift run Playground --pdfkit` to start there.
-- MapKit lists Walking tour, Delivery run and Apartment shortlist. Run `swift run Playground --mapkit` to start there. Map tiles need internet access.
+- AppKit lists all 16 examples. Try Spending trend for Swift Charts, Bill split or Meeting planner, then press a button to see the host event in the inspector.
+- PDFKit lists the documents, each showing a different capability: Freelance invoice (PAID stamp), Lease review (highlights in an existing PDF), Volunteer sign-up (radio buttons and a signature), Expense report (DRAFT watermark and a chart) and Kyoto trip pack (three pages with a printed map). Run `swift run Playground --pdfkit` to start there.
+- MapKit lists Walking tour (walking directions), Delivery run (drive time per stop), Pharmacy nearby (search within a radius) and Apartment shortlist (Look Around). They ask Apple Maps, so they need internet. Run `swift run Playground --mapkit` to start there.
 
 ![OpenUI Apple playground](Sources/OpenUIApple/OpenUIApple.docc/Resources/Studio.png)
 
@@ -114,7 +114,7 @@ Choose Setup for agents on a [guide page](https://ahmedfahim21.github.io/OpenUIA
 
 ## Verify
 
-Run `bash scripts/check.sh` to build in release mode, test the renderer and the conformance fixtures, and type-check the guide against the locked dependencies. Run `swift test` for a shorter feedback loop, or `swift test --filter ConformanceTests` for the spec suite alone. Run `bash scripts/sync-fixtures.sh` after updating the OpenUI dependency to copy its fixtures. Run `swift run Playground --examples` on a Mac with a graphical session to replay every sample and regenerate the gallery in `.build/gallery`. Run `bash scripts/docs.sh` with Xcode 27 and Node 22.15+ to build the DocC site and assistant indexes.
+Run `bash scripts/check.sh` to build in release mode, test the renderer and the conformance fixtures, and type-check the guide against the locked dependencies. Run `swift test` for a shorter feedback loop, or `swift test --filter ConformanceTests` for the spec suite alone. Run `bash scripts/sync-fixtures.sh` after updating the OpenUI dependency to copy its fixtures. Run `swift run Playground --examples` on a Mac with a graphical session and internet to replay every sample, check every lease quote and map result, and regenerate the gallery in `.build/gallery`. Run `bash scripts/docs.sh` with Xcode 27 and Node 22.15+ to build the DocC site and assistant indexes.
 
 ---
 
