@@ -109,9 +109,21 @@ public struct AnswerActivityState: Codable, Hashable {
     public let value: String
     public let detail: String
 
-    public init(value: String, detail: String) {
+    /// Hosts can report finite task progress independently of the compact label.
+    /// Omit it for open-ended activities or when the total isn't available yet.
+    public let progress: Double?
+
+    public init(value: String, detail: String, progress: Double? = nil) {
         self.value = value
         self.detail = detail
+        self.progress = progress.flatMap { (0...1).contains($0) ? $0 : nil }
+    }
+
+    public init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        try self.init(value: values.decode(String.self, forKey: .value),
+                      detail: values.decode(String.self, forKey: .detail),
+                      progress: values.decodeIfPresent(Double.self, forKey: .progress))
     }
 }
 
@@ -124,12 +136,37 @@ public struct AnswerActivityView: View {
         self.state = state
     }
     public var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(verbatim: title).font(.caption).foregroundStyle(.secondary)
-            Text(verbatim: state.value).font(.title2)
-            Text(verbatim: state.detail).font(.subheadline)
+        HStack(spacing: 14) {
+            VStack(alignment: .leading, spacing: 5) {
+                Label {
+                    Text(verbatim: title)
+                } icon: {
+                    Image(systemName: "checklist")
+                }
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                Text(verbatim: state.value).font(.title2).lineLimit(2)
+                if state.progress == nil && !state.detail.isEmpty {
+                    Text(verbatim: state.detail).font(.subheadline)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            if let progress = state.progress {
+                ZStack {
+                    Circle().stroke(.primary.opacity(0.16), lineWidth: 5)
+                    Circle().trim(from: 0, to: progress)
+                        .stroke(.mint, style: StrokeStyle(lineWidth: 5, lineCap: .round))
+                        .rotationEffect(.degrees(-90))
+                    Text(verbatim: state.detail.isEmpty ? progress.formatted(.percent) : state.detail)
+                        .font(.callout.monospacedDigit()).lineLimit(1).minimumScaleFactor(0.6)
+                        .padding(5)
+                }
+                .frame(width: 57, height: 57)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Progress")
+                .accessibilityValue(Text(progress.formatted(.percent)))
+            }
         }
-        .lineLimit(1)
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding()
         .privacySensitive()
@@ -154,16 +191,12 @@ public struct AnswerLiveActivity: Widget {
     public var body: some WidgetConfiguration {
         ActivityConfiguration(for: AnswerActivity.self) { context in
             AnswerActivityView(title: context.attributes.title, state: context.state)
+                .foregroundStyle(.white)
+                .activityBackgroundTint(Color(red: 0.15, green: 0.11, blue: 0.43))
         } dynamicIsland: { context in
             DynamicIsland {
-                DynamicIslandExpandedRegion(.center) {
-                    Text(verbatim: context.attributes.title).font(.caption)
-                }
                 DynamicIslandExpandedRegion(.bottom) {
-                    VStack {
-                        Text(verbatim: context.state.value).font(.headline)
-                        Text(verbatim: context.state.detail).font(.caption)
-                    }.lineLimit(1).privacySensitive()
+                    AnswerActivityView(title: context.attributes.title, state: context.state)
                 }
             } compactLeading: {
                 Image(systemName: "checklist")

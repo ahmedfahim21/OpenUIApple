@@ -103,7 +103,8 @@ private struct DeliveryView: View {
 
     private func content(_ index: Int) -> ActivityContent<AnswerActivity.ContentState> {
         let state = AnswerActivity.ContentState(value: index < stops.count ? stops[index].name : "Run complete",
-                                                detail: "\(index)/\(stops.count)")
+                                                detail: "\(index)/\(stops.count)",
+                                                progress: Double(index) / Double(stops.count))
         return ActivityContent(state: state, staleDate: Date().addingTimeInterval(3600))
     }
 

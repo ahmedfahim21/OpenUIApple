@@ -178,6 +178,15 @@ private struct WidgetPreview: View {
         let stop = entry.primary.label == "Next stop"
         let value = stop ? entry.primary.value : entry.primary.label + " · " + entry.primary.value
         let detail = entry.secondary.map { stop ? $0.value : $0.label + " · " + $0.value } ?? ""
+        // Delivery run exposes completed stops as “1 of 4”. Other metrics stay textual.
+        if stop, entry.secondary?.label == "Stops done" {
+            let parts = detail.components(separatedBy: " of ")
+            if parts.count == 2, let done = Int(parts[0]), let total = Int(parts[1]),
+               total > 0, (0...total).contains(done) {
+                return AnswerActivityState(value: value, detail: "\(done)/\(total)",
+                                           progress: Double(done) / Double(total))
+            }
+        }
         return AnswerActivityState(value: value, detail: detail)
     }
 

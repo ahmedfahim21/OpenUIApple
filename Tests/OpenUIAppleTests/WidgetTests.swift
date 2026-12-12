@@ -36,3 +36,23 @@ struct WidgetTests {
         }
     }
 }
+
+extension WidgetTests {
+    @Test func optionalActivityProgress() throws {
+        let old = Data(#"{"value":"Bookshop Mitte","detail":"1/4"}"#.utf8)
+        let decoded = try JSONDecoder().decode(AnswerActivityState.self, from: old)
+        #expect(decoded == AnswerActivityState(value: "Bookshop Mitte", detail: "1/4"))
+        #expect(decoded.progress == nil)
+        let invalidProgress = Data(#"{"value":"Bookshop Mitte","detail":"1/4","progress":4}"#.utf8)
+        #expect(try JSONDecoder().decode(AnswerActivityState.self, from: invalidProgress) == decoded)
+        for progress in [0.0, 0.25, 1.0] {
+            let state = AnswerActivityState(value: decoded.value, detail: decoded.detail, progress: progress)
+            #expect(state.progress == progress)
+            let bytes = try JSONEncoder().encode(state)
+            #expect(try JSONDecoder().decode(AnswerActivityState.self, from: bytes) == state)
+        }
+        for invalid in [-1.0, 1.01, .infinity, .nan] {
+            #expect(AnswerActivityState(value: decoded.value, detail: decoded.detail, progress: invalid) == decoded)
+        }
+    }
+}
