@@ -55,6 +55,31 @@ struct InteractionTests {
         #expect(control(NSSlider.self, in: view) === slider)
     }
 
+    @Test func narrowGridShowsEntireLastRowWithLegacyScrollers() throws {
+        let doc = try load(#"root = Table(["Flat","Rent","Metro","Rating"], [["A",32000,6,4],["B",35000,18,3],["C",28000,9,5]])"#)
+        let view = AnswerView()
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 539, height: 430),
+                              styleMask: .titled, backing: .buffered, defer: false)
+        window.contentView = view
+        view.display(doc)
+        let grid = try #require(control(Grid.self, in: view))
+        grid.scrollerStyle = .legacy
+        grid.table.columnAutoresizingStyle = .noColumnAutoresizing
+        for column in grid.table.tableColumns { column.minWidth = 150; column.width = 150 }
+        grid.table.sizeLastColumnToFit()
+        for _ in 0..<3 { view.layoutSubtreeIfNeeded() }
+        let last = grid.table.rect(ofRow: 2)
+        try #require(last.height > 0)
+        #expect(grid.table.bounds.width > grid.contentSize.width)
+        #expect(grid.documentVisibleRect.maxY >= last.maxY)
+        let legacy = try #require(grid.fittedHeight).constant
+        #expect(legacy <= 320)
+        grid.scrollerStyle = .overlay
+        for _ in 0..<3 { view.layoutSubtreeIfNeeded() }
+        #expect(grid.documentVisibleRect.maxY >= last.maxY)
+        #expect(try #require(grid.fittedHeight).constant < legacy)
+    }
+
     @Test func sortAndSearch() throws {
         let doc = try load(#"root = Table(["Name","Price"], [["Blue",20],["Red",4],["Bluebell",3]])"#)
         let view = AnswerView()

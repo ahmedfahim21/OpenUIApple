@@ -280,6 +280,27 @@ final class Grid: NSScrollView, NSTableViewDataSource, NSTableViewDelegate {
     /// Columns that hold only numbers or amounts, aligned on the trailing edge.
     private var numeric: [Bool] = []
     var fittedHeight: NSLayoutConstraint?
+    // Legacy scrollbars consume space inside the viewport. AppKit can tile
+    // again after resizing columns or switching the system scrollbar style.
+    override func tile() {
+        super.tile()
+        fitRows()
+    }
+
+    private func fitRows() {
+        guard let fittedHeight else { return }
+        let header = max(table.headerView?.frame.height ?? 0, 32)
+        let rows = CGFloat(source.count) * (table.rowHeight + table.intercellSpacing.height)
+        let scrollbar: CGFloat
+        if scrollerStyle == .legacy, let bar = horizontalScroller, !bar.isHidden {
+            scrollbar = bar.frame.height
+        } else {
+            scrollbar = 0
+        }
+        let height = min(rows + header + 6 + scrollbar, 320)
+        if fittedHeight.constant != height { fittedHeight.constant = height }
+    }
+
     static let amount = #/[-+]?[$€£¥₹]?\s?[-+]?[\d,]+(\.\d+)?\s?%?/#
 
     func update(_ block: Block) {
@@ -307,8 +328,7 @@ final class Grid: NSScrollView, NSTableViewDataSource, NSTableViewDelegate {
                 column.headerCell.alignment = numeric[i] ? .right : .natural
             }
             search.isHidden = next.count <= 6
-            let header = max(table.headerView?.frame.height ?? 0, 32)
-            fittedHeight?.constant = min(CGFloat(next.count) * (table.rowHeight + table.intercellSpacing.height) + header + 6, 320)
+            fitRows()
             refresh()
         }
     }
