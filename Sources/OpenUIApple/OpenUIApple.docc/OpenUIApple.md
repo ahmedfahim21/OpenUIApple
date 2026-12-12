@@ -8,6 +8,10 @@ A native AppKit renderer for streamed OpenUI Lang. Install the Swift package in 
 
 ## Overview
 
+OpenUI Apple uses the same language core as the SwiftUI renderer. Its AppKit controls and editable PDFs share one document, so changing a quantity in the PDF updates the total on the Mac.
+
+@Image(source: "OpenUIAppleArchitecture.png", alt: "OpenUI Lang branches into SwiftUI and AppKit. AppleDocument connects AppKit controls to PDFs, maps, calendar drafts, charts, widgets and Live Activities.")
+
 ### Watch the renderer
 
 In this one-minute recording, a saved answer streams into AppKit, a widget picks up two metrics, and a PDF edit changes the original order. The playground drives the controls with a script so you can follow the values. The examples run locally without a model key.

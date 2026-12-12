@@ -18,7 +18,9 @@ For the Mac window pictured above, run `swift run DeliveryBoard` from the reposi
 
 ## Why this renderer
 
-A Mac app can keep the answer in native AppKit controls and reuse the same state across Apple frameworks.
+OpenUI Apple uses the same language core as the SwiftUI renderer. Its AppKit controls and editable PDFs share one document, so changing a quantity in the PDF updates the total on the Mac.
+
+![OpenUI Lang branches into SwiftUI and AppKit. AppleDocument connects AppKit controls to PDFs, maps, calendar drafts, charts, widgets and Live Activities.](Sources/OpenUIApple/OpenUIApple.docc/Resources/OpenUIAppleArchitecture.png)
 
 - AppKit and Swift Charts. Native stacks, tables, date pickers, radio groups and a signature pad, plus bar, line, area and pie charts. Embeds in any AppKit window or SwiftUI view.
 - PDFKit. Answers become fillable PDFs with signatures, stamps, watermarks and vector charts. Edits in the PDF flow back. `annotate(_:)` highlights clauses in a PDF the person already has.
