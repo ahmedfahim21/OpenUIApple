@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OpenUI Apple — Developer guide</title>
+<meta name="description" content="Render streamed OpenUI Lang in AppKit, PDFKit and MapKit. Run a native Swift playground, explore five examples and inspect component signatures.">
+<link rel="stylesheet" href="style.css">
+<script defer src="examples.js"></script>
+<script defer src="guide.js"></script>
+</head>
+<body>
+<header><a class="brand" href="#overview"><i aria-hidden="true"></i>OpenUI Apple</a><span class="version">0.1.0</span>
+<a class="github" href="https://github.com/ahmedfahim21/OpenUIApple/tree/0.1.0">GitHub ↗</a></header>
+<div class="shell">
+<nav aria-label="Documentation">
+<small>Start here</small>
+<a href="#overview">Overview</a><a href="#examples">Examples</a><a href="#install">Installation</a><a href="#stream">Streaming</a>
+<small>Reference</small>
+<a href="#components">Components</a><a href="#state">State &amp; actions</a><a href="#pdf">PDF export</a><a href="#map">Maps</a><a href="#errors">Diagnostics</a>
+</nav>
+<main>
+<section id="overview">
+<small>Developer guide &nbsp; / &nbsp; macOS 14+</small>
+<h1>OpenUI for Mac</h1>
+<p class="lede">Turn streamed OpenUI Lang into native controls, fillable PDFs and interactive maps with one Swift package.</p>
+<a class="primary" href="#install">Add to Xcode <span>↓</span></a><a class="secondary" href="#stream">See the Swift code →</a>
+</section>
+<section id="examples">
+<h2>Examples</h2>
+<p>Choose a program to see its source and native output. Run it in the Mac playground to interact with the controls.</p>
+<div id="choices" role="group" aria-label="Choose example"></div>
+<div class="demo">
+<div class="source"><div class="cap">OpenUI Lang</div><pre><code id="program"></code></pre></div>
+<div class="stage"><div class="window"><div class="chrome"><i></i><i></i><i></i><span id="caption"></span></div><div id="preview"></div></div></div>
+</div>
+<p id="hint"></p>
+<h3>Run the playground</h3>
+<p>Use Xcode 27 with Swift 6.4 or later. No API key is required. Map tiles need a network connection.</p>
+<pre><code>git clone --branch 0.1.0 https://github.com/ahmedfahim21/OpenUIApple.git
+cd OpenUIApple
+swift run Playground</code></pre>
+<p>Pick a speed and press Replay. Toggle a task before the last line arrives. Watch the state inspector and progress bar update. Finish completes the stream immediately. Reset restores the selected example.</p>
+</section>
+<section id="install"><small>01 / Quick start</small><h2>Installation</h2>
+<p>In Xcode, choose File → Add Package Dependencies. Paste this URL, select version 0.1.0 and add the OpenUIApple product to your macOS target.</p>
+<pre><code>https://github.com/ahmedfahim21/OpenUIApple.git</code></pre>
+<h3>Using Package.swift</h3>
+<p>Add the package to your dependencies, then link the product in your target.</p>
+<pre><code>.package(url: "https://github.com/ahmedfahim21/OpenUIApple.git", exact: "0.1.0")</code></pre>
+<pre><code>.product(name: "OpenUIApple", package: "OpenUIApple")</code></pre>
+</section>
+<section id="stream"><small>02 / AppKit</small><h2>Render a stream</h2>
+<p>Keep one document per answer. Connect its change handler before sending the first chunk. Here’s a view controller you can put in a window.</p>
+<pre><code>import AppKit
+import OpenUIApple
+
+@MainActor
+final class AnswerController: NSViewController {
+    private let answer = AnswerView()
+    private var document: AppleDocument?
+
+    override func loadView() { view = answer }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        do {
+            let model = try AppleDocument()
+            document = model
+            model.onChange = { [weak self, weak model] in
+                guard let self, let model else { return }
+                self.answer.display(model)
+            }
+            model.push("root = Card([title, task])\n")
+            model.push("title = Heading(\"Before you leave\")\n")
+            model.push("task = Checkbox(\"Pack charger\", false)")
+            model.finish()
+            for error in model.errors { NSLog("%@", error) }
+        } catch { NSApp.presentError(error) }
+    }
+}</code></pre>
+<p>Replace the three calls to <code>push</code> with decoded text chunks from your transport. Send only new text. Call <code>finish()</code> once at the end. Call <code>reset()</code> before reusing the document for a new answer.</p>
+</section>
+<section id="components"><small>03 / API</small><h2>Component reference</h2>
+<p>These signatures belong to this package. Include the ones you need in your model prompt. Start each program with a <code>root</code> assignment or state declarations.</p>
+<input id="filter" type="search" aria-label="Search components" placeholder="Search components or arguments">
+<div id="signatures"></div></section>
+<section id="state"><h2>State &amp; actions</h2>
+<p>Bind a field to a declared variable to update other components. A literal gives the field its own local value. Both survive incoming chunks. Buttons support local <code>@Set</code> and <code>@Reset</code> actions.</p>
+<pre><code>$count = 0
+root = Card([meter, add, clear])
+meter = Progress($count)
+add = Button("Add ten", @Set($count, $count &lt; 100 ? $count + 10 : 100))
+clear = Button("Reset", @Reset($count))</code></pre>
+<p>Read <code>document.state</code> for JSON-formatted values keyed by binding or field ID. <code>document.nodes</code> lists visible leaf components. Card and Form group their children vertically.</p>
+</section>
+<section id="pdf"><h2>Export a fillable PDF</h2>
+<p>Export a snapshot of the current values. Checkboxes, text inputs and selections become editable fields. Tables and charts print as text, maps as coordinates. Action buttons are omitted. PDF edits stay in that document.</p>
+<pre><code>import Foundation
+import OpenUIApple
+
+@MainActor
+func save(_ document: AppleDocument, to url: URL) throws {
+    let pdf = try document.pdf()
+    guard let data = pdf.dataRepresentation() else {
+        throw CocoaError(.fileWriteUnknown)
+    }
+    try data.write(to: url, options: .atomic)
+}</code></pre>
+<a class="secondary" href="registration.pdf" download>Download the registration form ↓</a>
+</section>
+<section id="map"><h2>Show a map</h2>
+<p>Use latitude followed by longitude. The embedded map appears in AnswerView. For a standalone map, keep an <code>AnswerMap</code> in your view hierarchy and call <code>map.display(document)</code> inside the same change handler. Check <code>document.hasMap</code> before offering a map tab.</p>
+<pre><code>root = Map([["Kyoto Station", 34.9858, 135.7588], ["Gion", 35.0037, 135.7788]])</code></pre>
+</section>
+<section id="errors"><h2>Diagnostics</h2>
+<p>Inspect <code>document.errors</code> after finishing. Check for unresolved names, unknown controls, invalid coordinates and mismatched table columns. The renderer limits output to 512 visible leaf controls. It uses the official OpenUILang 1.3.0 runtime. Remote tools, mutations and external actions are unsupported.</p>
+<h3>Verify a checkout</h3>
+<pre><code>swift test
+swift run Playground --examples</code></pre>
+<p>The second command replays every example character by character and regenerates the gallery in <code>docs/</code>. Run it from the repository root on a Mac with a graphical session.</p>
+</section>
+<footer><a href="#overview">Back to top ↑</a><a href="https://github.com/ahmedfahim21/OpenUIApple/issues">Report an issue ↗</a></footer>
+</main></div>
+</body></html>
