@@ -1,0 +1,7 @@
+# previewItemTitle
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/savedanswer/previewitemtitle/
+
+Display name from the final save destination.
+
+var previewItemTitle: String? { get }

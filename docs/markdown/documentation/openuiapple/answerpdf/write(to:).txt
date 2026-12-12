@@ -1,0 +1,7 @@
+# write(to:)
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answerpdf/write(to:)/
+
+Write to a host-selected URL. Keep the file available for the lifetime of the preview.
+
+@discardableResult func write(to url: URL) throws -> [SavedAnswer](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/savedanswer/)

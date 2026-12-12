@@ -1,0 +1,7 @@
+# init(_:filename:)
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answerpdf/init(_:filename:)/
+
+Freeze the current PDF, including edits made after generating the answer.
+
+@MainActor init(_ document: PDFDocument, filename: String) throws

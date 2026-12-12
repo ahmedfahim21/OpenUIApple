@@ -1,0 +1,7 @@
+# meetingDraft(in:title:day:timeZone:hourBinding:minutes:)
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/meetingdraft(in:title:day:timezone:hourbinding:minutes:)/
+
+Make an unsaved event from an integer hour binding and a host-selected day and time zone. Missing hours during a daylight saving transition fail. Repeated hours use the first occurrence.
+
+@MainActor func meetingDraft(in store: EKEventStore, title: String, day: Date, timeZone: TimeZone, hourBinding: String, minutes: Int) throws -> EKEvent

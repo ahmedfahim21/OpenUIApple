@@ -1,0 +1,7 @@
+# mapItems()
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/mapitems()/
+
+Named pins in document order. Offer a choice before opening a destination in Maps. A route contributes its stops, never the intermediate points along the road.
+
+@MainActor func mapItems() throws -> [MKMapItem]

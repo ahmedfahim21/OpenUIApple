@@ -1,0 +1,7 @@
+# data
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answerpdf/data/
+
+The exact bytes shared by every destination.
+
+let data: Data

@@ -1,0 +1,7 @@
+# intentFile
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answerpdf/intentfile/
+
+Return this file from a host-owned App Intent.
+
+var intentFile: IntentFile { get }

@@ -17,4 +17,4 @@ try await document.consume(model.stream(system: document.cloudPrompt, user: "Spl
 
 Any endpoint that speaks the same protocol works, including OpenAI, OpenRouter, Groq and a local Ollama or LM Studio server. With those, send [prompt](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/prompt/) as the system prompt instead of [cloudPrompt](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/cloudprompt/).
 
-A shipped app should not contain a provider key. Point `baseURL` at your own backend, which adds the key and forwards the request, and leave `apiKey` empty. See [Stream from a model](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/gettingstarted#stream-from-a-model/).
+A shipped app should not contain a provider key. Point `baseURL` at your own backend, which adds the key and forwards the request, and leave `apiKey` empty. See [Stream from a model](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/gettingstarted/#Stream-from-a-model).

@@ -1,0 +1,7 @@
+# transferRepresentation
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answerpdf/transferrepresentation/
+
+Offer a PDF representation with its original filename to sharing destinations.
+
+static var transferRepresentation: some TransferRepresentation { get }

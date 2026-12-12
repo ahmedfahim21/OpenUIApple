@@ -1,0 +1,7 @@
+# filename
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answerpdf/filename/
+
+A display name supplied by the host, never a path.
+
+let filename: String

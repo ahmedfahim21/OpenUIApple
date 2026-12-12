@@ -1,0 +1,7 @@
+# AppleDocument.ExportError.missingMetric(_:)
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/exporterror/missingmetric(_:)/
+
+No metric in the current layout has the requested label.
+
+case missingMetric(String)

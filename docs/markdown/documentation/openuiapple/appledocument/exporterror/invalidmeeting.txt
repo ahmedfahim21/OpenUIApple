@@ -1,0 +1,7 @@
+# AppleDocument.ExportError.invalidMeeting
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/exporterror/invalidmeeting/
+
+The chosen date has no such local hour, or a meeting field is invalid.
+
+case invalidMeeting

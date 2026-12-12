@@ -1,0 +1,7 @@
+# url
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/savedanswer/url/
+
+The saved PDF location.
+
+let url: URL

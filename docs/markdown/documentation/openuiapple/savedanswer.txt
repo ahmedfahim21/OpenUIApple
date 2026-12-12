@@ -1,0 +1,7 @@
+# SavedAnswer
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/savedanswer/
+
+A saved file for Quick Look and optional indexing. Saving never updates Spotlight automatically.
+
+final class SavedAnswer

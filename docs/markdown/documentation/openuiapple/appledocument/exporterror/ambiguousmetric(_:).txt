@@ -1,0 +1,7 @@
+# AppleDocument.ExportError.ambiguousMetric(_:)
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/exporterror/ambiguousmetric(_:)/
+
+More than one metric uses this label. Choose distinct labels in the source.
+
+case ambiguousMetric(String)

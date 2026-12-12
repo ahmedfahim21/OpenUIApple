@@ -1,0 +1,7 @@
+# AppleDocument.ExportError
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/exporterror/
+
+Reasons a document cannot provide a stable handoff.
+
+enum ExportError

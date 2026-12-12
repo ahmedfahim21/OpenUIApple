@@ -1,0 +1,7 @@
+# AppleDocument.ExportError.missingTable
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/exporterror/missingtable/
+
+The table index falls outside the current answer.
+
+case missingTable

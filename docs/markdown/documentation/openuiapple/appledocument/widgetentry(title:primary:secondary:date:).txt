@@ -1,0 +1,7 @@
+# widgetEntry(title:primary:secondary:date:)
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/widgetentry(title:primary:secondary:date:)/
+
+Copies only the named metrics from the current answer into a WidgetKit timeline entry. Use labels from a host-approved template. Never publish an unreviewed answer automatically.
+
+@MainActor func widgetEntry(title: String, primary: String, secondary: String? = nil, date: Date = Date()) throws -> AnswerEntry

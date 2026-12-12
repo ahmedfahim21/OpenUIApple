@@ -1,7 +1,7 @@
 # OpenUI Apple
 > Swift Package Manager library for macOS 14 and later. Development branch main. Swift 6.4.
 ## Documentation
-- [OpenUI Apple](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/): A Swift package for rendering streamed OpenUI Lang in macOS apps with AppKit, MapKit and PDFKit.
+- [OpenUI Apple](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/): A Swift package for rendering streamed OpenUI Lang in macOS apps with AppKit, MapKit and PDFKit, plus a companion product for widgets and Live Activities.
 - [AnswerForm](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answerform/): An editable PDFKit preview tied to the answer that created it.
 - [apply()](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answerform/apply()/): Validate edits and update all changed bindings together. End active PDF editing first.
 - [fieldCount](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answerform/fieldcount/): Number of controls that can send changes back to the answer.
@@ -9,6 +9,13 @@
 - [AnswerMap](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answermap/): A MapKit view showing all valid pins in an answer.
 - [display(_:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answermap/display(_:)/): Frames new locations and preserves the camera when the pins stay unchanged.
 - [mapView(_:rendererFor:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answermap/mapview(_:rendererfor:)/): Draws routes and areas.
+- [AnswerPDF](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answerpdf/): An immutable PDF export for ShareLink, drag and drop, and Shortcuts. Construct it from the reviewed PDFKit document to preserve its annotations and form edits.
+- [data](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answerpdf/data/): The exact bytes shared by every destination.
+- [filename](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answerpdf/filename/): A display name supplied by the host, never a path.
+- [init(_:filename:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answerpdf/init(_:filename:)/): Freeze the current PDF, including edits made after generating the answer.
+- [intentFile](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answerpdf/intentfile/): Return this file from a host-owned App Intent.
+- [transferRepresentation](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answerpdf/transferrepresentation/): Offer a PDF representation with its original filename to sharing destinations.
+- [write(to:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answerpdf/write(to:)/): Write to a host-selected URL. Keep the file available for the lifetime of the preview.
 - [AnswerView](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answerview/): A scrollable AppKit view that reconciles streamed components in place.
 - [display(_:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answerview/display(_:)/): Call after each change. Preserve the field editor and selection across chunks.
 - [init()](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answerview/init()/): Creates an empty view ready to install in a window or view controller.
@@ -21,6 +28,12 @@
 - [cloudPrompt](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/cloudprompt/): The system prompt for OpenUI Cloud: a configuration block carrying this document’s library, followed by [prompt](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/prompt/).
 - [consume(_:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/consume(_:)/): Consumes an asynchronous sequence of decoded text chunks with cooperative cancellation.
 - [errors](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/errors/): Parser, runtime and component diagnostics for the latest render.
+- [AppleDocument.ExportError](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/exporterror/): Reasons a document cannot provide a stable handoff.
+- [AppleDocument.ExportError.ambiguousMetric(_:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/exporterror/ambiguousmetric(_:)/): More than one metric uses this label. Choose distinct labels in the source.
+- [AppleDocument.ExportError.invalidMeeting](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/exporterror/invalidmeeting/): The chosen date has no such local hour, or a meeting field is invalid.
+- [AppleDocument.ExportError.missingMetric(_:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/exporterror/missingmetric(_:)/): No metric in the current layout has the requested label.
+- [AppleDocument.ExportError.missingTable](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/exporterror/missingtable/): The table index falls outside the current answer.
+- [AppleDocument.ExportError.unsettled](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/exporterror/unsettled/): Wait for parsing and queries to finish, then resolve any diagnostics before exporting.
 - [finish()](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/finish()/): Completes parsing and publishes final diagnostics without discarding local edits.
 - [hasMap](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/hasmap/): Whether at least one valid geographic pin is available for [AnswerMap](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answermap/).
 - [init()](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/init()/): Compiles the component library and prepares an empty stream. Throws if the schema is invalid.
@@ -29,6 +42,8 @@
 - [init(components:tools:onAction:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/init(components:tools:onaction:)/): Creates a document with allowlisted query and mutation handlers.
 - [issues](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/issues/): Parser, runtime, tool and component problems for the latest render, with codes and statements.
 - [makeForm()](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/makeform()/): Creates a live preview. Call [apply()](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answerform/apply()/) to commit PDF edits.
+- [mapItems()](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/mapitems()/): Named pins in document order. Offer a choice before opening a destination in Maps. A route contributes its stops, never the intermediate points along the road.
+- [meetingDraft(in:title:day:timeZone:hourBinding:minutes:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/meetingdraft(in:title:day:timezone:hourbinding:minutes:)/): Make an unsaved event from an integer hour binding and a host-selected day and time zone. Missing hours during a daylight saving transition fail. Repeated hours use the first occurrence.
 - [nodes](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/nodes/): Visible leaf identifiers and component names in display order.
 - [onChange](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/onchange/): Called after a stream update, reset or local edit.
 - [pdf()](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/pdf()/): Creates a paginated, editable PDF snapshot of the current answer.
@@ -40,8 +55,10 @@
 - [snapshotMaps()](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/snapshotmaps()/): Renders every map in the answer as an image for [pdf()](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/pdf()/) and [makeForm()](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/makeform()/).
 - [specJSON](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/specjson/): An ordered library specification to share with your backend. Preserves positional argument order.
 - [state](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/state/): Current bindings and local fields as JSON-formatted strings keyed by variable name or field.
+- [tableCSV(at:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/tablecsv(at:)/): Export the selected table as UTF-8 CSV for Numbers. The zero-based index follows document order. Quote every field and prefix formula-like strings to keep generated text inert on import.
 - [toolFailures](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/toolfailures/): Failures by statement identifier. A failed query stays failed until explicitly retried or its input changes.
 - [value(_:as:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/value(_:as:)/): Decodes the current value of a `$variable` or field, or returns `nil` when it has no value.
+- [widgetEntry(title:primary:secondary:date:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/widgetentry(title:primary:secondary:date:)/): Copies only the named metrics from the current answer into a WidgetKit timeline entry. Use labels from a host-approved template. Never publish an unreviewed answer automatically.
 - [AppleTool](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appletool/): A host-provided operation with typed JSON input and output.
 - [init(_:kind:description:perform:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appletool/init(_:kind:description:perform:)/): Wraps an asynchronous host operation. The description should include its argument shape.
 - [AppleTool.Kind](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appletool/kind/): Whether an operation may run automatically or needs an explicit action.
@@ -90,6 +107,11 @@
 - [errorDescription](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/registrationerror/errordescription/): Inherited from `LocalizedError.errorDescription`.
 - [name](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/registrationerror/name/): The rejected component, tool or action name.
 - [reason](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/registrationerror/reason/): Why the registration was refused.
+- [SavedAnswer](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/savedanswer/): A saved file for Quick Look and optional indexing. Saving never updates Spotlight automatically.
+- [previewItemTitle](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/savedanswer/previewitemtitle/): Display name from the final save destination.
+- [previewItemURL](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/savedanswer/previewitemurl/): Location requested by a Quick Look panel.
+- [searchableItem(id:domain:title:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/savedanswer/searchableitem(id:domain:title:)/): Describe an item without copying the answer text or its form values into the index. Supply stable host identifiers so the same item can be updated and removed.
+- [url](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/savedanswer/url/): The saved PDF location.
 - [Streaming, bindings and recovery](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/streaming/): Deliver partial answers, validate input and recover from interrupted connections.
 
 ## More

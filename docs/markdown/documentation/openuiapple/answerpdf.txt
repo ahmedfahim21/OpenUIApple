@@ -1,0 +1,7 @@
+# AnswerPDF
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answerpdf/
+
+An immutable PDF export for ShareLink, drag and drop, and Shortcuts. Construct it from the reviewed PDFKit document to preserve its annotations and form edits.
+
+struct AnswerPDF

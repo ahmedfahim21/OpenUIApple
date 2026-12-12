@@ -1,0 +1,7 @@
+# previewItemURL
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/savedanswer/previewitemurl/
+
+Location requested by a Quick Look panel.
+
+var previewItemURL: URL? { get }

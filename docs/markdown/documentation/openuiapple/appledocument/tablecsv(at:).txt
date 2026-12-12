@@ -1,0 +1,7 @@
+# tableCSV(at:)
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/tablecsv(at:)/
+
+Export the selected table as UTF-8 CSV for Numbers. The zero-based index follows document order. Quote every field and prefix formula-like strings to keep generated text inert on import.
+
+@MainActor func tableCSV(at index: Int) throws -> Data

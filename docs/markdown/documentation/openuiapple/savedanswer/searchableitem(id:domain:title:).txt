@@ -1,0 +1,7 @@
+# searchableItem(id:domain:title:)
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/savedanswer/searchableitem(id:domain:title:)/
+
+Describe an item without copying the answer text or its form values into the index. Supply stable host identifiers so the same item can be updated and removed.
+
+func searchableItem(id: String, domain: String, title: String) -> CSSearchableItem

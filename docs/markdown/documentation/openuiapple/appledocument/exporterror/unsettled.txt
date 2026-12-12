@@ -1,0 +1,7 @@
+# AppleDocument.ExportError.unsettled
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/exporterror/unsettled/
+
+Wait for parsing and queries to finish, then resolve any diagnostics before exporting.
+
+case unsettled
