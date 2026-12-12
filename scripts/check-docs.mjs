@@ -19,6 +19,7 @@ for (const [key, content] of Object.entries(pages)) {
 }
 for (const name of ['openui-apple', 'openai', 'claude-color', 'codex-color', 'cursor', 'github']) {
   const svg = read('icons/' + name + '.svg')
+  assert.equal(svg, readFileSync(new URL('./icons/' + name + '.svg', import.meta.url), 'utf8'), name)
   assert.match(svg, /^<svg /)
   assert.doesNotMatch(svg, /<script|<foreignObject|href=/i)
 }
