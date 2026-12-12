@@ -167,6 +167,7 @@ public final class AnswerView: NSScrollView {
 @MainActor
 public final class AnswerMap: MKMapView, MKMapViewDelegate {
     private var routes: [[Pin]] = []
+    private var areas: [Double] = []
 
     /// Draws ordered route stops as a line, without requesting driving directions.
     ///
@@ -174,6 +175,13 @@ public final class AnswerMap: MKMapView, MKMapViewDelegate {
     ///
     /// For navigation, request directions separately in the host app. The Walking tour in <doc:Examples> illustrates the difference between ordered stops and a calculated route.
     public func mapView(_ mapView: MKMapView, rendererFor overlay: MKOverlay) -> MKOverlayRenderer {
+        if let circle = overlay as? MKCircle {
+            let renderer = MKCircleRenderer(circle: circle)
+            renderer.fillColor = NSColor.systemIndigo.withAlphaComponent(0.14)
+            renderer.strokeColor = NSColor.systemIndigo.withAlphaComponent(0.7)
+            renderer.lineWidth = 2
+            return renderer
+        }
         guard let line = overlay as? MKPolyline else { return MKOverlayRenderer(overlay: overlay) }
         let renderer = MKPolylineRenderer(polyline: line)
         renderer.strokeColor = .systemIndigo
@@ -197,14 +205,19 @@ public final class AnswerMap: MKMapView, MKMapViewDelegate {
 
     func update(_ blocks: [Block]) {
         let pins = blocks.flatMap(\.pins)
-        let paths = blocks.filter { $0.type == "Route" }.map(\.pins)
-        guard current != pins || paths != routes else { return }
+        let paths = blocks.filter { $0.type == "Route" }.map { $0.path.isEmpty ? $0.pins : $0.path }
+        let circles = blocks.filter { $0.type == "Area" }.compactMap { block in block.pins.first.map { ($0, block["meters"].number ?? 0) } }
+        guard current != pins || paths != routes || circles.map(\.1) != areas else { return }
         delegate = self
         removeOverlays(overlays)
         routes = paths
+        areas = circles.map(\.1)
         for path in paths where path.count > 1 {
             let coordinates = path.map { CLLocationCoordinate2D(latitude: $0.latitude, longitude: $0.longitude) }
             addOverlay(MKPolyline(coordinates: coordinates, count: coordinates.count))
+        }
+        for (center, meters) in circles {
+            addOverlay(MKCircle(center: CLLocationCoordinate2D(latitude: center.latitude, longitude: center.longitude), radius: meters))
         }
         current = pins
         removeAnnotations(annotations)
@@ -215,7 +228,10 @@ public final class AnswerMap: MKMapView, MKMapViewDelegate {
             return point
         }
         addAnnotations(points)
-        if let first = points.first, points.count == 1 {
+        if let widest = circles.max(by: { $0.1 < $1.1 }), points.count == circles.count {
+            setRegion(MKCoordinateRegion(center: CLLocationCoordinate2D(latitude: widest.0.latitude, longitude: widest.0.longitude),
+                                         latitudinalMeters: widest.1 * 2.6, longitudinalMeters: widest.1 * 2.6), animated: false)
+        } else if let first = points.first, points.count == 1 {
             setRegion(MKCoordinateRegion(center: first.coordinate, latitudinalMeters: 1800, longitudinalMeters: 1800), animated: false)
         } else if !points.isEmpty { showAnnotations(points, animated: false) }
     }
@@ -338,7 +354,7 @@ enum CalendarDay {
     static func string(_ date: Date) -> String { formatter.string(from: date) }
 }
 
-private final class NativeRow: NSStackView, NSTextFieldDelegate {
+private final class NativeRow: NSStackView, NSTextFieldDelegate, NSTextViewDelegate {
     private weak var model: AppleDocument?
     private var block: Block
     /// Laid out as one row of a grouped form: label on the leading edge, control on the trailing edge.
@@ -346,8 +362,10 @@ private final class NativeRow: NSStackView, NSTextFieldDelegate {
     private let caption = NSTextField(wrappingLabelWithString: "")
     private var stepperValue: NSTextField?
     private var control: NSView?
-    private var previousBars: [String] = []
-    private static let fields: Set<String> = ["Input", "Select", "Segmented", "Checkbox", "Toggle", "Slider", "Stepper", "DatePicker", "Metric"]
+    /// A view placed below the control, such as the Clear button under a signature pad.
+    private var extra: NSView?
+    private var textView: NSTextView?
+    private static let fields: Set<String> = ["Input", "Select", "Segmented", "Radio", "Checkbox", "Toggle", "Slider", "Stepper", "DatePicker", "Metric"]
 
     static func groups(_ type: String, inForm: Bool) -> Bool { inForm && fields.contains(type) }
 
@@ -391,7 +409,51 @@ private final class NativeRow: NSStackView, NSTextFieldDelegate {
             picker.target = self
             picker.action = #selector(changed)
             control = picker
-        case "Divider":
+        case "Radio":
+            addArrangedSubview(caption)
+            let group = RadioGroup()
+            group.onSelect = { [weak self] option in
+                guard let self else { return }
+                self.model?.edit(self.block.field, .string(option))
+            }
+            control = group
+        case "TextArea":
+            addArrangedSubview(caption)
+            let scroll = NSScrollView()
+            let text = NSTextView()
+            text.isRichText = false
+            text.font = .systemFont(ofSize: 13)
+            text.textContainerInset = NSSize(width: 4, height: 6)
+            text.delegate = self
+            text.isVerticallyResizable = true
+            text.autoresizingMask = .width
+            scroll.documentView = text
+            scroll.hasVerticalScroller = true
+            scroll.borderType = .bezelBorder
+            scroll.heightAnchor.constraint(equalToConstant: 88).isActive = true
+            textView = text
+            control = scroll
+        case "Signature":
+            addArrangedSubview(caption)
+            let pad = SignaturePad()
+            pad.heightAnchor.constraint(equalToConstant: 110).isActive = true
+            pad.onChange = { [weak self] strokes in
+                guard let self else { return }
+                self.model?.edit(self.block.field, Strokes.value(strokes))
+            }
+            extra = NSButton(title: "Clear signature", target: self, action: #selector(clearSignature))
+            control = pad
+        case "Highlight": control = QuoteView()
+        case "Stamp": control = StampView()
+        case "Watermark":
+            caption.font = .systemFont(ofSize: 34)
+            caption.textColor = .tertiaryLabelColor
+            control = caption
+        case "LookAround":
+            let look = LookAroundHost()
+            look.heightAnchor.constraint(equalToConstant: 220).isActive = true
+            control = look
+        case "Divider", "PageBreak":
             let line = NSBox()
             line.boxType = .separator
             control = line
@@ -443,7 +505,7 @@ private final class NativeRow: NSStackView, NSTextFieldDelegate {
             grid.fittedHeight?.isActive = true
             grid.table.columnAutoresizingStyle = .uniformColumnAutoresizingStyle
             control = grid
-        case "Map", "Route":
+        case "Map", "Route", "Area":
             let map = AnswerMap()
             map.heightAnchor.constraint(equalToConstant: 240).isActive = true
             control = map
@@ -452,7 +514,8 @@ private final class NativeRow: NSStackView, NSTextFieldDelegate {
             let chart = Plot()
             chart.heightAnchor.constraint(equalToConstant: item.type == "Gauge" ? 108 : 164).isActive = true
             control = chart
-        case "BarChart": break
+        case _ where ChartData.types.contains(item.type):
+            control = ChartHost(rootView: AnswerChart(data: ChartData(item)))
         default: control = caption
         }
         if grouped {
@@ -461,9 +524,11 @@ private final class NativeRow: NSStackView, NSTextFieldDelegate {
             addArrangedSubview(pair(stepper, size: 31))
         } else if let control {
             addArrangedSubview(control)
-            if (!(control is NSButton) || control is NSPopUpButton) && !(control is NSSwitch) && !(control is NSDatePicker) {
+            if (!(control is NSButton) || control is NSPopUpButton) && !(control is NSSwitch) && !(control is NSDatePicker)
+                && !(control is StampView) && !(control is RadioGroup) {
                 control.widthAnchor.constraint(equalTo: widthAnchor).isActive = true
             }
+            if let extra { addArrangedSubview(extra) }
         }
     }
     required init?(coder: NSCoder) { nil }
@@ -507,6 +572,7 @@ private final class NativeRow: NSStackView, NSTextFieldDelegate {
 
     func update(_ item: Block) {
         block = item
+        isHidden = (item.type == "Stamp" || item.type == "Watermark") && item["text"].text.isEmpty
         (control as? NSControl)?.setAccessibilityLabel(item.label.isEmpty ? nil : item.label)
         if item.type == "TextContent" {
             let size = item["size"].text
@@ -589,38 +655,37 @@ private final class NativeRow: NSStackView, NSTextFieldDelegate {
             bar.doubleValue = item.value.number ?? 0
             caption.stringValue = "Progress    \(item.value.text)%"
         case let map as AnswerMap: map.update([item])
+        case let group as RadioGroup:
+            caption.stringValue = item.label
+            group.update(options: item.options, selected: item.value.text, label: item.label)
+        case let pad as SignaturePad:
+            caption.stringValue = item.label
+            pad.setAccessibilityLabel(item.label)
+            let strokes = Strokes.read(item.value)
+            if pad.strokes != strokes { pad.strokes = strokes }
+            (extra as? NSButton)?.isEnabled = !strokes.isEmpty
+        case let stamp as StampView:
+            stamp.text = item["text"].text
+            stamp.tone = item["tone"].text
+            stamp.setAccessibilityLabel(item["text"].text)
+        case let quote as QuoteView: quote.update(item)
+        case let look as LookAroundHost: look.update(item.pins.first)
+        case is NSScrollView where item.type == "TextArea":
+            caption.stringValue = item.label
+            textView?.setAccessibilityLabel(item.label)
+            if let textView, textView.string != item.value.text { textView.string = item.value.text }
+        case let chart as ChartHost: chart.update(ChartData(item))
         case let grid as Grid: grid.update(item)
         default:
-            if item.type == "BarChart" {
-                guard previousBars != item.lines else { return }
-                previousBars = item.lines
-                for child in arrangedSubviews { child.removeFromSuperview() }
-                let values = item["values"].array.map { $0.number ?? 0 }
-                let peak = max(values.max() ?? 0, 1)
-                for (label, value) in zip(item["labels"].array, values) {
-                    let title = NSTextField(labelWithString: label.text)
-                    title.font = .systemFont(ofSize: 14)
-                    title.lineBreakMode = .byTruncatingTail
-                    let number = NSTextField(labelWithString: value.formatted())
-                    number.font = .monospacedDigitSystemFont(ofSize: 13, weight: .regular)
-                    number.textColor = .secondaryLabelColor
-                    let bar = ValueBar()
-                    bar.proportion = value / peak
-                    let line = NSStackView(views: [title, bar, number])
-                    line.spacing = 14
-                    line.setAccessibilityElement(true)
-                    line.setAccessibilityLabel(label.text + ", " + value.formatted())
-                    addArrangedSubview(line)
-                    NSLayoutConstraint.activate([
-                        title.widthAnchor.constraint(equalTo: widthAnchor, multiplier: 0.32),
-                        bar.heightAnchor.constraint(equalToConstant: 8),
-                        line.heightAnchor.constraint(equalToConstant: 25),
-                        line.widthAnchor.constraint(equalTo: widthAnchor)
-                    ])
-                }
-            } else { caption.stringValue = item.lines.joined(separator: "\n") }
+            caption.stringValue = item.lines.joined(separator: "\n")
         }
     }
+
+    func textDidChange(_ notification: Notification) {
+        if let textView { model?.edit(block.field, .string(textView.string)) }
+    }
+
+    @objc private func clearSignature() { model?.edit(block.field, .list([])) }
 
     func controlTextDidChange(_ notification: Notification) {
         if let field = control as? NSTextField { model?.edit(block.field, .string(field.stringValue)) }

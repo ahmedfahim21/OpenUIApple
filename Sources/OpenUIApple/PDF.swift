@@ -1,6 +1,7 @@
 import AppKit
 import CoreText
 import PDFKit
+import SwiftUI
 import OpenUILang
 
 struct FormIssue: LocalizedError {
@@ -43,9 +44,10 @@ public final class AnswerForm {
     public var fieldCount: Int { fields.count }
     private weak var owner: AppleDocument?
     private let revision: Int
-    private let fields: [(Block, PDFAnnotation)]
+    /// Each editable block with its widgets: one for most fields, one per option for a Radio.
+    private let fields: [(Block, [PDFAnnotation])]
 
-    fileprivate init(_ pdf: PDFDocument, owner: AppleDocument, fields: [(Block, PDFAnnotation)]) {
+    fileprivate init(_ pdf: PDFDocument, owner: AppleDocument, fields: [(Block, [PDFAnnotation])]) {
         self.pdf = pdf
         self.owner = owner
         revision = owner.revision
@@ -60,10 +62,14 @@ public final class AnswerForm {
     public func apply() throws {
         guard let owner else { throw FormIssue("The original answer has closed.") }
         var edits: [String: PropValue] = [:]
-        for (block, widget) in fields {
+        for (block, widgets) in fields {
+            guard let widget = widgets.first else { continue }
             let value: PropValue
             if block.type == "Checkbox" || block.type == "Toggle" {
                 value = .bool(widget.buttonWidgetState == .onState)
+            } else if block.type == "Radio" {
+                let chosen = widgets.first { $0.buttonWidgetState == .onState }?.buttonWidgetStateString
+                value = .string(chosen ?? "")
             } else {
                 value = .string(widget.widgetStringValue ?? "")
             }
@@ -76,12 +82,14 @@ public final class AnswerForm {
         for (block, _) in fields {
             guard let value = edits[block.field] else { continue }
             switch block.type {
+            case "TextArea":
+                guard value.isString else { throw FormIssue("Expected text for " + block.label) }
             case "Input":
                 guard value.isString else { throw FormIssue("Expected text for " + block.label) }
                 if let error = validate(value, parseStructuredRules(block["rules"])) {
                     throw FormIssue(block.label + " — " + error)
                 }
-            case "Select", "Segmented":
+            case "Select", "Segmented", "Radio":
                 guard value.isString, block.options.contains(value.text) else {
                     throw FormIssue("Choose an available option for " + block.label)
                 }
@@ -102,7 +110,10 @@ public final class AnswerForm {
 extension AppleDocument {
     /// Creates a paginated, editable PDF snapshot of the current answer.
     ///
-    /// Checkboxes, inputs and selections become native form fields. Tables, chart values and map coordinates print as text. Buttons are omitted. PDF edits stay in that document.
+    /// Checkboxes, inputs, selections and radio buttons become native form fields, and a Signature becomes a
+    /// signature field, or the drawn signature when someone has signed. Charts print as vector graphics,
+    /// tables as ruled rows, and Stamp and Watermark as marks on the page. Maps print as images after
+    /// ``snapshotMaps()``, otherwise as coordinates. Buttons are omitted. PDF edits stay in that document.
     ///
     /// ```swift
     /// let pdf = try document.pdf()
@@ -127,7 +138,7 @@ extension AppleDocument {
     ///
     /// If the original answer changes, create another preview before committing. See <doc:GettingStarted> for a complete review workflow.
     public func makeForm() throws -> AnswerForm {
-        var fields: [(Block, PDFAnnotation)] = []
+        var fields: [(Block, [PDFAnnotation])] = []
         let data = NSMutableData()
         var page = CGRect(x: 0, y: 0, width: 612, height: 792)
         let title = blocks.first { $0.type == "Heading" }?["text"].text ?? "Answer"
@@ -143,15 +154,40 @@ extension AppleDocument {
         var index = 0
         var y: CGFloat = 742
         var headingCount = 0
-        context.beginPDFPage(nil)
+        let watermark = blocks.last { $0.type == "Watermark" && !$0["text"].text.isEmpty }?["text"].text.uppercased()
+        /// Opens a page and draws the watermark under everything else on it.
+        func beginPage() {
+            context.beginPDFPage(nil)
+            guard let watermark else { return }
+            NSGraphicsContext.saveGraphicsState()
+            NSGraphicsContext.current = NSGraphicsContext(cgContext: context, flipped: false)
+            let mark = NSAttributedString(string: watermark, attributes: [
+                .font: NSFont.systemFont(ofSize: 96), .foregroundColor: NSColor(white: 0, alpha: 0.06), .kern: 8
+            ])
+            let size = mark.size()
+            context.saveGState()
+            context.translateBy(x: page.midX, y: page.midY)
+            context.rotate(by: .pi / 5)
+            mark.draw(at: CGPoint(x: -size.width / 2, y: -size.height / 2))
+            context.restoreGState()
+            NSGraphicsContext.restoreGraphicsState()
+        }
+        beginPage()
         /// Starts a new page when fewer than `height` points remain. Returns whether it did.
         @discardableResult func reserve(_ height: CGFloat) -> Bool {
             guard y - height < 48 else { return false }
             context.endPDFPage()
-            context.beginPDFPage(nil)
+            beginPage()
             index += 1
             y = 742
             return true
+        }
+        /// Draws AppKit content, such as a stamp, into the PDF page.
+        func appKit(_ draw: () -> Void) {
+            NSGraphicsContext.saveGraphicsState()
+            NSGraphicsContext.current = NSGraphicsContext(cgContext: context, flipped: false)
+            draw()
+            NSGraphicsContext.restoreGraphicsState()
         }
         func attributed(_ text: String, _ size: CGFloat, _ color: NSColor, mono: Bool = false) -> NSAttributedString {
             NSAttributedString(string: text, attributes: [
@@ -227,6 +263,20 @@ extension AppleDocument {
             }
             y -= 6
         }
+        /// A Swift Charts view drawn as vector graphics, in light appearance.
+        func chart(_ data: ChartData) {
+            let view = AnswerChart(data: data)
+            let height = view.height
+            reserve(height + 12)
+            let renderer = ImageRenderer(content: view.frame(width: width, height: height).environment(\.colorScheme, .light))
+            renderer.render { _, draw in
+                context.saveGState()
+                context.translateBy(x: left, y: y - height)
+                draw(context)
+                context.restoreGState()
+            }
+            y -= height + 12
+        }
         for block in blocks {
             switch block.type {
             case "Button": continue
@@ -254,17 +304,97 @@ extension AppleDocument {
                 rule(y)
             case "Table":
                 table(block["headers"].array.map(\.text), block["rows"].array.map { $0.array.map(\.text) })
-            case "BarChart":
-                table(["", ""], zip(block["labels"].array, block["values"].array).map { [$0.text, $1.text] })
-            case "Checkbox", "Toggle", "Input", "Select", "Segmented", "DatePicker":
+            case _ where ChartData.types.contains(block.type):
+                chart(ChartData(block))
+            case "Map", "Route", "Area":
+                if let image = mapImages[Self.mapKey(block)] {
+                    reserve(272)
+                    context.draw(image, in: CGRect(x: left, y: y - 260, width: width, height: 260))
+                    y -= 268
+                    for (i, pin) in block.pins.enumerated() { write("\(i + 1)   " + pin.name, size: 10.5, color: muted) }
+                } else {
+                    for text in block.lines { write(text, size: 11.5) }
+                }
+            case "PageBreak":
+                if y < 742 { reserve(.infinity) }
+                continue
+            case "Watermark": continue
+            case "Stamp":
+                let text = block["text"].text
+                guard !text.isEmpty else { continue }
+                reserve(70)
+                let box = CGRect(x: left + width - 200, y: y - 64, width: 200, height: 64)
+                appKit { StampView.draw(text, color: StampView.color(block["tone"].text), in: box) }
+                y -= 64
+            case "Highlight":
+                let top = y, firstPage = index
+                write("“" + block["quote"].text + "”", size: 11, color: NSColor(white: 0.22, alpha: 1), inset: 12)
+                if index == firstPage {
+                    let bounds = CGRect(x: left + 8, y: y + 2, width: width - 8, height: top - y - 2)
+                    let mark = PDFAnnotation(bounds: bounds, forType: .highlight, withProperties: nil)
+                    mark.color = Highlight.color(block["tone"].text)
+                    mark.contents = block["note"].text
+                    mark.quadrilateralPoints = [
+                        NSValue(point: CGPoint(x: 0, y: bounds.height)), NSValue(point: CGPoint(x: bounds.width, y: bounds.height)),
+                        NSValue(point: .zero), NSValue(point: CGPoint(x: bounds.width, y: 0))
+                    ]
+                    widgets.append((index, mark))
+                }
+                if !block["note"].text.isEmpty { write(block["note"].text, size: 10.5, color: muted, inset: 12) }
+            case "Signature":
+                reserve(98)
+                write(block.label, size: 10, color: muted)
+                let box = CGRect(x: left, y: y - 64, width: 260, height: 60)
+                rule(box.minY + 10, gray: 0.55)
+                let strokes = Strokes.read(block.value)
+                if strokes.isEmpty {
+                    let field = PDFAnnotation(bounds: box, forType: .widget, withProperties: nil)
+                    field.widgetFieldType = .signature
+                    field.fieldName = "signature_\(widgets.count)"
+                    field.contents = block.label
+                    widgets.append((index, field))
+                } else {
+                    let ink = PDFAnnotation(bounds: box, forType: .ink, withProperties: nil)
+                    ink.color = NSColor(calibratedRed: 0.08, green: 0.12, blue: 0.35, alpha: 1)
+                    ink.border = PDFBorder()
+                    ink.border?.lineWidth = 1.6
+                    for path in Strokes.paths(strokes, in: CGRect(origin: .zero, size: box.size)) { ink.add(path) }
+                    ink.contents = block.label + ", signed"
+                    widgets.append((index, ink))
+                }
+                y -= 70
+            case "Radio":
+                reserve(22 + CGFloat(block.options.count) * 22)
+                write(block.label, size: 10, color: muted)
+                var group: [PDFAnnotation] = []
+                let name = "radio_\(widgets.count)"
+                for option in block.options {
+                    reserve(22)
+                    let widget = PDFAnnotation(bounds: CGRect(x: left, y: y - 16, width: 14, height: 14), forType: .widget, withProperties: nil)
+                    widget.widgetFieldType = .button
+                    widget.widgetControlType = .radioButtonControl
+                    widget.fieldName = name
+                    widget.buttonWidgetStateString = option
+                    widget.buttonWidgetState = block.value.text == option ? .onState : .offState
+                    widget.radiosInUnison = true
+                    widget.backgroundColor = NSColor(white: 0.955, alpha: 1)
+                    widget.contents = block.label + ": " + option
+                    line(option, x: left + 24, baseline: y - 13, room: width - 24, size: 11.5, color: ink)
+                    widgets.append((index, widget))
+                    group.append(widget)
+                    y -= 22
+                }
+                fields.append((block, group))
+            case "Checkbox", "Toggle", "Input", "Select", "Segmented", "DatePicker", "TextArea":
                 let check = block.type == "Checkbox" || block.type == "Toggle"
                 reserve(check ? 24 : 50)
                 let top = y
                 let firstPage = index
                 write(block.label, size: check ? 11.5 : 10, color: check ? ink : muted, inset: check ? 24 : 0)
-                if !check { reserve(28) }
+                let tall: CGFloat = block.type == "TextArea" ? 72 : 24
+                if !check { reserve(tall + 4) }
                 let bounds = check ? CGRect(x: left, y: top - 15, width: 14, height: 14)
-                                   : CGRect(x: left, y: y - 24, width: width, height: 24)
+                                   : CGRect(x: left, y: y - tall, width: width, height: tall)
                 let field = PDFAnnotation(bounds: bounds, forType: .widget, withProperties: nil)
                 field.fieldName = "field_\(widgets.count)"
                 field.contents = block.label
@@ -282,11 +412,14 @@ extension AppleDocument {
                         field.widgetFieldType = .choice
                         field.isListChoice = false
                         field.choices = block.options
-                    } else { field.widgetFieldType = .text }
+                    } else {
+                        field.widgetFieldType = .text
+                        field.isMultiline = block.type == "TextArea"
+                    }
                     field.widgetStringValue = block.value.text
-                    y -= 30
+                    y -= tall + 6
                 }
-                fields.append((block, field))
+                fields.append((block, [field]))
                 widgets.append((check ? firstPage : index, field))
             default:
                 for text in block.lines { write(text, size: 11.5) }

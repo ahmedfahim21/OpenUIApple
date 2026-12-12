@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 import OpenUILang
 
@@ -37,6 +38,14 @@ struct Pin: Equatable {
     let name: String
     let latitude, longitude: Double
 
+    init?(name: String, latitude: Double?, longitude: Double?) {
+        guard !name.isEmpty, let latitude, let longitude,
+              (-90...90).contains(latitude), (-180...180).contains(longitude) else { return nil }
+        self.name = name
+        self.latitude = latitude
+        self.longitude = longitude
+    }
+
     init?(_ value: PropValue) {
         let row = value.array
         guard row.count == 3, row[0].isString, !row[0].text.isEmpty,
@@ -66,7 +75,21 @@ struct Block {
     subscript(_ key: String) -> PropValue { props[key] ?? .null }
     var label: String { self["label"].text }
     var options: [String] { self["options"].array.map(\.text) }
-    var pins: [Pin] { self["pins"].array.compactMap(Pin.init) }
+    var pins: [Pin] {
+        if type == "Area" || type == "LookAround" {
+            return Pin(name: label, latitude: self["latitude"].number, longitude: self["longitude"].number).map { [$0] } ?? []
+        }
+        return self["pins"].array.compactMap(Pin.init)
+    }
+    /// A Route's drawn path as latitude, longitude pairs, such as the geometry from the directions tool.
+    var path: [Pin] {
+        self["path"].array.compactMap { point in
+            let pair = point.array
+            return pair.count == 2 ? Pin(name: "·", latitude: pair[0].number, longitude: pair[1].number) : nil
+        }
+    }
+    /// The statement that produced this block, as diagnostics name it.
+    var statement: String { String(id.split(separator: ":").last ?? "") }
     var validation: String? {
         guard type == "Input", !partial else { return nil }
         return validate(value, parseStructuredRules(self["rules"]))
@@ -98,10 +121,17 @@ struct Block {
         switch type {
         case "List": return self["items"].array.map { "•  " + $0.text }
         case "Map", "Route": return pins.map { "\($0.name)   \($0.latitude), \($0.longitude)" }
+        case "Area": return [label + "   within \(self["meters"].text) m of \(self["latitude"].text), \(self["longitude"].text)"]
+        case "LookAround": return [label + "   street view at \(self["latitude"].text), \(self["longitude"].text)"]
+        case "Highlight": return ["“" + self["quote"].text + "”", self["note"].text].filter { $0 != "“”" && !$0.isEmpty }
+        case "Signature": return [label + (Strokes.read(value).isEmpty ? "   not signed" : "   signed")]
+        case "Stamp", "Watermark": return self["text"].text.isEmpty ? [] : [self["text"].text.uppercased()]
+        case "PageBreak": return []
+        case "Radio", "TextArea": return [label + "   " + value.text]
         case "Gauge": return [label + "   " + value.text + "%"]
         case "Sparkline": return [label + "   " + self["values"].array.map(\.text).joined(separator: " → ")]
         case "Progress": return [value.text + "%"]
-        case "BarChart": return zip(self["labels"].array, self["values"].array).map { "\($0.text)   \($1.text)" }
+        case _ where ChartData.types.contains(type): return ChartData(self).lines
         case "Table": return ([self["headers"]] + self["rows"].array).map { $0.array.map(\.text).joined(separator: "   |   ") }
         case "SoundHeader": return [self["text"].text, label]
         case "Divider": return ["────────────────────────"]
@@ -183,6 +213,8 @@ public struct Issue: Equatable, Sendable, CustomStringConvertible {
 @MainActor
 public final class AppleDocument {
     private let tools: ToolSession
+    /// Map images from ``snapshotMaps()``, keyed by the map's contents, for printing.
+    var mapImages: [String: CGImage] = [:]
     /// Statement identifiers currently waiting for a query or mutation.
     ///
     /// Use these identifiers to show progress next to the affected controls. In Print quote, the price appears under the statement `quote`. The handler is named `price`. Compare against the statement name.
@@ -451,6 +483,7 @@ public final class AppleDocument {
         parser = library.stream()
         store = Store()
         source = ""
+        mapImages = [:]
         result = parser.finish()
         blocks = []
         layout = []
@@ -706,7 +739,8 @@ public final class AppleDocument {
             key = binding.target
             bound = true
         } else { key = form.map { $0 + "/" + fieldName } ?? fieldName }
-        if node.typeName == "Input" && raw == .null { raw = .string("") }
+        if (node.typeName == "Input" || node.typeName == "TextArea") && raw == .null { raw = .string("") }
+        if node.typeName == "Signature" && raw == .null { raw = .list([]) }
         var configured: ConfiguredView?
         if let component = custom[node.typeName] {
             let payload = PropValue.record(node.props.entries.map { ($0.key, $0.value) }).json().string
@@ -726,9 +760,20 @@ public final class AppleDocument {
                 if block.value != .bool(true) && block.value != .bool(false) {
                     problem(block.type + " needs a Boolean value.")
                 }
-            case "Input" where !block.value.isString:
-                problem("Input needs a string value.")
-            case "Select", "Segmented":
+            case "Input" where !block.value.isString, "TextArea" where !block.value.isString:
+                problem(block.type + " needs a string value.")
+            case "Signature" where !Strokes.valid(block.value):
+                problem("Signature needs a list of strokes, [] until signed.")
+            case "Highlight" where block["quote"].text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty:
+                problem("Highlight needs a quote.")
+            case "Highlight" where !["", "info", "warning"].contains(block["tone"].text),
+                 "Stamp" where !["", "positive", "negative", "neutral"].contains(block["tone"].text):
+                problem("Unknown tone for " + block.type + ".")
+            case "Area" where block.pins.isEmpty || !(1...100_000).contains(block["meters"].number ?? 0):
+                problem("Area needs a label, a valid point and a radius from 1 to 100,000 meters.")
+            case "LookAround" where block.pins.isEmpty:
+                problem("LookAround needs a label and a valid point.")
+            case "Select", "Segmented", "Radio":
                 if !block.options.contains(block.value.text) || !block.value.isString || Set(block.options).count != block.options.count {
                     problem(block.type + " needs unique options and a matching value.")
                 }
@@ -742,14 +787,17 @@ public final class AppleDocument {
             case "Map", "Route":
                 if block.pins.count != block["pins"].array.count { problem("Invalid map pin at \(id)") }
                 if block.type == "Route", block.pins.count < 2 { problem("Route needs at least two stops.") }
+                if block.type == "Route", block.path.count != block["path"].array.count || block.path.count == 1 {
+                    problem("Route path needs at least two [latitude, longitude] points.")
+                }
             case "Gauge" where !(0...100).contains(block.value.number ?? -1): problem("Gauge must be 0–100.")
             case "Sparkline" where block["values"].array.count < 2 || block["values"].array.contains(where: { $0.number == nil }):
                 problem("Sparkline needs at least two numbers.")
             case "Progress" where !(0...100).contains(block.value.number ?? -1): problem("Progress must be 0–100.")
             case "Table" where block["headers"].array.isEmpty || block["rows"].array.contains(where: { $0.array.count != block["headers"].array.count }):
                 problem("Table rows must match the headers.")
-            case "BarChart" where block["labels"].array.count != block["values"].array.count || block["values"].array.contains(where: { ($0.number ?? -1) < 0 }):
-                problem("Each bar needs a label and nonnegative number.")
+            case _ where ChartData.types.contains(block.type):
+                if let message = ChartData(block).problem { problem(message) }
             default: break
             }
         }
