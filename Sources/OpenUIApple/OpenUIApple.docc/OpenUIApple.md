@@ -20,11 +20,11 @@ Run `swift run Playground` in the repository, choose Studio metrics and press Co
 
 A dispatcher asks for the order of four Berlin deliveries. The Mac shows the route and drive times. At the first door, the driver needs only the next address.
 
-@Image(source: "DeliveryLive.png", alt: "The native Mac delivery board and light iPhone simulator app show one of four stops complete. Bookshop Mitte is next.")
+@Image(source: "DeliveryLive.png", alt: "The Mac shows the route. A WidgetKit preview shows nine parcels remaining. The iPhone Lock Screen shows Bookshop Mitte with one quarter of the progress ring filled.")
 
 Run `swift run DeliveryBoard` in the repository to open the [Mac example](https://github.com/ahmedfahim21/OpenUIApple/tree/main/Examples/Delivery/Mac). Check Bookshop Mitte. The van now has eight parcels left, and Clinic Prenzlauer Berg is next. The checklist and the map use separate documents so checking a stop leaves the driving route in place. Apple Maps needs internet access.
 
-The image pairs a native Mac window with the iPhone simulator in a device frame. Both apps use the same four sample stops. They keep progress locally. To inspect the underlying language in the playground, open Delivery run in <doc:Examples>.
+The floating card is a medium WidgetKit preview rendered from the board’s Stops done and Parcels left metrics. On the right, the iPhone simulator shows the Live Activity on the Lock Screen. The Mac and iPhone samples use the same four stops and keep progress locally. To inspect the underlying language in the playground, open Delivery run in <doc:Examples>.
 
 ## Change an answer without another request
 
@@ -83,6 +83,8 @@ A silent iPhone simulator recording of the route from first stop to last. Each d
 1. Create an iOS 17 or later SwiftUI app and a Widget Extension in Xcode. Add the [Swift package](https://github.com/ahmedfahim21/OpenUIApple) on main and link only the OpenUIAppleWidgets product to both targets.
 2. Replace the app entry point with [Demo.swift](https://github.com/ahmedfahim21/OpenUIApple/blob/main/Examples/Delivery/Demo.swift). Replace the extension’s generated widget and bundle with [Extension.swift](https://github.com/ahmedfahim21/OpenUIApple/blob/main/Examples/Delivery/Extension.swift). Each target needs exactly one entry point.
 3. Set Supports Live Activities (NSSupportsLiveActivities) to YES in the app’s Info settings. Run on an iPhone simulator with Dynamic Island. Choose Start delivery run and then Complete Café Rosa. Lock the simulator and allow Live Activities when prompted. You should see Bookshop Mitte and 1/4. Finish all four stops or choose End early to dismiss the activity.
+
+For measurable work, pass a fraction from zero to one as `progress` in `AnswerActivityState`. The ring displays the fraction while the compact label shows the exact count. For an open-ended task, omit the fraction and the detail appears below the value. Existing snapshots without a progress field still decode.
 
 Use a [Live Activity](https://developer.apple.com/documentation/activitykit) for a task with an end. The app starts and updates the activity. The extension renders AnswerLiveActivity on the Lock Screen and in Dynamic Island. Keep sensitive delivery details off public screens.
 
