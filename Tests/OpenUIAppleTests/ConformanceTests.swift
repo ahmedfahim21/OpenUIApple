@@ -329,19 +329,28 @@ func runInteractions(_ fixture: FixtureCase) async throws -> [String] {
 @MainActor
 @Suite(.serialized)
 struct ConformanceTests {
-    /// Cases the pinned OpenUILang parser fails, with the upstream behavior. Each passes in lang-core.
-    static let upstream: [String: String] = [
-        "actions/011-action-list-is-data": "OpenUILang 1.3.0 reports type-mismatch for a plain list of actions in an ActionExpression slot and drops it."
-    ]
-
     @Test("Level 1: program", arguments: Fixtures.cases)
     func program(_ fixture: FixtureCase) throws {
         let diffs = try runProgram(fixture)
-        if let reason = Self.upstream[fixture.id] {
-            withKnownIssue(Comment(rawValue: reason)) { #expect(diffs.isEmpty) }
-            return
-        }
         #expect(diffs.isEmpty, Comment(rawValue: fixture.id + "\n" + diffs.joined(separator: "\n")))
+    }
+
+    @Test func plainActionListsStayInert() throws {
+        _ = NSApplication.shared
+        var events: [HostAction] = []
+        let document = try AppleDocument(components: []) { events.append($0) }
+        let view = AnswerView()
+        document.push("$saved = false\nroot = Button(\"Save\", [@Set($saved, true), ")
+        document.push("@ToAssistant(\"Saved\")])")
+        document.finish()
+        view.display(document)
+        let button = try #require(find(NSButton.self, in: view))
+        #expect(document.errors.isEmpty)
+        #expect(document.blocks.first?["action"].array.count == 2)
+        #expect(!button.isEnabled)
+        button.performClick(nil)
+        #expect(document.state == ["$saved": "false"])
+        #expect(events.isEmpty)
     }
 
     @Test("Level 2: interactions through AnswerView", arguments: Fixtures.interactionCases)

@@ -465,6 +465,26 @@ public final class AppleDocument {
                       components: registry, tools: registrations, onAction: onAction)
     }
 
+    // OpenUILang 1.3 validates unions more strictly than Lang 1.0 §6.3. Preserve
+    // plain lists as data in action slots. Only a real ActionPlan can run.
+    // Keep the published schema and positional property order intact.
+    private static func parserSchema(_ schema: LangText) throws -> LangText {
+        guard schema.string.contains("ActionExpression") else { return schema }
+        let root = try PropValue(json: schema)
+        guard case .object(let library) = root.kind,
+              case .object(let body)? = library["schema"]?.kind,
+              case .object(let defs)? = body["$defs"]?.kind,
+              case .object(let expression)? = defs["ActionExpression"]?.kind,
+              case .array(let options)? = expression["anyOf"]?.kind else { return schema }
+        func replacing(_ object: PropObject, _ key: String, _ value: PropValue) -> PropValue {
+            .record(object.entries.map { ($0.key, $0.key == key ? value : $0.value) })
+        }
+        let list = PropValue.record([("type", .string("array"))])
+        let action = replacing(expression, "anyOf", .list(options.items + [list]))
+        let definitions = replacing(defs, "ActionExpression", action)
+        return replacing(library, "schema", replacing(body, "$defs", definitions)).json()
+    }
+
     /// Builds a document from any library JSON. The conformance tests use the spec's test library.
     init(schema: LangText, prompt: String, components: [String: NativeComponent], tools registrations: [AppleTool],
          functions: [String: LibraryFunction] = [:], onAction: ((HostAction) -> Void)?) throws {
@@ -474,7 +494,7 @@ public final class AppleDocument {
         specJSON = schema.string
         self.prompt = prompt
         cloudPrompt = try Self.cloudPrompt(spec: specJSON, prompt: prompt)
-        library = try Library(json: schema, functions: functions)
+        library = try Library(json: Self.parserSchema(schema), functions: functions)
         parser = library.stream()
         result = parser.finish()
         tools.changed = { [weak self] in self?.render(streaming: false) }
@@ -797,6 +817,7 @@ public final class AppleDocument {
                 if let range = block.bounds, let n = block.value.number, range.contains(n) { break }
                 problem(block.type + " needs min < max and an in-range value.")
             case "Button" where block.action == nil && block["action"] != .null:
+                if case .array = block["action"].kind { break }
                 problem("Unsupported action. External actions require a host handler and HTTPS for URLs.")
             case "Map", "Route":
                 if block.pins.count != block["pins"].array.count { problem("Invalid map pin at \(id)") }
