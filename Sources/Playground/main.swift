@@ -5,9 +5,10 @@ import OpenUIApple
 @MainActor
 final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate {
     let document: AppleDocument
-    let window = NSWindow(contentRect: .init(x: 0, y: 0, width: 1100, height: 730),
+    let window = NSWindow(contentRect: .init(x: 0, y: 0, width: 1280, height: 800),
                           styleMask: [.titled, .closable, .resizable, .miniaturizable], backing: .buffered, defer: false)
-    let examples = NSPopUpButton()
+    var sample = 0
+    var sampleButtons: [NSButton] = []
     let speeds = NSPopUpButton()
     let editor = NSTextView()
     let inspector = NSTextView()
@@ -15,7 +16,7 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate {
     let pdf = PDFView()
     let map = AnswerMap()
     let status = NSTextField(labelWithString: "")
-    let panel = NSView()
+    let panel = Canvas()
     lazy var targets = NSSegmentedControl(labels: ["AppKit", "PDFKit", "MapKit"], trackingMode: .selectOne, target: self, action: #selector(switchTarget))
     lazy var replay = NSButton(title: "Replay", target: self, action: #selector(play))
     lazy var export = NSButton(title: "Export PDF…", target: self, action: #selector(save))
@@ -32,7 +33,9 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate {
     func scroll(_ text: NSTextView) -> NSScrollView {
         let scroll = NSScrollView()
         scroll.hasVerticalScroller = true
-        scroll.borderType = .bezelBorder
+        scroll.borderType = .noBorder
+        scroll.wantsLayer = true
+        scroll.layer?.cornerRadius = 12
         text.font = .monospacedSystemFont(ofSize: 13, weight: .regular)
         text.isRichText = false
         text.isAutomaticQuoteSubstitutionEnabled = false
@@ -59,11 +62,8 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate {
         main.addItem(withTitle: "", action: nil, keyEquivalent: "").submenu = edit
         NSApp.mainMenu = main
         window.title = "OpenUI Apple   /   Playground"
-        window.minSize = NSSize(width: 980, height: 580)
+        window.minSize = NSSize(width: 1120, height: 680)
         window.center()
-        examples.addItems(withTitles: Example.all.map(\.title))
-        examples.target = self
-        examples.action = #selector(loadExample)
         speeds.addItems(withTitles: ["Slow", "Normal", "Fast"])
         speeds.selectItem(at: 1)
         targets.selectedSegment = 0
@@ -71,13 +71,24 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate {
         inspector.isEditable = false
         pdf.autoScales = true
         pdf.displayMode = .singlePageContinuous
-        let bar = NSStackView(views: [examples, speeds, replay, NSButton(title: "Reset", target: self, action: #selector(loadExample)), NSView(), targets, export])
+        let brand = NSTextField(labelWithString: "OpenUI Apple")
+        brand.font = .systemFont(ofSize: 22)
+        brand.widthAnchor.constraint(equalToConstant: 160).isActive = true
+        replay.image = NSImage(systemSymbolName: "play.fill", accessibilityDescription: nil)
+        replay.imagePosition = .imageLeading
+        replay.bezelColor = .systemIndigo
+        status.font = .monospacedSystemFont(ofSize: 11, weight: .regular)
+        status.textColor = .secondaryLabelColor
+        let bar = NSStackView(views: [brand, targets, NSView(), speeds, replay, NSButton(title: "Reset", target: self, action: #selector(loadExample)), export])
         let code = scroll(editor)
         let details = scroll(inspector)
         let left = NSStackView(views: [NSTextField(labelWithString: "OpenUI Lang"), code, status, details])
         left.orientation = .vertical
         left.alignment = .leading
-        let body = NSStackView(views: [left, panel])
+        let side = browser()
+        let body = NSStackView(views: [side, panel, left])
+        panel.wantsLayer = true
+        panel.layer?.cornerRadius = 20
         body.spacing = 16
         body.distribution = .fill
         bar.distribution = .fill
@@ -87,7 +98,8 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate {
         layout.distribution = .fill
         layout.spacing = 16
         layout.edgeInsets = .init(top: 16, left: 18, bottom: 18, right: 18)
-        guard let content = window.contentView else { return }
+        let content = StudioBackground(frame: window.contentLayoutRect)
+        window.contentView = content
         layout.translatesAutoresizingMaskIntoConstraints = false
         content.addSubview(layout)
         NSLayoutConstraint.activate([
@@ -100,15 +112,19 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate {
         answer.backgroundColor = .textBackgroundColor
         for view in [answer, pdf, map] {
             view.translatesAutoresizingMaskIntoConstraints = false
+            view.wantsLayer = true
+            view.layer?.cornerRadius = 14
             panel.addSubview(view)
-            NSLayoutConstraint.activate([view.leadingAnchor.constraint(equalTo: panel.leadingAnchor),
-                view.trailingAnchor.constraint(equalTo: panel.trailingAnchor), view.topAnchor.constraint(equalTo: panel.topAnchor),
-                view.bottomAnchor.constraint(equalTo: panel.bottomAnchor)])
+            NSLayoutConstraint.activate([view.leadingAnchor.constraint(equalTo: panel.leadingAnchor, constant: 24),
+                view.trailingAnchor.constraint(equalTo: panel.trailingAnchor, constant: -24), view.topAnchor.constraint(equalTo: panel.topAnchor, constant: 24),
+                view.bottomAnchor.constraint(equalTo: panel.bottomAnchor, constant: -24)])
         }
         NSLayoutConstraint.activate([
             bar.widthAnchor.constraint(equalTo: layout.widthAnchor, constant: -36),
             body.widthAnchor.constraint(equalTo: bar.widthAnchor),
-            left.widthAnchor.constraint(equalTo: body.widthAnchor, multiplier: 0.45),
+            left.widthAnchor.constraint(equalTo: body.widthAnchor, multiplier: 0.32),
+            side.widthAnchor.constraint(equalToConstant: 160),
+            side.heightAnchor.constraint(equalTo: body.heightAnchor),
             left.heightAnchor.constraint(equalTo: body.heightAnchor),
             panel.heightAnchor.constraint(equalTo: body.heightAnchor),
             code.widthAnchor.constraint(equalTo: left.widthAnchor),
@@ -130,7 +146,13 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate {
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
 
     @objc func loadExample() {
-        editor.string = Example.all[examples.indexOfSelectedItem].source
+        for button in sampleButtons {
+            button.state = button.tag == sample ? .on : .off
+            button.contentTintColor = button.tag == sample ? .systemIndigo : .secondaryLabelColor
+            button.layer?.backgroundColor = button.tag == sample ? NSColor.systemIndigo.withAlphaComponent(0.12).cgColor : nil
+        }
+        editor.string = Example.all[sample].source
+        editor.scrollToBeginningOfDocument(nil)
         editor.undoManager?.removeAllActions()
         apply()
     }
@@ -138,6 +160,7 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate {
     func textDidChange(_ notification: Notification) { apply() }
 
     func apply() {
+        highlight()
         stop()
         document.reset()
         document.push(editor.string)

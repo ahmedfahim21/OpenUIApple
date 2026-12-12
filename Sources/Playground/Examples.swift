@@ -3,6 +3,39 @@ struct Example: Codable {
     let source: String
 
     static let all = [
+        Example(title: "Studio metrics", source: """
+        $range = "Week"
+        $goal = 80
+        root = Column([label, title, period, stats, plots, goal])
+        label = Badge("STUDIO    /    PERFORMANCE")
+        title = Heading("Listening room")
+        period = Segmented("Reporting period", ["Week", "Month"], $range)
+        stats = Row([Card([listeners]), Card([minutes])])
+        listeners = Metric("Listeners", $range == "Week" ? "12,480" : "48,612")
+        minutes = Metric("Listening time", $range == "Week" ? "648 h" : "2,892 h")
+        plots = Row([Card([trend]), Card([meter])])
+        trend = Sparkline("Daily plays", $range == "Week" ? [25, 38, 29, 52, 43, 69, 74] : [10, 27, 21, 38, 32, 49, 45, 32, 61, 57, 77, 83])
+        meter = Gauge("Target reached", $goal)
+        goal = Slider("Adjust target progress", 0, 100, $goal)
+        """),
+        Example(title: "Travel budget", source: """
+        $days = 4
+        $rate = 120
+        $rail = true
+        $city = "Kyoto"
+        root = Column([banner, totals, options, cost, reset])
+        banner = Badge("JAPAN     /     SPRING TRIP")
+        totals = Row([Card([total]), Card([nights])])
+        total = Metric("Trip total · USD", ($days * $rate) + ($rail ? 85 : 0))
+        nights = Metric("Nights in " + $city, $days)
+        options = Card([city, rate, Divider(), Row([days, rail])])
+        city = Segmented("City", ["Kyoto", "Osaka", "Nara"], $city)
+        rate = Slider("Nightly rate · USD", 50, 300, $rate)
+        days = Stepper("Nights", 1, 14, $days)
+        rail = Toggle("Rail pass · $85", $rail)
+        cost = BarChart(["Stay", "Rail"], [$days * $rate, $rail ? 85 : 0])
+        reset = Button("Restore defaults", @Reset($days, $rate, $rail, $city))
+        """),
         Example(title: "Trip checklist", source: """
         $tickets = true
         $hotel = false
@@ -22,7 +55,7 @@ struct Example: Codable {
         $guest = false
         root = Form([title, name, day, guest, summary, reset])
         title = Heading("Studio visit")
-        name = Input("Your name", $name)
+        name = Input("Your name", $name, {required: true, minLength: 2})
         day = Select("Visit day", ["Friday", "Saturday"], $day)
         guest = Checkbox("Bring a guest", $guest)
         summary = Text($name + "  ·  " + $day)
@@ -36,8 +69,8 @@ struct Example: Codable {
         """),
         Example(title: "Walking tour", source: """
         root = Card([title, places, stops])
-        title = Heading("Along the Seine")
-        places = Map([["Louvre", 48.8606, 2.3376], ["Pont Neuf", 48.857, 2.341], ["Notre-Dame", 48.853, 2.3499]])
+        title = Heading("Seine stops · direct connections")
+        places = Route([["Louvre", 48.8606, 2.3376], ["Pont Neuf", 48.857, 2.341], ["Notre-Dame", 48.853, 2.3499]])
         stops = List(["Start at the Louvre", "Cross Pont Neuf", "Finish at Notre-Dame"])
         """),
         Example(title: "Study card", source: """
