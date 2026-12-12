@@ -36,7 +36,7 @@ swift test --filter ConformanceTests
 
 ## Live models
 
-`ChatCompletions` streams from OpenUI Cloud or any OpenAI-compatible endpoint straight into `document.consume`. Send `document.cloudPrompt` to Cloud and it checks and repairs answers against this library as they stream. Failures throw `ModelError`; what arrived stays on screen. Run end to end with Claude Opus 5.5 and Sarvam’s `glm5.3-flash`.
+`ChatCompletions` streams from OpenUI Cloud or any OpenAI-compatible endpoint straight into `document.consume`. Send `document.cloudPrompt` to Cloud and it checks and repairs answers against this library as they stream. Failures throw `ModelError`; what arrived stays on screen.
 
 ## Install
 
