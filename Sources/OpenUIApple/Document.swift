@@ -1,31 +1,17 @@
 import Foundation
 import OpenUILang
 
-// Property order defines the positional OpenUI Lang API.
-private let schema = #"""
-{
-  "components":{
-    "Checkbox":{"signature":"Checkbox(label: string, value: $binding<boolean>)"},
-    "Input":{"signature":"Input(label: string, value: $binding<string>)"},
-    "Select":{"signature":"Select(label: string, options: string[], value: $binding<string>)"}
-  },
-  "schema":{"$defs":{
-    "Card":{"properties":{"children":{"type":"array"}}},
-    "Form":{"properties":{"children":{"type":"array"}}},
-    "Heading":{"properties":{"text":{"type":"string"}}},
-    "Text":{"properties":{"text":{"type":"string"}}},
-    "List":{"properties":{"items":{"type":"array"}}},
-    "Table":{"properties":{"headers":{"type":"array"},"rows":{"type":"array"}}},
-    "Checkbox":{"properties":{"label":{"type":"string"},"value":{}}},
-    "Input":{"properties":{"label":{"type":"string"},"value":{}}},
-    "Select":{"properties":{"label":{"type":"string"},"options":{"type":"array"},"value":{}}},
-    "Button":{"properties":{"label":{"type":"string"},"action":{}}},
-    "Progress":{"properties":{"value":{"type":"number"}}},
-    "BarChart":{"properties":{"labels":{"type":"array"},"values":{"type":"array"}}},
-    "Map":{"properties":{"pins":{"type":"array"}}}
-  }}
+enum Layout {
+    case leaf(Block)
+    case group(String, String, [Layout])
+
+    var key: String {
+        switch self {
+        case .leaf(let block): return block.id + "/" + block.type
+        case .group(let path, let type, _): return path + "/" + type
+        }
+    }
 }
-"""#
 
 extension PropValue {
     var text: String {
@@ -73,6 +59,15 @@ struct Block {
     var label: String { self["label"].text }
     var options: [String] { self["options"].array.map(\.text) }
     var pins: [Pin] { self["pins"].array.compactMap(Pin.init) }
+    var validation: String? {
+        guard type == "Input", !partial else { return nil }
+        return validate(value, parseStructuredRules(self["rules"]))
+    }
+    var bounds: ClosedRange<Double>? {
+        guard let low = self["min"].number, let high = self["max"].number, low < high,
+              (high - low).isFinite else { return nil }
+        return low...high
+    }
     var action: ActionPlan? {
         guard !partial, case .action(let plan) = self["action"].kind,
               !plan.steps.isEmpty, plan.steps.allSatisfy({
@@ -83,11 +78,14 @@ struct Block {
     var lines: [String] {
         switch type {
         case "List": return self["items"].array.map { "•  " + $0.text }
-        case "Map": return pins.map { "\($0.name)   \($0.latitude), \($0.longitude)" }
+        case "Map", "Route": return pins.map { "\($0.name)   \($0.latitude), \($0.longitude)" }
+        case "Gauge": return [label + "   " + value.text + "%"]
+        case "Sparkline": return [label + "   " + self["values"].array.map(\.text).joined(separator: " → ")]
         case "Progress": return [value.text + "%"]
         case "BarChart": return zip(self["labels"].array, self["values"].array).map { "\($0.text)   \($1.text)" }
         case "Table": return ([self["headers"]] + self["rows"].array).map { $0.array.map(\.text).joined(separator: "   |   ") }
-        case "Select": return [label + "   " + value.text]
+        case "Divider": return ["────────────────────────"]
+        case "Select", "Segmented", "Slider", "Stepper", "Metric": return [label + "   " + value.text]
         default: return [self["text"].text]
         }
     }
@@ -100,45 +98,109 @@ private final class Diagnostics: @unchecked Sendable {
     var errors: [String] { lock.withLock { messages } }
 }
 
+/// A session that parses OpenUI Lang and owns one answer’s interactive state.
+///
+/// Keep this object alive while the answer is visible. Connect ``onChange`` before calling ``push(_:)``. After ``finish()``, controls can still update bound variables.
+///
+/// ## Topics
+///
+/// ### Receiving text
+/// - ``init()``
+/// - ``push(_:)``
+/// - ``finish()``
+/// - ``reset()``
+///
+/// ### Inspecting a render
+/// - ``onChange``
+/// - ``state``
+/// - ``nodes``
+/// - ``errors``
+/// - ``hasMap``
+///
+/// ### Creating a document
+/// - ``pdf()``
 @MainActor
 public final class AppleDocument {
     private let library: Library
     private var parser: StreamParser
     private var result: ParseResult
     private var store = Store()
+    private(set) var layout: [Layout] = []
+    private var visited = 0
     private(set) var blocks: [Block] = []
+    /// Parser, runtime and component diagnostics for the latest render.
+    ///
+    /// Check again after ``finish()`` for unresolved references and incomplete input.
     public private(set) var errors: [String] = []
+    /// Called after a stream update, reset or local edit.
+    ///
+    /// Capture the document weakly to avoid a retain cycle.
+    ///
+    /// ```swift
+    /// document.onChange = { [weak document, weak view] in
+    ///     if let document { view?.display(document) }
+    /// }
+    /// ```
     public var onChange: (() -> Void)?
+    /// Visible leaf identifiers and component names in display order.
     public var nodes: [String] { blocks.map { "\($0.id)  \($0.type)" } }
+    /// Current bindings and local fields as JSON-formatted strings keyed by variable name or field ID.
+    ///
+    /// For a checked control bound to `$packed`, `state["$packed"] == "true"`.
     public var state: [String: String] {
         Dictionary(uniqueKeysWithValues: store.snapshot.entries.map { ($0.key, $0.value.description) })
     }
+    /// Whether at least one valid geographic pin is available for ``AnswerMap``.
     public var hasMap: Bool { blocks.contains { !$0.pins.isEmpty } }
 
+    /// Compiles the component library and prepares an empty stream. Throws if the schema is invalid.
     public init() throws {
-        library = try Library(json: LangText(schema))
+        library = try Library(json: AppleCatalog.schema)
         parser = library.stream()
         result = parser.finish()
     }
 
+    /// Discards the program, all edits and diagnostics, then notifies the view.
     public func reset() {
         parser = library.stream()
         store = Store()
         result = parser.finish()
         blocks = []
+        layout = []
+        streaming = false
         errors = []
         onChange?()
     }
 
+    /// Appends decoded text and evaluates available components.
+    ///
+    /// - Parameter chunk: Only the new text since the previous call, without transport framing.
+    ///
+    /// Keep line breaks between statements. A chunk can end in the middle of a string.
     public func push(_ chunk: String) {
         result = parser.push(LangText(chunk))
         render(streaming: true)
     }
 
     private var streaming = false
+    /// Completes parsing and publishes final diagnostics without discarding local edits.
     public func finish() {
         result = parser.finish()
         render(streaming: false)
+    }
+
+    /// Consumes an asynchronous sequence of decoded text chunks with cooperative cancellation.
+    ///
+    /// Use a fresh document for a new answer. A transport failure propagates to the caller
+    /// and leaves the last partial render visible. Call ``reset()`` to discard it.
+    public func consume(_ chunks: AsyncThrowingStream<String, Error>) async throws {
+        for try await chunk in chunks {
+            try Task.checkCancellation()
+            push(chunk)
+            await Task.yield()
+        }
+        try Task.checkCancellation()
+        finish()
     }
 
     func edit(_ key: String, _ value: PropValue) {
@@ -172,7 +234,13 @@ public final class AppleDocument {
             errors.append("Remote queries and mutations are unsupported.")
         }
         blocks = []
-        if let root { visit(root, path: "root") }
+        visited = 0
+        layout = []
+        if let root, let element = visit(root, path: "root") {
+            if case .group(_, let type, let children) = element, type != "Row" {
+                layout = children
+            } else { layout = [element] }
+        }
         if !streaming {
             if root == nil { errors.append("Expected a root component.") }
             if result.meta.incomplete { errors.append("Incomplete program.") }
@@ -181,20 +249,24 @@ public final class AppleDocument {
         onChange?()
     }
 
-    private func visit(_ node: ElementNode, path: String) {
-        guard blocks.count < 512 else {
-            if errors.last != "Limit of 512 visible components exceeded." {
-                errors.append("Limit of 512 visible components exceeded.")
+    private func visit(_ node: ElementNode, path: String) -> Layout? {
+        visited += 1
+        guard visited <= 1024, blocks.count < 512 else {
+            if visited == 1025 || blocks.count == 512 {
+                errors.append("Document exceeds 512 controls or 1024 total nodes.")
+                visited = 1025
             }
-            return
+            return nil
         }
-        if node.typeName == "Card" || node.typeName == "Form" {
+        if ["Card", "Form", "Row", "Column"].contains(node.typeName) {
+            var children: [Layout] = []
             for (i, child) in (node.props["children"] ?? .null).array.enumerated() {
+                if visited > 1024 { break }
                 if case .element(let nested) = child.kind {
-                    visit(nested, path: "\(path).\(i)")
+                    if let item = visit(nested, path: "\(path).\(i)") { children.append(item) }
                 } else if !streaming { errors.append("Expected a component at \(path).\(i)") }
             }
-            return
+            return .group(path, node.typeName, children)
         }
         let id = path + ":" + (node.statementId ?? node.typeName)
         let raw = node.props["value"] ?? .null
@@ -204,15 +276,28 @@ public final class AppleDocument {
         let block = Block(id: id, type: node.typeName, props: node.props, field: key,
                           value: store.get(key) ?? raw, partial: node.partial)
         if !streaming {
+            if let problem = block.validation { errors.append(block.label + " — " + problem) }
             switch block.type {
-            case "Checkbox" where block.value != .bool(true) && block.value != .bool(false):
-                errors.append("Checkbox needs a Boolean value.")
+            case "Checkbox", "Toggle":
+                if block.value != .bool(true) && block.value != .bool(false) {
+                    errors.append(block.type + " needs a Boolean value.")
+                }
             case "Input" where !block.value.isString:
                 errors.append("Input needs a string value.")
-            case "Select" where !block.options.contains(block.value.text) || !block.value.isString || Set(block.options).count != block.options.count:
-                errors.append("Select needs unique options and a matching value.")
+            case "Select", "Segmented":
+                if !block.options.contains(block.value.text) || !block.value.isString || Set(block.options).count != block.options.count {
+                    errors.append(block.type + " needs unique options and a matching value.")
+                }
+            case "Slider", "Stepper":
+                if let range = block.bounds, let n = block.value.number, range.contains(n) { break }
+                errors.append(block.type + " needs min < max and an in-range value.")
             case "Button" where block.action == nil: errors.append("Only @Set and @Reset actions are supported.")
-            case "Map" where block.pins.count != block["pins"].array.count: errors.append("Invalid map pin at \(id)")
+            case "Map", "Route":
+                if block.pins.count != block["pins"].array.count { errors.append("Invalid map pin at \(id)") }
+                if block.type == "Route", block.pins.count < 2 { errors.append("Route needs at least two stops.") }
+            case "Gauge" where !(0...100).contains(block.value.number ?? -1): errors.append("Gauge must be 0–100.")
+            case "Sparkline" where block["values"].array.count < 2 || block["values"].array.contains(where: { $0.number == nil }):
+                errors.append("Sparkline needs at least two numbers.")
             case "Progress" where !(0...100).contains(block.value.number ?? -1): errors.append("Progress must be 0–100.")
             case "Table" where block["headers"].array.isEmpty || block["rows"].array.contains(where: { $0.array.count != block["headers"].array.count }):
                 errors.append("Table rows must match the headers.")
@@ -222,5 +307,6 @@ public final class AppleDocument {
             }
         }
         blocks.append(block)
+        return .leaf(block)
     }
 }

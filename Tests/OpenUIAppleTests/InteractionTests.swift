@@ -1,0 +1,134 @@
+import AppKit
+import MapKit
+import PDFKit
+import Testing
+@testable import OpenUIApple
+
+@MainActor
+@Suite(.serialized)
+struct InteractionTests {
+    private func load(_ source: String) throws -> AppleDocument {
+        _ = NSApplication.shared
+        let model = try AppleDocument()
+        model.push(source)
+        model.finish()
+        return model
+    }
+
+    private func control<T: NSView>(_ type: T.Type, in root: NSView) -> T? {
+        if let match = root as? T { return match }
+        for child in root.subviews {
+            if let result = control(type, in: child) { return result }
+        }
+        return nil
+    }
+
+    @Test func nativeBindings() throws {
+        let doc = try load("""
+        $n = 3
+        $day = "Sat"
+        $enabled = true
+        root = Card([Row([Column([Slider("Goal", 0, 10, $n), Stepper("Goal", 0, 10, $n)]), Toggle("On", $enabled)]), Segmented("Day", ["Sat", "Sun"], $day), Metric("Total", $n * 2)])
+        """)
+        #expect(doc.errors.isEmpty)
+        let view = AnswerView()
+        doc.onChange = { [weak doc] in if let doc { view.display(doc) } }
+        view.display(doc)
+        let slider = try #require(control(NSSlider.self, in: view))
+        let stepper = try #require(control(NSStepper.self, in: view))
+        let toggle = try #require(control(NSSwitch.self, in: view))
+        let segments = try #require(control(NSSegmentedControl.self, in: view))
+        #expect(slider.doubleValue == 3 && toggle.state == .on && segments.selectedSegment == 0)
+        slider.doubleValue = 7
+        slider.sendAction(slider.action, to: slider.target)
+        #expect(stepper.doubleValue == 7)
+        #expect(doc.state == ["$n":"7", "$day":"\"Sat\"", "$enabled":"true"])
+        #expect(doc.blocks.last?.value.number == 14)
+        stepper.doubleValue = 9
+        stepper.sendAction(stepper.action, to: stepper.target)
+        #expect(slider.doubleValue == 9)
+        segments.selectedSegment = 1
+        segments.sendAction(segments.action, to: segments.target)
+        toggle.state = .off
+        toggle.sendAction(toggle.action, to: toggle.target)
+        #expect(doc.state == ["$n":"9", "$day":"\"Sun\"", "$enabled":"false"])
+        #expect(control(NSSlider.self, in: view) === slider)
+    }
+
+    @Test func sortAndSearch() throws {
+        let doc = try load(#"root = Table(["Name","Price"], [["Blue",20],["Red",4],["Bluebell",3]])"#)
+        let view = AnswerView()
+        view.display(doc)
+        let grid = try #require(control(Grid.self, in: view))
+        grid.table.sortDescriptors = [NSSortDescriptor(key: "1", ascending: true)]
+        #expect(grid.data == [["Bluebell","3"],["Red","4"],["Blue","20"]])
+        grid.search.stringValue = "BLUE"
+        grid.refresh()
+        #expect(grid.data == [["Bluebell","3"],["Blue","20"]])
+        #expect(doc.blocks[0].lines == ["Name   |   Price","Blue   |   20","Red   |   4","Bluebell   |   3"])
+    }
+
+    @Test func routesAndBookmarks() throws {
+        let doc = try load(#"root = Card([Heading("Stops"), Route([["A",15,30],["B",16,31]]), Heading("End")])"#)
+        let map = AnswerMap()
+        map.display(doc)
+        map.display(doc)
+        #expect(map.annotations.count == 2)
+        #expect(map.overlays.count == 1)
+        #expect((map.overlays.first as? MKPolyline)?.pointCount == 2)
+        let data = try #require(try doc.pdf().dataRepresentation())
+        let pdf = try #require(PDFDocument(data: data))
+        #expect(pdf.outlineRoot?.numberOfChildren == 2)
+        #expect(pdf.outlineRoot?.child(at: 0)?.label == "Stops")
+        #expect(pdf.outlineRoot?.child(at: 1)?.label == "End")
+        doc.reset()
+        map.display(doc)
+        #expect(map.overlays.isEmpty && map.annotations.isEmpty)
+    }
+
+    @Test func validationAndBoundaries() throws {
+        let doc = try load("""
+        $name = ""
+        root = Input("Name", $name, {required: true, minLength: 3})
+        """)
+        #expect(doc.errors.count == 1)
+        doc.edit("$name", .string("A"))
+        #expect(doc.errors.count == 1)
+        doc.edit("$name", .string("Ana"))
+        #expect(doc.errors.isEmpty)
+        let invalid = try load(#"root = Card([Gauge("G", -1), Sparkline("S", [5]), Slider("X", 2, 1, 1), Route([])])"#)
+        #expect(invalid.errors.count == 4)
+        let huge = try load("root = Card([" + Array(repeating: "Text(\"x\")", count: 513).joined(separator: ",") + "])")
+        #expect(huge.blocks.count == 512 && !huge.errors.isEmpty)
+    }
+
+    @Test func transportFailurePreservesPartialRender() async throws {
+        enum Failure: Error { case offline }
+        let doc = try AppleDocument()
+        let stream = AsyncThrowingStream<String, Error> { sink in
+            sink.yield("root = Text(\"First\")\n")
+            sink.finish(throwing: Failure.offline)
+        }
+        do { try await doc.consume(stream); Issue.record("Expected transport failure") }
+        catch Failure.offline { #expect(doc.blocks.first?.lines == ["First"]) }
+    }
+
+    @Test func everySplitPoint() throws {
+        let source = #"""
+        $x = 45
+        root = Row([Gauge("Café 🧭", $x), Column([Heading("旅"), Text("a\"b"), Sparkline("daily", [1,2,3])])])
+        """#
+        let doc = try AppleDocument()
+        let batch = try load(source)
+        #expect(batch.errors.isEmpty)
+        for i in 0...source.count {
+            doc.reset()
+            doc.push(String(source.prefix(i)))
+            doc.push(String(source.dropFirst(i)))
+            doc.finish()
+            #expect(doc.nodes == batch.nodes && doc.state == batch.state)
+            #expect(doc.blocks.map(\.lines) == batch.blocks.map(\.lines))
+            #expect(doc.errors.isEmpty)
+        }
+    }
+}

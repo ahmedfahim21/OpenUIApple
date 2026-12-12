@@ -1,0 +1,91 @@
+import OpenUILang
+
+/// The component signatures used by the parser and by model prompts.
+///
+/// Send ``prompt`` to your existing model with a task description. Use the same
+/// version of the package for both the prompt and the client.
+public enum AppleCatalog {
+    private struct Component {
+        let name: String
+        let parameters: [(String, String)]
+        let description: String
+
+        init(_ name: String, _ description: String, _ parameters: (String, String)...) {
+            self.name = name
+            self.parameters = parameters
+            self.description = description
+        }
+
+        var signature: String {
+            let args = parameters.map { "\($0.0): \($0.1)" }.joined(separator: ", ")
+            return "\(name)(\(args))"
+        }
+
+        var definition: PropValue {
+            let properties = parameters.map { key, type -> (String, PropValue) in
+                let kind = type.hasSuffix("[]") ? "array" : type
+                if ["array", "string", "number", "object"].contains(kind) {
+                    return (key, .record([("type", .string(kind))]))
+                }
+                return (key, .record([]))
+            }
+            return .record([("properties", .record(properties))])
+        }
+    }
+
+    private static let components: [Component] = {
+        let text = ("text","string"), label = ("label","string"), children = ("children","Component[]")
+        let strings = ("options","string[]"), selection = ("value","$binding<string>")
+        let toggle = ("value","$binding<boolean>"), amount = ("value","$binding<number>")
+        let min = ("min","number"), max = ("max","number"), pins = ("pins","[string,number,number][]")
+        return [
+            Component("Card", "Vertical card", children),
+            Component("Form", "Stack of editable controls", children),
+            Component("Row", "Equal-width horizontal group", children),
+            Component("Column", "Vertical group", children),
+            Component("Heading", "Title and PDF bookmark", text),
+            Component("Text", "Selectable paragraph", text),
+            Component("Divider", "Section separator"),
+            Component("Badge", "Short status label", text),
+            Component("Metric", "A labelled value", label, ("value","any")),
+            Component("List", "Bulleted items", ("items","string[]")),
+            Component("Table", "Searchable sortable rows matching header width", ("headers","string[]"), ("rows","any[][]")),
+            Component("Checkbox", "Checkbox", label, toggle),
+            Component("Toggle", "Switch", label, toggle),
+            Component("Input", "Text entry with optional validation object", label, selection, ("rules","object")),
+            Component("Select", "One of the options", label, strings, selection),
+            Component("Segmented", "Short exclusive choices", label, strings, selection),
+            Component("Slider", "Continuous numeric range", label, min, max, amount),
+            Component("Stepper", "Increment a number by one", label, min, max, amount),
+            Component("Button", "Local @Set or @Reset", label, ("action","Action")),
+            Component("Progress", "Percentage from 0 to 100", ("value","number")),
+            Component("BarChart", "Nonnegative bars", ("labels","string[]"), ("values","number[]")),
+            Component("Gauge", "Circular percentage from 0 to 100", label, ("value","number")),
+            Component("Sparkline", "Ordered numeric series", label, ("values","number[]")),
+            Component("Map", "Points as [title, latitude, longitude]", pins),
+            Component("Route", "Connect ordered points with straight lines", pins)
+        ]
+    }()
+
+    /// Ordered positional signatures with short descriptions, suitable for a component browser.
+    public static let signatures = components.map { $0.signature + " — " + $0.description }
+
+    /// Instructions and the complete catalog for a text-generating model.
+    public static let prompt = """
+    Return only OpenUI Lang. Declare $variables before use. Put root = Card([title, body])
+    before named child statements so controls appear progressively. Use one assignment per line.
+    Binding arguments accept a literal or a declared $variable. Only @Set and @Reset are allowed.
+    Example:
+    $done = false
+    root = Card([title, task])
+    title = Heading("Packing")
+    task = Checkbox("Pack charger", $done)
+
+    """ + signatures.joined(separator: "\n")
+
+    // JSONEncoder does not preserve positional property order. OpenUILang records do.
+    static let schema: LangText = PropValue.record([
+        ("components", .record(components.map { ($0.name, .record([("signature", .string($0.signature))])) })),
+        ("schema", .record([("$defs", .record(components.map { ($0.name, $0.definition) }))]))
+    ]).json()
+}

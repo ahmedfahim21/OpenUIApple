@@ -3,7 +3,19 @@ import CoreText
 import PDFKit
 
 extension AppleDocument {
-    /// A fresh, independent document. Local app actions never become PDF scripts.
+    /// Creates a paginated, editable PDF snapshot of the current answer.
+    ///
+    /// Checkboxes, inputs and selections become native form fields. Tables, chart values and map coordinates print as text. Buttons are omitted. PDF edits stay in that document.
+    ///
+    /// ```swift
+    /// let pdf = try document.pdf()
+    /// guard let data = pdf.dataRepresentation() else {
+    ///     throw CocoaError(.fileWriteUnknown)
+    /// }
+    /// try data.write(to: url, options: .atomic)
+    /// ```
+    ///
+    /// - Throws: A Cocoa error if PDFKit cannot create the document or a page.
     public func pdf() throws -> PDFDocument {
         let data = NSMutableData()
         var page = CGRect(x: 0, y: 0, width: 612, height: 792)
@@ -11,6 +23,7 @@ extension AppleDocument {
               let context = CGContext(consumer: consumer, mediaBox: &page, nil) else {
             throw CocoaError(.fileWriteUnknown)
         }
+        var headings: [(Int, CGFloat, String)] = []
         var widgets: [(Int, PDFAnnotation)] = []
         var index = 0
         var y: CGFloat = 742
@@ -43,8 +56,12 @@ extension AppleDocument {
         for block in blocks {
             switch block.type {
             case "Button": continue
-            case "Checkbox", "Input", "Select":
-                let check = block.type == "Checkbox"
+            case "Heading":
+                reserve(31)
+                headings.append((index, y, block["text"].text))
+                write(block["text"].text, size: 23)
+            case "Checkbox", "Toggle", "Input", "Select", "Segmented":
+                let check = block.type == "Checkbox" || block.type == "Toggle"
                 reserve(check ? 22 : 54)
                 let top = y
                 let firstPage = index
@@ -65,7 +82,7 @@ extension AppleDocument {
                     field.buttonWidgetState = block.value == .bool(true) ? .onState : .offState
                     if y == top { y -= 22 }
                 } else {
-                    if block.type == "Select" {
+                    if block.type == "Select" || block.type == "Segmented" {
                         field.widgetFieldType = .choice
                         field.isListChoice = false
                         field.choices = block.options
@@ -75,7 +92,7 @@ extension AppleDocument {
                 }
                 widgets.append((check ? firstPage : index, field))
             default:
-                for line in block.lines { write(line, size: block.type == "Heading" ? 23 : 13) }
+                for line in block.lines { write(line, size: 13) }
             }
             y -= 9
         }
@@ -85,6 +102,17 @@ extension AppleDocument {
         for (pageNumber, widget) in widgets {
             guard let target = pdf.page(at: pageNumber) else { throw CocoaError(.fileReadCorruptFile) }
             target.addAnnotation(widget)
+        }
+        if !headings.isEmpty {
+            let outline = PDFOutline()
+            for (pageNumber, top, title) in headings {
+                guard let page = pdf.page(at: pageNumber) else { throw CocoaError(.fileReadCorruptFile) }
+                let entry = PDFOutline()
+                entry.label = title
+                entry.destination = PDFDestination(page: page, at: CGPoint(x: 0, y: top + 16))
+                outline.insertChild(entry, at: outline.numberOfChildren)
+            }
+            pdf.outlineRoot = outline
         }
         return pdf
     }
