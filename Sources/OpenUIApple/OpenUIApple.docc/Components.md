@@ -1,6 +1,45 @@
 # Component reference
 
-Use these 26 signatures in your OpenUI Lang program. Arguments are positional.
+Use these 29 signatures in your OpenUI Lang program. Arguments are positional.
+
+## Choosing a component library
+
+Use the Apple catalog when generating responses. The renderer uses the official OpenUI Lang parser. Component signatures belong to the selected library.
+
+Stack supports children, row or column direction and gap. Buttons groups native buttons. TextContent renders selectable plain text in three sizes. Web layout options such as wrap and justify, Markdown styling and Tabs are outside this catalog. Form, Input, Select, Table and BarChart use the Apple signatures below.
+
+Try this program in the inspector. The first text appears before the final statement arrives.
+
+```
+$n = 1
+root = Stack([body, Metric("Copies", $n), actions], "column", "s")
+body = TextContent("Prints", "large")
+actions = Buttons([Button("Add", @Set($n, $n + 1))], "row")
+```
+
+## Stack
+
+Native row or column with optional gap from none through 2xl.
+
+```
+Stack(children: Component[], direction: string, gap: string)
+```
+
+## Buttons
+
+Button group, row by default.
+
+```
+Buttons(buttons: Button[], direction: string)
+```
+
+## TextContent
+
+Selectable plain text with small, default or large sizing.
+
+```
+TextContent(text: string, size: string)
+```
 
 ## Card
 
@@ -156,7 +195,7 @@ Stepper(label: string, min: number, max: number, value: $binding<number>)
 
 ## Button
 
-Local @Set or @Reset.
+Action permitted by the host.
 
 ```
 Button(label: string, action: ActionExpression)

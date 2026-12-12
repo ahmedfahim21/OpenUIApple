@@ -12,6 +12,14 @@ A visitor can start typing a name while the rest of a registration form streams 
 
 An ``AppleDocument`` holds the incoming OpenUI Lang program and the visitor’s edits. Your Mac app can show it in an ``AnswerView``, draw its locations in an ``AnswerMap`` or call ``AppleDocument/pdf()`` to create a fillable copy. Each uses the same values. You only request the answer once.
 
+## From a question to a control
+
+“Four nights in Kyoto at $120 a night, plus an $85 rail pass. What if we stay longer?”
+
+The first answer is $565. The useful part is the next decision. A stepper lets the traveler add a night and a switch lets them drop the pass. The total and bars update locally, even if the connection closes. A request for a walking tour can use the same renderer to show a list and MapKit pins instead.
+
+See <doc:Examples> for the requests, runnable responses and expected results. Your model supplies the OpenUI Lang program. Your app supplies trusted data and decides which actions are available.
+
 ## Install with Swift Package Manager
 
 In Xcode, choose File → Add Package Dependencies, paste the repository URL and select the main branch. Add the OpenUIApple product to your app target. Use macOS 14 or later and Swift 6.4 with Xcode 27.
@@ -159,6 +167,26 @@ Register typed operations using ``AppleTool``. A query runs after the stream fin
 A mutation needs an explicit button press. Use `@Run` with a named mutation. Later steps wait for success. The renderer never automatically retries a write. Authorize every request in the host and confirm any irreversible operation. Cancelling the document cannot undo a completed server operation.
 
 Read ``AppleDocument/pendingTools`` to show progress and ``AppleDocument/toolFailures`` to offer retry. A document accepts up to 32 tool statements. Refresh intervals are bounded to one second through one day. Reset cancels outstanding work.
+
+## Where the answer can go
+
+The library runs on macOS 14 and later. A file, a shared window and a companion app each let someone use an answer in a different way.
+
+### Fill in a registration on iPad
+
+Send the [sample form](https://ahmedfahim21.github.io/OpenUIApple/registration.pdf) to a visitor. They can use [Preview on iPad](https://support.apple.com/guide/ipad/ipadee2d1363/ipados) to complete the fields and add a signature with Apple Pencil. The result is a separate file. Only edits made in your live ``AnswerForm`` can flow back through ``AnswerForm/apply()``.
+
+### Compare a budget on Apple TV
+
+In Travel budget, close the inspector and [share the Mac window over AirPlay](https://support.apple.com/guide/mac-help/mchld7e543a0/mac). One person changes the number of nights on the Mac while everyone sees the updated total on the TV. The controls run on the Mac.
+
+### Review a dashboard on Apple Vision Pro
+
+Use [Mac Virtual Display](https://support.apple.com/118521) to keep Studio metrics visible beside a planning document. The Mac continues rendering the answer. A native spatial interface would require a visionOS target.
+
+### Take one task to Apple Watch
+
+A companion app could show “Confirm the ryokan” from Trip checklist. Read the `$hotel` binding from ``AppleDocument/state`` in the Mac app, sync that value through your own service and have your iPhone app send the task through [Watch Connectivity](https://developer.apple.com/documentation/watchconnectivity). Your app provides the sync and watchOS view. The package includes neither a Watch target nor a device transport.
 
 ## Optional playground
 

@@ -6,6 +6,9 @@ $done = false
 root = Card([title, task])
 title = Heading("Packing")
 task = Checkbox("Pack charger", $done)
+Stack(children: Component[], direction: string, gap: string) — Native row or column with optional gap from none through 2xl
+Buttons(buttons: Button[], direction: string) — Button group, row by default
+TextContent(text: string, size: string) — Selectable plain text with small, default or large sizing
 Card(children: Component[]) — Vertical card
 Form(children: Component[]) — Stack of editable controls
 Row(children: Component[]) — Equal-width horizontal group
@@ -25,7 +28,7 @@ Select(label: string, options: string[], value: $binding<string>) — One of the
 Segmented(label: string, options: string[], value: $binding<string>) — Short exclusive choices
 Slider(label: string, min: number, max: number, value: $binding<number>) — Continuous numeric range
 Stepper(label: string, min: number, max: number, value: $binding<number>) — Increment a number by one
-Button(label: string, action: ActionExpression) — Local @Set or @Reset
+Button(label: string, action: ActionExpression) — Action permitted by the host
 Progress(value: number) — Percentage from 0 to 100
 BarChart(labels: string[], values: number[]) — Nonnegative bars
 Gauge(label: string, value: number) — Circular percentage from 0 to 100

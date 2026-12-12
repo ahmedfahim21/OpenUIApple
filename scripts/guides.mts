@@ -1,29 +1,33 @@
 import {readFileSync, writeFileSync} from 'node:fs'
 
 const catalog = "Sources/OpenUIApple/OpenUIApple.docc"
-const examples: {title: string, source: string}[] = JSON.parse(readFileSync(".build/gallery/examples.js", "utf8").split("const examples = ")[1])
+const examples: {title: string, request: string, source: string}[] = JSON.parse(readFileSync(".build/gallery/examples.js", "utf8").split("const examples = ")[1])
 const prompt = readFileSync(".build/gallery/prompt.txt","utf8")
 const hints: Record<string,string> = {
-  "Print quote": "Change the quantity to run a local price query. Press Save quote to run a mutation and display the saved amount. This example never places an order.",
+  "Print quote": "Change four prints to six. The registered price handler supplies the new $7.50 total. Save quote is a separate action that stores the estimate in memory. The host owns the price calculation and no order is placed.",
   "Studio metrics": "Change the reporting period to update all three metrics, the sparkline and the episode rankings. Drag the slider to test the gauge.",
-  "Travel budget": "Adjust the rate and number of nights. Toggle the rail pass and compare the computed cost with the individual bars.",
+  "Travel budget": "The renderer turns the assumptions into controls. Increase Nights from four to five and the total moves from $565 to $685. Turn off the rail pass and it drops to $600. The bars and total use the same bindings, so neither edit needs another model call.",
   "Trip checklist": "Toggle a task while the later statements stream. Restore defaults returns all three fields to their declared values.",
-  "Registration form": "Choose Saturday and check Bring a guest. Switch to PDFKit and export. Open the file in Preview, change the name and compare it with the original window. Only the PDF changes.",
-  "Monthly budget": "Click a column heading to sort. Search for Food to narrow the visible rows. Search and sorting affect only the native table.",
-  "Walking tour": "Select MapKit to see the stops together. Lines connect supplied coordinates directly. They do not describe a walking route.",
+  "Registration form": "Choose Saturday and switch to PDFKit. Change the name to Mira and choose Apply Changes. The live summary reads Mira · Saturday. Export a copy for the visitor to complete in Preview. Edits to that file stay in the file.",
+  "Monthly budget": "Search the native table for Food. The row shows $380 spent against $400, leaving $20. Clear the search to compare categories again. Filtering leaves the chart and source data intact.",
+  "Walking tour": "Switch to MapKit and zoom in on Pont Neuf to see which bank each stop is on. The list and pins come from the same answer. Lines connect supplied coordinates directly. They do not describe a walking route.",
   "Study card": "Reveal the answer and inspect the Boolean state. The same button can hide the answer again."
 }
 const fence = (text:string) => "```\n"+text+"\n```"
 const write = (name:string, text:string) => writeFileSync(catalog+"/"+name+".md", text+"\n")
-const sections = examples.map(({title,source},index)=>{
-  if (!hints[title]) throw Error("Missing example instructions for "+title)
-  const image = title === "Walking tour" ? "" : '@Image(source: "example-'+index+'.png", alt: "'+title+' in AppKit.")\n\n'
+const sections = examples.map(({title,request,source})=>{
+  if (!request.trim() || !hints[title]) throw Error("Missing example instructions for "+title)
+  const image = title === "Travel budget"
+    ? '@Image(source: "Travel.png", alt: "The request and OpenUI Lang source beside a $565 travel estimate with editable nights and rail pass.")\n\n'
+    : title === "Studio metrics"
+      ? '@Image(source: "Studio.png", alt: "The week view shows 12,480 listeners, listening trends and a goal slider.")\n\n'
+      : ""
   const pdf = title === "Registration form" ? "[Download the editable PDF](https://ahmedfahim21.github.io/OpenUIApple/registration.pdf)\n\n" : ""
-  return "## "+title+"\n\n"+hints[title]+"\n\n"+image+pdf+fence(source)
+  return "## "+title+"\n\n“"+request+"”\n\n"+hints[title]+"\n\n"+image+pdf+fence(source)
 })
-write("Examples", "# Explore the playground\n\nRun eight examples in AppKit, then inspect their data and export the result.\n\n"+sections.join("\n\n"))
+write("Examples", "# Explore the playground\n\nEach request below comes with a saved OpenUI Lang response. Run `swift run Playground` in the repository, select an example and press Command-I to compare the request, source and state. Press Command-R to replay the stream. These examples use local data.\n\nIn your app, give the model ``AppleCatalog/prompt`` and the request on your server, then stream the returned program to ``AppleDocument/consume(_:)``. Give the model verified data for facts such as prices, availability and coordinates.\n\n"+sections.join("\n\n"))
 const signatures = prompt.split("\n").filter(line=>line.includes(" — "))
-write("Components", "# Component reference\n\nUse these "+signatures.length+" signatures in your OpenUI Lang program. Arguments are positional.\n\n"+signatures.map(line=>{
+write("Components", "# Component reference\n\nUse these "+signatures.length+" signatures in your OpenUI Lang program. Arguments are positional.\n\n## Choosing a component library\n\nUse the Apple catalog when generating responses. The renderer uses the official OpenUI Lang parser. Component signatures belong to the selected library.\n\nStack supports children, row or column direction and gap. Buttons groups native buttons. TextContent renders selectable plain text in three sizes. Web layout options such as wrap and justify, Markdown styling and Tabs are outside this catalog. Form, Input, Select, Table and BarChart use the Apple signatures below.\n\nTry this program in the inspector. The first text appears before the final statement arrives.\n\n"+fence('$n = 1\nroot = Stack([body, Metric("Copies", $n), actions], "column", "s")\nbody = TextContent("Prints", "large")\nactions = Buttons([Button("Add", @Set($n, $n + 1))], "row")')+"\n\n"+signatures.map(line=>{
   const [signature, description] = line.split(" — ")
   return "## "+signature.split("(")[0]+"\n\n"+description+".\n\n"+fence(signature)
 }).join("\n\n")+"\n\nUse the [plain text prompt](https://ahmedfahim21.github.io/OpenUIApple/prompt.txt) with your model or copy it from the playground.")

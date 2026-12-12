@@ -2,7 +2,9 @@
 
 A Swift package for rendering streamed OpenUI Lang in macOS apps. Bind AppKit controls, MapKit pins and editable PDFKit forms to one document.
 
-[Developer guide](https://ahmedfahim21.github.io/OpenUIApple/) · [26 components](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/components/) · [Eight examples](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/examples/) · [MIT](LICENSE)
+[Developer guide](https://ahmedfahim21.github.io/OpenUIApple/) · [29 components](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/components/) · [Eight examples](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/examples/) · [MIT](LICENSE)
+
+“What if we stay another night in Kyoto?” A model can return a budget with a stepper for nights and a switch for the rail pass. Change either and the total updates locally. Ask for a walking tour and the same integration can render the stops on a MapKit map. Your app chooses which tools the model can use.
 
 ## Install with Swift Package Manager
 
@@ -65,6 +67,10 @@ For a network stream, pass decoded text chunks to `document.consume(_:)`. The [g
 - Keep edits while the rest of a form streams in. The library uses the official OpenUILang parser and evaluator.
 - Show a document’s locations in `AnswerMap` without asking the model for another response.
 - Create `let form = try document.makeForm()` and display `form.pdf` in PDFKit. Call `form.apply()` to validate edits and update dependent values together. Export an independent [fillable PDF](docs/registration.pdf) with `try document.pdf()`.
+
+## Where it runs
+
+The renderer targets macOS 14+. Export a fillable registration for iPad, present a changing budget on Apple TV over AirPlay or review a dashboard on Vision Pro with Mac Virtual Display. These use documents or a shared Mac display. A watchOS checklist needs a companion app. See the [device guide](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/#Where-the-answer-can-go).
 
 ## Optional Mac playground
 

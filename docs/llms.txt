@@ -41,8 +41,8 @@
 - [init(rawValue:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appletool/kind/init(rawvalue:)/): Inherited from RawRepresentable.init(rawValue:).
 - [AppleTool.Kind.mutation](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appletool/kind/mutation/): 
 - [AppleTool.Kind.query](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appletool/kind/query/): 
-- [Component reference](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/components/): Use these 26 signatures in your OpenUI Lang program. Arguments are positional.
-- [Explore the playground](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/examples/): Run eight examples in AppKit, then inspect their data and export the result.
+- [Component reference](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/components/): Use these 29 signatures in your OpenUI Lang program. Arguments are positional.
+- [Explore the playground](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/examples/): Each request below comes with a saved OpenUI Lang response. Run swift run Playground in the repository, select an example and press Command-I to compare the request, source and state. Press Command-R to replay the stream. These examples use local data.
 - [HostAction](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/hostaction/): An action request that the embedding app can review after a button press.
 - [HostAction.continueConversation(message:contextJSON:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/hostaction/continueconversation(message:contextjson:)/): A follow-up request with optional context serialized as JSON.
 - [HostAction.openURL(_:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/hostaction/openurl(_:)/): An HTTPS URL with a host. Check your domain allowlist before opening it.

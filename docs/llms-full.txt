@@ -10,6 +10,14 @@ A visitor can start typing a name while the rest of a registration form streams 
 
 An AppleDocument holds the incoming OpenUI Lang program and the visitor’s edits. Your Mac app can show it in an AnswerView, draw its locations in an AnswerMap or call pdf() to create a fillable copy. Each uses the same values. You only request the answer once.
 
+From a question to a control
+
+“Four nights in Kyoto at $120 a night, plus an $85 rail pass. What if we stay longer?”
+
+The first answer is $565. The useful part is the next decision. A stepper lets the traveler add a night and a switch lets them drop the pass. The total and bars update locally, even if the connection closes. A request for a walking tour can use the same renderer to show a list and MapKit pins instead.
+
+See Explore the playground for the requests, runnable responses and expected results. Your model supplies the OpenUI Lang program. Your app supplies trusted data and decides which actions are available.
+
 Install with Swift Package Manager
 
 In Xcode, choose File → Add Package Dependencies, paste the repository URL and select the main branch. Add the OpenUIApple product to your app target. Use macOS 14 or later and Swift 6.4 with Xcode 27.
@@ -158,6 +166,26 @@ A mutation needs an explicit button press. Use @Run with a named mutation. Later
 
 Read pendingTools to show progress and toolFailures to offer retry. A document accepts up to 32 tool statements. Refresh intervals are bounded to one second through one day. Reset cancels outstanding work.
 
+Where the answer can go
+
+The library runs on macOS 14 and later. A file, a shared window and a companion app each let someone use an answer in a different way.
+
+Fill in a registration on iPad
+
+Send the Open the sample registration PDF to a visitor. They can use Preview on iPad to complete the fields and add a signature with Apple Pencil. The result is a separate file. Only edits made in your live AnswerForm can flow back through apply().
+
+Compare a budget on Apple TV
+
+In Travel budget, close the inspector and share the Mac window over AirPlay. One person changes the number of nights on the Mac while everyone sees the updated total on the TV. The controls run on the Mac.
+
+Review a dashboard on Apple Vision Pro
+
+Use Mac Virtual Display to keep Studio metrics visible beside a planning document. The Mac continues rendering the answer. A native spatial interface would require a visionOS target.
+
+Take one task to Apple Watch
+
+A companion app could show “Confirm the ryokan” from Trip checklist. Read the $hotel binding from state in the Mac app, sync that value through your own service and have your iPhone app send the task through Watch Connectivity. Your app provides the sync and watchOS view. The package includes neither a Watch target nor a device transport.
+
 Optional playground
 
 The repository includes a standalone Mac app with eight examples. Only the OpenUIApple library belongs in your target.
@@ -272,6 +300,8 @@ A scrollable AppKit view that reconciles streamed components in place.
 Overview
 
 Call display(_:) in onChange. The view preserves controls as later statements arrive.
+
+See Explore the playground for a travel budget with bound controls and a live total.
 
 ---
 
@@ -653,7 +683,46 @@ case query
 
 https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/components/
 
-Use these 26 signatures in your OpenUI Lang program. Arguments are positional.
+Use these 29 signatures in your OpenUI Lang program. Arguments are positional.
+
+Choosing a component library
+
+Use the Apple catalog when generating responses. The renderer uses the official OpenUI Lang parser. Component signatures belong to the selected library.
+
+Stack supports children, row or column direction and gap. Buttons groups native buttons. TextContent renders selectable plain text in three sizes. Web layout options such as wrap and justify, Markdown styling and Tabs are outside this catalog. Form, Input, Select, Table and BarChart use the Apple signatures below.
+
+Try this program in the inspector. The first text appears before the final statement arrives.
+
+```
+$n = 1
+root = Stack([body, Metric("Copies", $n), actions], "column", "s")
+body = TextContent("Prints", "large")
+actions = Buttons([Button("Add", @Set($n, $n + 1))], "row")
+```
+
+Stack
+
+Native row or column with optional gap from none through 2xl.
+
+```
+Stack(children: Component[], direction: string, gap: string)
+```
+
+Buttons
+
+Button group, row by default.
+
+```
+Buttons(buttons: Button[], direction: string)
+```
+
+TextContent
+
+Selectable plain text with small, default or large sizing.
+
+```
+TextContent(text: string, size: string)
+```
 
 Card
 
@@ -809,7 +878,7 @@ Stepper(label: string, min: number, max: number, value: $binding<number>)
 
 Button
 
-Local @Set or @Reset.
+Action permitted by the host.
 
 ```
 Button(label: string, action: ActionExpression)
@@ -871,9 +940,15 @@ Use the plain text prompt with your model or copy it from the playground.
 
 https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/examples/
 
-Run eight examples in AppKit, then inspect their data and export the result.
+Each request below comes with a saved OpenUI Lang response. Run swift run Playground in the repository, select an example and press Command-I to compare the request, source and state. Press Command-R to replay the stream. These examples use local data.
+
+Overview
+
+In your app, give the model prompt and the request on your server, then stream the returned program to consume(_:). Give the model verified data for facts such as prices, availability and coordinates.
 
 Studio metrics
+
+“Compare this week’s podcast plays with the last 30 days. Which episodes lead?”
 
 Change the reporting period to update all three metrics, the sparkline and the episode rankings. Drag the slider to test the gauge.
 
@@ -897,7 +972,9 @@ bars = BarChart(["Design notes", "After hours", "Field recordings"], $range == "
 
 Travel budget
 
-Adjust the rate and number of nights. Toggle the rail pass and compare the computed cost with the individual bars.
+“Four nights in Kyoto at $120 a night, plus an $85 rail pass. What if we stay longer?”
+
+The renderer turns the assumptions into controls. Increase Nights from four to five and the total moves from $565 to $685. Turn off the rail pass and it drops to $600. The bars and total use the same bindings, so neither edit needs another model call.
 
 ```
 $days = 4
@@ -920,6 +997,8 @@ reset = Button("Restore defaults", @Reset($days, $rate, $rail, $city))
 
 Trip checklist
 
+“I booked the train for a weekend in Kyoto. Help me track the hotel and packing.”
+
 Toggle a task while the later statements stream. Restore defaults returns all three fields to their declared values.
 
 ```
@@ -938,7 +1017,9 @@ clear = Button("Restore defaults", @Reset($tickets, $hotel, $bag))
 
 Registration form
 
-Choose Saturday and check Bring a guest. Switch to PDFKit and export. Open the file in Preview, change the name and compare it with the original window. Only the PDF changes.
+“Make a studio visit form for Friday or Saturday. Let each visitor bring a guest.”
+
+Choose Saturday and switch to PDFKit. Change the name to Mira and choose Apply Changes. The live summary reads Mira · Saturday. Export a copy for the visitor to complete in Preview. Edits to that file stay in the file.
 
 Download the editable PDF
 
@@ -957,7 +1038,9 @@ reset = Button("Start over", @Reset($name, $day, $guest))
 
 Monthly budget
 
-Click a column heading to sort. Search for Food to narrow the visible rows. Search and sorting affect only the native table.
+“Compare my December spending with the budget. How much is left for food?”
+
+Search the native table for Food. The row shows $380 spent against $400, leaving $20. Clear the search to compare categories again. Filtering leaves the chart and source data intact.
 
 ```
 root = Card([title, chart, table])
@@ -968,7 +1051,9 @@ table = Table(["Category", "Budget", "Spent"], [["Rent", "$920", "$920"], ["Food
 
 Walking tour
 
-Select MapKit to see the stops together. Lines connect supplied coordinates directly. They do not describe a walking route.
+“Show me the Louvre, Pont Neuf and Notre-Dame in that order along the Seine.”
+
+Switch to MapKit and zoom in on Pont Neuf to see which bank each stop is on. The list and pins come from the same answer. Lines connect supplied coordinates directly. They do not describe a walking route.
 
 ```
 root = Card([title, places, stops])
@@ -978,6 +1063,8 @@ stops = List(["Start at the Louvre", "Cross Pont Neuf", "Finish at Notre-Dame"])
 ```
 
 Study card
+
+“Quiz me on stable sorting. Give me a hint before revealing the answer.”
 
 Reveal the answer and inspect the Boolean state. The same button can hide the answer again.
 
@@ -991,7 +1078,9 @@ reveal = Button($show ? "Hide answer" : "Reveal answer", @Set($show, !$show))
 
 Print quote
 
-Change the quantity to run a local price query. Press Save quote to run a mutation and display the saved amount. This example never places an order.
+“Quote four photo prints. Let me change the quantity before I save the estimate.”
+
+Change four prints to six. The registered price handler supplies the new $7.50 total. Save quote is a separate action that stores the estimate in memory. The host owns the price calculation and no order is placed.
 
 ```
 $copies = 4
