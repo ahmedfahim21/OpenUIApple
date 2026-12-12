@@ -74,6 +74,12 @@ Open the [same sign-up PDF](https://ahmedfahim21.github.io/OpenUIApple/signup.pd
 - ``CustomAction``
 - ``NativeComponent``
 
+### Stream from a model
+
+- ``ChatCompletions``
+- ``AppleDocument/cloudPrompt``
+- ``ModelError``
+
 ### Work with Apple frameworks
 
 - ``AppleDocument/annotate(_:)``

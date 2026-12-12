@@ -272,6 +272,15 @@ public final class AppleDocument {
     ///
     /// Send the instructions as trusted configuration and keep the user request separate. The host must still validate tool arguments and permissions. See ``AppleCatalog/prompt`` for the built-in catalog.
     public let prompt: String
+    /// The system prompt for OpenUI Cloud: a configuration block carrying this document's library, followed by ``prompt``.
+    ///
+    /// OpenUI Cloud reads the block, checks the model's answer against the library and corrects errors as it streams. Send it with ``ChatCompletions/openUICloud(apiKey:model:session:)``. For any other provider, send ``prompt``.
+    ///
+    /// ```swift
+    /// let model = ChatCompletions.openUICloud(apiKey: key)
+    /// try await document.consume(model.stream(system: document.cloudPrompt, user: request))
+    /// ```
+    public let cloudPrompt: String
     private var parser: StreamParser
     private(set) var result: ParseResult
     /// The program text: every chunk since the last reset, with patches merged in.
@@ -463,6 +472,7 @@ public final class AppleDocument {
         self.onAction = onAction
         specJSON = schema.string
         self.prompt = prompt
+        cloudPrompt = try Self.cloudPrompt(spec: specJSON, prompt: prompt)
         library = try Library(json: schema, functions: functions)
         parser = library.stream()
         result = parser.finish()

@@ -1,0 +1,7 @@
+# message
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/modelerror/message/
+
+The endpoint’s explanation, or what went wrong with the stream.
+
+let message: String

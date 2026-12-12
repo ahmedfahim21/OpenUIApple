@@ -84,7 +84,7 @@ extension Studio: NSTableViewDelegate, NSTableViewDataSource {
 
     func tableViewSelectionDidChange(_ notification: Notification) {
         let row = sampleList.selectedRow
-        guard !updatingSidebar, visibleSamples.indices.contains(row), sample != visibleSamples[row] else { return }
+        guard !updatingSidebar, visibleSamples.indices.contains(row), sample != visibleSamples[row] || liveAnswer else { return }
         sample = visibleSamples[row]
         loadExample()
     }

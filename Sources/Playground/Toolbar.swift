@@ -1,13 +1,18 @@
 import AppKit
 import QuartzCore
 
-extension Studio: NSToolbarDelegate {
+extension Studio: NSToolbarDelegate, NSToolbarItemValidation {
+    /// Restoring a recorded example means nothing for a fresh answer.
+    func validateToolbarItem(_ item: NSToolbarItem) -> Bool {
+        item.itemIdentifier.rawValue == "reset" ? source == .saved && live == nil : true
+    }
+
     func toolbarAllowedItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
         toolbarDefaultItemIdentifiers(toolbar)
     }
 
     func toolbarDefaultItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
-        [.toggleSidebar, .sidebarTrackingSeparator, .flexibleSpace, .init("destination"), .flexibleSpace, .init("speed"), .init("play"), .init("reset"), .init("export"), .init("inspector")]
+        [.toggleSidebar, .sidebarTrackingSeparator, .flexibleSpace, .init("destination"), .flexibleSpace, .init("source"), .init("ask"), .init("speed"), .init("play"), .init("reset"), .init("export"), .init("inspector")]
     }
 
     func toolbar(_ toolbar: NSToolbar, itemForItemIdentifier id: NSToolbarItem.Identifier,
@@ -15,6 +20,8 @@ extension Studio: NSToolbarDelegate {
         let item = NSToolbarItem(itemIdentifier: id)
         switch id.rawValue {
         case "destination": item.view = targets; item.label = "Destination"
+        case "source": item.view = sourceControl; item.label = "Answer source"
+        case "ask": item.view = askField; item.label = "Ask a model"
         case "speed": item.view = speeds; item.label = "Stream speed"
         case "play": item.view = replay; item.label = "Replay"
         case "reset":

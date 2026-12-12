@@ -50,6 +50,21 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
     var dirty = true
     /// Whether the maps in the current answer have been fetched as images for the PDF.
     var snapshotting = false
+    let askField = NSTextField()
+    lazy var sourceControl = NSSegmentedControl(labels: ["Saved", "Live"], trackingMode: .selectOne, target: self, action: #selector(switchSource))
+    var source = AnswerSource.saved
+    var setup = ModelSetup.missing("")
+    lazy var settingsWindow = SettingsWindow(settings: .load(.standard, environment: ProcessInfo.processInfo.environment),
+                                             environment: ProcessInfo.processInfo.environment)
+    /// Fresh answers per example, kept for the session so switching back costs nothing.
+    var liveCache: [Int: String] = [:]
+    var liveRequest: (text: String, sample: Int?)?
+    var live: Task<Void, Never>?
+    var liveRun: UUID?
+    /// Whether the editor holds a live answer rather than an example.
+    var liveAnswer = false
+    var liveError: String?
+    var streaming: Bool { timer != nil || live != nil }
 
     override init() {
         let copy = CustomAction("CopyToClipboard", parameters: ["text"], description: "Copies text to the clipboard")
@@ -86,6 +101,8 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
     func applicationDidFinishLaunching(_ notification: Notification) {
         let main = NSMenu()
         let app = NSMenu()
+        app.addItem(withTitle: "Settings…", action: #selector(openSettings), keyEquivalent: ",").target = self
+        app.addItem(.separator())
         app.addItem(withTitle: "Quit Playground", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         main.addItem(withTitle: "", action: nil, keyEquivalent: "").submenu = app
         let edit = NSMenu(title: "Edit")
@@ -94,7 +111,7 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
         }
         main.addItem(withTitle: "", action: nil, keyEquivalent: "").submenu = edit
         let actions = NSMenu(title: "Playground")
-        for (name, selector, key) in [("Replay or finish", #selector(play), "r"), ("Toggle inspector", #selector(toggleInspector), "i"), ("Export PDF…", #selector(save), "s")] {
+        for (name, selector, key) in [("Replay or Generate", #selector(play), "r"), ("Toggle inspector", #selector(toggleInspector), "i"), ("Export PDF…", #selector(save), "s")] {
             actions.addItem(withTitle: name, action: selector, keyEquivalent: key).target = self
         }
         main.addItem(withTitle: "", action: nil, keyEquivalent: "").submenu = actions
@@ -123,6 +140,7 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
         export.imagePosition = .imageOnly
         export.bezelStyle = .toolbar
         targets.segmentStyle = .automatic
+        configureLiveControls()
         status.font = .monospacedSystemFont(ofSize: 11, weight: .regular)
         status.textColor = .secondaryLabelColor
         let code = scroll(editor)
@@ -213,6 +231,17 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
             switchTarget()
         }
         window.makeKeyAndOrderFront(nil)
+        if let i = CommandLine.arguments.firstIndex(of: "--ask") {
+            guard case .ready = setup else {
+                if case .missing(let reason) = setup { FileHandle.standardError.write(Data("--ask needs a model. \(reason)\n".utf8)) }
+                exit(1)
+            }
+            source = .live
+            sourceControl.selectedSegment = AnswerSource.live.rawValue
+            updateLiveControls()
+            askField.stringValue = i + 1 < CommandLine.arguments.count ? CommandLine.arguments[i + 1] : ""
+            ask()
+        }
         if let i = CommandLine.arguments.firstIndex(of: "--capture"), i + 1 < CommandLine.arguments.count {
             Task {
                 do {
@@ -233,12 +262,17 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
 
     @objc func loadExample() {
+        leaveLiveAnswer()
         selectSidebarRow()
         requestLabel.stringValue = "“" + Example.all[sample].request + "”"
         hintLabel.stringValue = "Try this: " + Example.all[sample].hint
         notice = nil
         lastEvent = nil
         window.title = Example.all[sample].title
+        if source == .live {
+            loadLiveExample()
+            return
+        }
         editor.string = drafts[sample] ?? Example.all[sample].source
         editor.scrollToBeginningOfDocument(nil)
         editor.undoManager?.removeAllActions()
@@ -251,7 +285,7 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
     }
 
     func textDidChange(_ notification: Notification) {
-        drafts[sample] = editor.string
+        if !liveAnswer { drafts[sample] = editor.string }
         apply()
     }
 
@@ -266,11 +300,19 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
     func stop() {
         timer?.invalidate()
         timer = nil
-        replay.title = "Replay"
         editor.isEditable = true
+        updatePlayButton()
     }
 
     @objc func play() {
+        if live != nil {
+            live?.cancel()
+            return
+        }
+        if source == .live {
+            regenerate()
+            return
+        }
         guard !editor.string.isEmpty else { return }
         if timer != nil {
             document.push(String(remaining))
@@ -280,7 +322,7 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
         }
         remaining = editor.string[...]
         editor.isEditable = false
-        replay.title = "Finish"
+        updatePlayButton()
         timer = Timer.scheduledTimer(timeInterval: 0.04, target: self, selector: #selector(tick), userInfo: nil, repeats: true)
         document.reset()
         // Skip the empty frames before the first visible component.
@@ -301,8 +343,8 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
 
     func refresh() {
         dirty = true
-        issue.stringValue = timer == nil ? document.errors.first ?? "" : "Streaming  ·  \(document.nodes.count) components"
-        issue.textColor = timer == nil ? .systemRed : .secondaryLabelColor
+        issue.stringValue = !streaming ? liveError ?? document.errors.first ?? "" : "Streaming  ·  \(document.nodes.count) components"
+        issue.textColor = !streaming ? .systemRed : .secondaryLabelColor
         if let id = document.toolFailures.keys.sorted().first, let problem = document.toolFailures[id] {
             issue.stringValue = id + " — " + problem
         } else if !document.pendingTools.isEmpty {
@@ -312,10 +354,10 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
         issue.toolTip = issue.stringValue
         answer.display(document)
 
-        replay.isEnabled = !editor.string.isEmpty
-        export.isEnabled = timer == nil && document.pendingTools.isEmpty && document.toolFailures.isEmpty && document.errors.isEmpty && !document.nodes.isEmpty
+        updatePlayButton()
+        export.isEnabled = !streaming && document.pendingTools.isEmpty && document.toolFailures.isEmpty && document.errors.isEmpty && !document.nodes.isEmpty
         let state = document.state.sorted { $0.key < $1.key }.map { "\($0.key) = \($0.value)" }
-        status.stringValue = "\(timer == nil ? "Ready" : "Streaming")   ·   \(document.nodes.count) nodes   ·   \(document.errors.count) diagnostics"
+        status.stringValue = "\(!streaming ? "Ready" : "Streaming")   ·   \(document.nodes.count) nodes   ·   \(document.errors.count) diagnostics"
         let event = lastEvent.map { ["Last host event", $0] } ?? []
         let groups = [document.errors, event, state, document.nodes].filter { !$0.isEmpty }
         inspector.string = groups.map { $0.joined(separator: "\n") }.joined(separator: "\n\n")
@@ -358,12 +400,12 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
         pdf.isHidden = destination != .pdf
         map.isHidden = destination != .map
         if !map.isHidden { map.display(document) }
-        if timer == nil && document.errors.isEmpty && document.toolFailures.isEmpty && document.pendingTools.isEmpty {
+        if !streaming && liveError == nil && document.errors.isEmpty && document.toolFailures.isEmpty && document.pendingTools.isEmpty {
             issue.textColor = .secondaryLabelColor
             switch destination {
             case .app: issue.stringValue = notice ?? ""
             case .pdf:
-                issue.stringValue = Example.all[sample].attachment != nil
+                issue.stringValue = Example.all[sample].attachment != nil && !liveAnswer
                     ? "The lease with the answer’s highlights. Hover a mark or open a note to read it."
                     : "Edit a field, then apply changes to see them in AppKit."
             case .map:
@@ -375,7 +417,7 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
         }
         if !pdf.isHidden && dirty {
             do {
-                if let attachment = Example.all[sample].attachment, drafts[sample] == nil {
+                if let attachment = Example.all[sample].attachment, drafts[sample] == nil, !liveAnswer {
                     // Print the reviewed document, then mark the answer's quotes in it.
                     let original = try AppleDocument()
                     original.push(attachment)
@@ -391,19 +433,19 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
                 } else {
                     form = try document.makeForm()
                     pdf.document = form?.pdf
-                    pdf.document?.pagesAllowEditing(timer == nil)
+                    pdf.document?.pagesAllowEditing(!streaming)
                 }
                 dirty = false
             } catch { form = nil; pdf.document = nil; NSApp.presentError(error) }
             printMaps()
         }
         applyButton.isHidden = pdf.isHidden || (form?.fieldCount ?? 0) == 0
-        applyButton.isEnabled = timer == nil && document.pendingTools.isEmpty
+        applyButton.isEnabled = !streaming && document.pendingTools.isEmpty
     }
 
     /// Fetches the answer's maps as images once its directions have arrived, then reprints the PDF.
     func printMaps() {
-        guard document.hasMap, !snapshotting, timer == nil, document.pendingTools.isEmpty, document.toolFailures.isEmpty else { return }
+        guard document.hasMap, !snapshotting, !streaming, document.pendingTools.isEmpty, document.toolFailures.isEmpty else { return }
         snapshotting = true
         Task {
             defer { snapshotting = false }

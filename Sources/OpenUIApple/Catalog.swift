@@ -35,7 +35,8 @@ public enum AppleCatalog {
                 }
                 return (key, .record([]))
             }
-            return .record([("properties", .record(properties))])
+            // Like lang-core's library JSON, each definition carries its description, so OpenUI Cloud can describe it.
+            return .record([("properties", .record(properties)), ("description", .string(description))])
         }
     }
 

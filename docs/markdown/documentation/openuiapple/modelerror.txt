@@ -1,0 +1,7 @@
+# ModelError
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/modelerror/
+
+A request a model endpoint refused or an answer it could not complete.
+
+struct ModelError

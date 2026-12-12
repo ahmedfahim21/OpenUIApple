@@ -1,0 +1,16 @@
+# cloudPrompt
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/cloudprompt/
+
+The system prompt for OpenUI Cloud: a configuration block carrying this document’s library, followed by [prompt](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/prompt/).
+
+@MainActor let cloudPrompt: String
+
+## Discussion
+
+OpenUI Cloud reads the block, checks the model’s answer against the library and corrects errors as it streams. Send it with [openUICloud(apiKey:model:session:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/chatcompletions/openuicloud(apikey:model:session:)/). For any other provider, send [prompt](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/prompt/).
+
+```swift
+let model = ChatCompletions.openUICloud(apiKey: key)
+try await document.consume(model.stream(system: document.cloudPrompt, user: request))
+```

@@ -1,0 +1,7 @@
+# init(baseURL:model:apiKey:session:)
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/chatcompletions/init(baseurl:model:apikey:session:)/
+
+Creates a client for an OpenAI-compatible endpoint.
+
+init(baseURL: URL, model: String, apiKey: String? = nil, session: URLSession = .shared)

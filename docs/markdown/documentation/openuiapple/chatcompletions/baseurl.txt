@@ -1,0 +1,7 @@
+# baseURL
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/chatcompletions/baseurl/
+
+The API root that `chat/completions` is appended to, such as `https://api.thesys.dev/v1`.
+
+var baseURL: URL

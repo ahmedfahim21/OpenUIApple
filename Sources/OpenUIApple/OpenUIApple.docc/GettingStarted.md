@@ -170,6 +170,30 @@ func printablePDF(_ document: AppleDocument) async throws -> PDFDocument {
 }
 ```
 
+## Stream from a model
+
+``ChatCompletions`` streams an answer from OpenUI Cloud or any OpenAI-compatible endpoint, and its stream goes straight into ``AppleDocument/consume(_:)``. With OpenUI Cloud, send ``AppleDocument/cloudPrompt``: it carries your library, so Cloud checks the answer against it and repairs errors as it streams. With any other provider, send ``AppleDocument/prompt``.
+
+```swift
+@MainActor
+func answer(_ request: String, in document: AppleDocument, key: String) async throws {
+    let model = ChatCompletions.openUICloud(apiKey: key)
+    try await document.consume(model.stream(system: document.cloudPrompt, user: request))
+}
+```
+
+A provider key must not ship inside your app. In production, point the client at your own backend, which adds the key and forwards the request. Leave `apiKey` empty:
+
+```swift
+@MainActor
+func answerThroughBackend(_ request: String, in document: AppleDocument) async throws {
+    let backend = ChatCompletions(baseURL: URL(string: "https://api.example.com/openui")!, model: "openai/gpt-5.5")
+    try await document.consume(backend.stream(system: document.cloudPrompt, user: request))
+}
+```
+
+The stream throws ``ModelError`` when the endpoint refuses the request, reports an error, stops at its output limit or closes early. The partial answer stays visible, so show the error beside it.
+
 ## Connect a backend
 
 Use the [component spec](https://ahmedfahim21.github.io/OpenUIApple/openui-spec.json) with the official TypeScript prompt generator, or use the [model prompt](https://ahmedfahim21.github.io/OpenUIApple/prompt.txt) directly. Export ``AppleDocument/specJSON`` instead when you register custom components. Keep the order of the properties intact.
@@ -223,7 +247,7 @@ swift run Playground
 
 Choose Freelance invoice and raise the design hours. The line, subtotal and VAT update together. Choose Copy summary and paste it anywhere. Press Command-R to stream the example again and Command-I to inspect the source, the live state and the last host event.
 
-The playground streams local example programs. No model key is required. Map tiles need an internet connection.
+The playground streams local example programs, so no model key is required. To watch a real model build the answer, choose OpenUI Cloud or an OpenAI-compatible endpoint in Settings (Command-Comma), then switch the toolbar from Saved to Live. Each example is generated afresh, and the Ask field takes your own request. Keys are kept in your Keychain. Map tiles need an internet connection.
 
 ## Next steps
 

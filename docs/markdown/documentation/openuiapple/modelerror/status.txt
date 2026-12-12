@@ -1,0 +1,7 @@
+# status
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/modelerror/status/
+
+The HTTP status, when the endpoint refused the request.
+
+let status: Int?

@@ -18,6 +18,7 @@
 - [AppleDocument](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/): A session that parses OpenUI Lang and owns one answer’s interactive state.
 - [annotate(_:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/annotate(_:)/): Highlights each quoted passage from the answer’s `Highlight` components in a PDF you already have.
 - [applyPatch(_:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/applypatch(_:)/): Merges an edit from the model into the current program and keeps every edit the person made.
+- [cloudPrompt](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/cloudprompt/): The system prompt for OpenUI Cloud: a configuration block carrying this document’s library, followed by [prompt](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/prompt/).
 - [consume(_:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/consume(_:)/): Consumes an asynchronous sequence of decoded text chunks with cooperative cancellation.
 - [errors](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/errors/): Parser, runtime and component diagnostics for the latest render.
 - [finish()](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/finish()/): Completes parsing and publishes final diagnostics without discarding local edits.
@@ -48,6 +49,15 @@
 - [AppleTool.Kind.mutation](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appletool/kind/mutation/): Changes data after an explicit action requests the operation.
 - [AppleTool.Kind.query](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appletool/kind/query/): Reads data after the answer finishes or the query inputs change.
 - [maps()](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appletool/maps()/): Query tools backed by Apple Maps: `places`, `directions` and `nearby`.
+- [ChatCompletions](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/chatcompletions/): Streams a model’s answer from an OpenAI-compatible Chat Completions endpoint, such as OpenUI Cloud.
+- [apiKey](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/chatcompletions/apikey/): Sent as a bearer token. Leave it empty for a local server or your own backend.
+- [baseURL](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/chatcompletions/baseurl/): The API root that `chat/completions` is appended to, such as `https://api.thesys.dev/v1`.
+- [init(baseURL:model:apiKey:session:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/chatcompletions/init(baseurl:model:apikey:session:)/): Creates a client for an OpenAI-compatible endpoint.
+- [model](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/chatcompletions/model/): The model name, such as `openai/gpt-5.5` on OpenUI Cloud.
+- [openUICloud(apiKey:model:session:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/chatcompletions/openuicloud(apikey:model:session:)/): A client for OpenUI Cloud, which checks each answer against your library and corrects errors as it streams.
+- [openUICloudURL](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/chatcompletions/openuicloudurl/): The OpenUI Cloud API root.
+- [session](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/chatcompletions/session/): The session that sends requests.
+- [stream(system:user:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/chatcompletions/stream(system:user:)/): Sends the prompt and request, and yields the answer’s text as it arrives.
 - [Component reference](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/components/): Use these 42 signatures in your OpenUI Lang program. Arguments are positional.
 - [CustomAction](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/customaction/): A host action the model may attach to a button, such as `@CopyToClipboard(text)`.
 - [init(_:parameters:description:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/customaction/init(_:parameters:description:)/): Creates a registration. Every parameter is required. A button whose argument is null does nothing.
@@ -67,6 +77,12 @@
 - [description](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/issue/description/): The message, prefixed by its spec code when it has one.
 - [message](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/issue/message/): Text for a developer or a model. Review it before showing it to a customer.
 - [statementId](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/issue/statementid/): The statement the problem belongs to, when known.
+- [ModelError](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/modelerror/): A request a model endpoint refused or an answer it could not complete.
+- [description](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/modelerror/description/): Inherited from `CustomStringConvertible.description`.
+- [errorDescription](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/modelerror/errordescription/): Inherited from `LocalizedError.errorDescription`.
+- [init(status:message:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/modelerror/init(status:message:)/): Creates an error.
+- [message](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/modelerror/message/): The endpoint’s explanation, or what went wrong with the stream.
+- [status](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/modelerror/status/): The HTTP status, when the endpoint refused the request.
 - [NativeComponent](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/nativecomponent/): A native view factory with ordered arguments and a typed, decodable payload.
 - [init(_:arguments:description:make:update:pdfText:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/nativecomponent/init(_:arguments:description:make:update:pdftext:)/): Creates a registration. Argument names must match the payload’s coding keys.
 - [RegistrationError](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/registrationerror/): A registration that the document refused before evaluating any program.

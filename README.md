@@ -13,6 +13,7 @@ A Swift package for rendering streamed OpenUI Lang in macOS apps. Bind AppKit co
 OpenUI already renders in SwiftUI. This package targets the Mac frameworks those renderers leave out:
 
 - AppKit and Swift Charts: real `NSStackView`, `NSTableView`, `NSDatePicker`, radio groups, a signature pad and grouped form rows, plus bar, line, area and pie charts, embeddable in any AppKit window or SwiftUI view.
+- Live models: `ChatCompletions` streams from OpenUI Cloud or any OpenAI-compatible endpoint straight into `document.consume`, and `document.cloudPrompt` carries the library to OpenUI Cloud so it can check and repair answers as they stream.
 - PDFKit: the same answer becomes a fillable PDF with radio buttons, multi-line fields and a signature field, or the drawn signature as ink. Charts print as vector graphics, Stamp and Watermark mark the pages, and edits in a `PDFView` flow back with `form.apply()`. `document.annotate(pdf)` highlights quoted clauses in a PDF the person already has.
 - MapKit: `AppleTool.maps()` lets the model name places instead of guessing coordinates. Routes follow Apple Maps directions with real drive or walk times, `nearby` finds points of interest, Area shades a radius, LookAround shows the street, and `snapshotMaps()` prints the map into the PDF.
 
@@ -92,7 +93,7 @@ The renderer targets macOS 14+. Open the exported registration PDF in Safari on 
 
 ## Optional Mac playground
 
-The sample app lets you inspect source, state and diagnostics alongside the rendered result. It runs local examples. Map tiles require internet access.
+The sample app lets you inspect source, state and diagnostics alongside the rendered result. It replays local examples without a key, and streams from a real model when you give it one. Map tiles require internet access.
 
 ```sh
 git clone https://github.com/ahmedfahim21/OpenUIApple.git
@@ -105,6 +106,23 @@ Choose a tab to browse its examples. Press Command-I to inspect the request and 
 - AppKit lists all 16 examples. Try Spending trend for Swift Charts, Bill split or Meeting planner, then press a button to see the host event in the inspector.
 - PDFKit lists the documents, each showing a different capability: Freelance invoice (PAID stamp), Lease review (highlights in an existing PDF), Volunteer sign-up (radio buttons and a signature), Expense report (DRAFT watermark and a chart) and Kyoto trip pack (three pages with a printed map). Run `swift run Playground --pdfkit` to start there.
 - MapKit lists Walking tour (walking directions), Delivery run (drive time per stop), Pharmacy nearby (search within a radius) and Apartment shortlist (Look Around). They ask Apple Maps, so they need internet. Run `swift run Playground --mapkit` to start there.
+
+### Stream from a real model
+
+Switch the toolbar from Saved to Live and each example you pick is generated afresh by your model, streaming into whichever tab is open. Generate (Command-R) asks again, the Ask field takes your own request, and answers are kept for the session so switching back costs nothing. Saved replays the recorded answers, offline.
+
+Choose a model in Settings (Command-Comma): OpenUI Cloud, which checks each answer against this library and repairs it as it streams, or any OpenAI-compatible endpoint, including a local Ollama or LM Studio server. Test Connection checks it. Keys are saved in your Keychain, never in the repository. Environment variables work too, for scripts and CI:
+
+```sh
+# OpenUI Cloud: validates each answer against this library and repairs it as it streams
+THESYS_API_KEY=sk-th-... swift run Playground
+
+# Any OpenAI-compatible provider, or a local model with no key
+OPENAI_API_KEY=sk-... OPENAI_MODEL=gpt-4.1-mini swift run Playground
+OPENAI_BASE_URL=http://localhost:11434/v1 OPENAI_MODEL=llama3.2 swift run Playground
+```
+
+Settings win over the environment once you edit them. `OPENUI_MODEL` picks the Cloud model (default `openai/gpt-5.5`), and `THESYS_API_BASE_URL` points at another Gateway origin (default `https://api.thesys.dev`; the API lives under `/v1`). `--ask "Split a 96 dollar dinner three ways"` starts in Live with that request. Without a model, Live opens Settings and says what is missing. A refused key or a cut-off answer is shown in red, never replaced by the saved answer.
 
 ![OpenUI Apple playground](Sources/OpenUIApple/OpenUIApple.docc/Resources/StudioMac.png)
 

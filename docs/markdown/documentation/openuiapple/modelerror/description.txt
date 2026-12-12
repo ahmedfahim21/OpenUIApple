@@ -1,0 +1,7 @@
+# description
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/modelerror/description/
+
+Inherited from `CustomStringConvertible.description`.
+
+var description: String { get }

@@ -23,6 +23,8 @@ extension Studio {
                 try await captureWindow(output.appendingPathComponent(example.title + ".png"))
             }
         } else {
+            // With --ask, capture the finished live answer.
+            while live != nil { try await Task.sleep(for: .milliseconds(50)) }
             if CommandLine.arguments.contains("--travel") {
                 sampleList.selectRowIndexes([1], byExtendingSelection: false)
                 inspectorItem.isCollapsed = false

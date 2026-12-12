@@ -1,0 +1,7 @@
+# apiKey
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/chatcompletions/apikey/
+
+Sent as a bearer token. Leave it empty for a local server or your own backend.
+
+var apiKey: String?
