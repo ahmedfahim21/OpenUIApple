@@ -1,12 +1,12 @@
 # Explore the playground
 
-Try 16 everyday requests and the native interfaces they produce.
+Try 20 everyday requests and the native interfaces they produce.
 
 ## Overview
 
 Each request comes with a saved OpenUI Lang response, and each shows something different: Swift Charts for a year of spending, a lease with its risky clauses highlighted, a sign-up sheet with a signature, an invoice that gets a PAID stamp, a printed trip pack with an Apple Maps image, and routes, drive times and nearby places from Apple Maps. Run `swift run Playground` in the repository, select an example and press Command-I to see the request, the program, the live state and the last host event. Press Command-R to replay the stream.
 
-The AppKit tab lists every example, because AppKit renders maps and documents too. The PDFKit tab lists the documents meant to be sent, and the MapKit tab lists the places and routes. Use `swift run Playground --pdfkit` or `swift run Playground --mapkit` to start on a tab. Requests are local and no model key is needed. The map examples ask Apple Maps for places, directions and street views, so they need internet access.
+Start in AppKit to change inputs. Select WidgetKit to choose metrics, ActivityKit to preview changing status, Charts to compare numeric columns or EventKit to check local times and save a calendar file. Quick Look opens a copy of a PDF for review. Each destination filters the sidebar to compatible examples. The PDFKit tab lists the documents meant to be sent, and the MapKit tab lists the places and routes. Use `swift run Playground --pdfkit` or `swift run Playground --mapkit` to start on a tab. Requests are local and no model key is needed. The map examples ask Apple Maps for places, directions and street views, so they need internet access.
 
 The playground acts as the host app. It registers a `CopyToClipboard` action that really copies, and shows every other event, such as a follow-up request, without acting on it.
 
@@ -171,6 +171,39 @@ submit = Button("Save quote", @Run(save))
 status = Text(save.status == "success" ? save.data : "Saved quotes stay in this session.")
 ```
 
+### Venue capacity
+
+“We have 120 seats and 96 confirmed guests. How many walk-ins can we admit?”
+
+Change the walk-in count. In Use answer, preview a widget with remaining seats and attendance.
+
+@Image(source: "Venue.png", alt: "Seats left and attendance change with walk-ins and crew. A gauge shows the share of the room in use.")
+
+```
+$hour = 19
+$extra = 8
+$crew = 4
+used = 96 + $extra + $crew
+free = 120 - used
+root = Column([Heading("Rooftop screenings"), Text("19:00 · 120 seats · 96 confirmed guests"), Row([Card([Metric("Seats left", free)]), Card([Metric("Attendance", used)])]), Card([Gauge("Capacity", @Round(used * 100 / 120, 0)), Stepper("Walk-ins", 0, 16, $extra), Stepper("Crew", 0, 8, $crew)]), Table(["Group", "Seats"], [["Confirmed", 96], ["Walk-ins", $extra], ["Crew", $crew]])])
+```
+
+### Coffee stock
+
+“We sell 64 cups a day at 18 grams per cup. How much coffee should I order for the weekend?”
+
+Adjust demand or the number of trading days. Save the supply table as CSV for Numbers or export the daily demand as a widget.
+
+@Image(source: "Coffee.png", alt: "Three days at 64 cups per day require four whole bags and 192 cups.")
+
+```
+$cups = 64
+$days = 3
+beans = $cups * 18 * $days
+bags = (beans + 999 - ((beans + 999) % 1000)) / 1000
+root = Column([Heading("Weekend coffee order"), Text("18 g per cup · 1 kg bags · no stock on hand"), Row([Card([Metric("Bags to order", bags)]), Card([Metric("Coffee needed", beans + " g")])]), Card([Slider("Cups per day", 20, 160, $cups), Stepper("Trading days", 1, 7, $days)]), Table(["Supply", "Quantity", "Unit"], [["Coffee", bags, "kg bags"], ["Cups", $cups * $days, "each"], ["Lids", $cups * $days, "each"]])])
+```
+
 ## PDFKit
 
 ### Freelance invoice
@@ -298,6 +331,43 @@ checks = Form([Checkbox("Book the Shinkansen", $train), Checkbox("Confirm the ry
 notes = TextArea("Notes for the group", $notes)
 ```
 
+### Bike return
+
+“The rider paid a $75 deposit. What do I refund if the helmet is missing?”
+
+Mark the helmet returned in PDFKit and apply the changes. The refund rises from $55 to $75. Reopen PDFKit to save the corrected receipt.
+
+@Image(source: "Bike.png", alt: "An unchecked helmet deducts $20 from a $75 deposit. The receipt shows a $55 refund.")
+
+```
+$lock = true
+$light = true
+$helmet = false
+lockFee = $lock ? 0 : 30
+lightFee = $light ? 0 : 15
+helmetFee = $helmet ? 0 : 20
+fees = lockFee + lightFee + helmetFee
+root = Column([Heading("Bike return"), Text("Riverside Cycles · B-204 · $75 deposit"), checks, lines, Metric("Deductions", "$" + fees), Metric("Refund due", "$" + (75 - fees)), Text(fees > 0 ? "Confirm missing equipment before issuing the refund." : "All equipment returned.")])
+checks = Form([Checkbox("Lock and key returned", $lock), Checkbox("Lights returned", $light), Checkbox("Helmet returned", $helmet)])
+lines = Table(["Equipment", "Replacement (USD)", "Deduct (USD)"], [["Lock and key", 30, lockFee], ["Lights", 15, lightFee], ["Helmet", 20, helmetFee]])
+```
+
+### Catering order
+
+“Plan lunch for 36 people including 8 vegetarian meals. Can we fit the order in $450?”
+
+Adjust meal quantities in AppKit. Compare the PDF with the CSV from Use answer.
+
+@Image(source: "Catering.png", alt: "The lunch order separates quantities and unit costs for the two menus and calculates the remaining budget.")
+
+```
+$standard = 28
+$veg = 8
+total = $standard * 12 + $veg * 10
+root = Column([Heading("Team lunch"), Text("South hall · 12:30 pickup"), Form([Stepper("Standard meals", 0, 60, $standard), Stepper("Vegetarian meals", 0, 60, $veg)]), Table(["Menu", "Count", "Price (USD)", "Total (USD)"], [["Standard", $standard, 12, $standard * 12], ["Vegetarian", $veg, 10, $veg * 10]]), Metric("Lunches", $standard + $veg), Metric("Total", "$" + total), Text(total <= 450 ? "$" + (450 - total) + " remaining" : "$" + (total - 450) + " over budget"), Input("Contact", $contact)])
+$contact = "Events team"
+```
+
 ## MapKit
 
 ### Walking tour
@@ -322,6 +392,7 @@ Driving directions give each leg its own time. Tick Café Rosa and Bookshop Mitt
 @Image(source: "Delivery.jpg", alt: "Berlin delivery stops connected by driving directions.")
 
 ```
+$hour = 9
 $rosa = false
 $books = false
 $clinic = false
@@ -329,7 +400,7 @@ $bakery = false
 run = Query("directions", {stops: [["Depot Kreuzberg", 52.4986, 13.403], ["Café Rosa", 52.507, 13.4249], ["Bookshop Mitte", 52.5265, 13.4011], ["Clinic Prenzlauer Berg", 52.5395, 13.4246], ["Bakery Wedding", 52.5502, 13.3591]], mode: "driving"}, {minutes: 0, km: 0, stops: [], path: [], legs: []})
 done = ($rosa ? 1 : 0) + ($books ? 1 : 0) + ($clinic ? 1 : 0) + ($bakery ? 1 : 0)
 next = !$rosa ? "Café Rosa" : (!$books ? "Bookshop Mitte" : (!$clinic ? "Clinic Prenzlauer Berg" : (!$bakery ? "Bakery Wedding" : "nobody")))
-root = Column([Heading("Today’s deliveries"), Text("Van 2  ·  leaves the Kreuzberg depot at 9:00"), Row([Card([Metric("Driving", run.minutes + " min")]), Card([Metric("Stops done", done + " of 4")]), Card([Progress(done * 25)])]), Route(run.stops, run.path), eta, stops, notify])
+root = Column([Heading("Today’s deliveries"), Text("Van 2  ·  leaves the Kreuzberg depot at 9:00"), Row([Card([Metric("Driving", run.minutes + " min")]), Card([Metric("Stops done", done + " of 4"), Metric("Next stop", next)]), Card([Progress(done * 25)])]), Route(run.stops, run.path), eta, stops, notify])
 eta = Table(["Next stop", "Drive", "km"], @Each(run.legs, "l", [l.to, l.minutes + " min", l.km]))
 stops = Form([Checkbox("Café Rosa  ·  3 parcels", $rosa), Checkbox("Bookshop Mitte  ·  1 parcel", $books), Checkbox("Clinic Prenzlauer Berg  ·  6 parcels", $clinic), Checkbox("Bakery Wedding  ·  2 parcels", $bakery)])
 notify = Button("Message the next customer", @ToAssistant("Tell " + next + " the van is on its way", {stop: next, done: done}))

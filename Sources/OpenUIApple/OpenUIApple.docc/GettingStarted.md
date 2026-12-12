@@ -235,7 +235,7 @@ Read ``AppleDocument/pendingTools`` to show progress and ``AppleDocument/toolFai
 
 ## Optional playground
 
-The repository includes a standalone Mac app with 16 examples, from a freelance invoice to a lease review and a delivery run. Only the OpenUIApple library belongs in your target.
+The repository includes a standalone Mac app with 20 examples, from a freelance invoice to a lease review and a delivery run. Only the OpenUIApple library belongs in your target.
 
 @Image(source: "Studio.png", alt: "The Mac playground showing podcast metrics for the selected week.")
 
@@ -248,6 +248,40 @@ swift run Playground
 Choose Freelance invoice and raise the design hours. The line, subtotal and VAT update together. Choose Copy summary and paste it anywhere. Press Command-R to stream the example again and Command-I to inspect the source, the live state and the last host event.
 
 The playground streams local example programs, so no model key is required. To watch a real model build the answer, choose OpenUI Cloud or an OpenAI-compatible endpoint in Settings (Command-Comma), then switch the toolbar from Saved to Live. Each example is generated afresh, and the Ask field takes your own request. Keys are kept in your Keychain. Map tiles need an internet connection.
+
+## Try the same answer in another destination
+
+The destination bar sits above the answer. Switching views keeps the current example when it is compatible. Otherwise the sidebar selects the last compatible example you used. Start in Saved mode to try the following without a model key.
+
+### Keep two values in a widget
+
+In Studio metrics, switch to Month. Choose WidgetKit, rename the snapshot and select Downloads as the secondary value. The smaller layout shows the primary metric. Save JSON exports just the displayed values, title and date. The playground never installs a widget on your desktop.
+
+@Image(source: "WidgetStudio.png", alt: "The playground shows small and medium widget previews with two metric selectors and a JSON export.")
+
+### Follow one delivery
+
+Choose Delivery run and open AppKit. Mark Café Rosa complete and select ActivityKit. The next stop changes to Bookshop Mitte. Save JSON exports the changing fields of the Live Activity. To try the actual Lock Screen, run the [iPhone example](https://github.com/ahmedfahim21/OpenUIApple/tree/main/Examples/Delivery).
+
+@Image(source: "LivePreview.png", alt: "Live Activity content preview before the first stop, showing Café Rosa and zero of four deliveries.")
+
+### Verify the time before inviting people
+
+Open Meeting planner, change the London hour, then select EventKit and choose a date. The draft calculates the local times for that date, including the weeks when the US and Europe change clocks on different days. Save the .ics file to review it in Calendar. No invitation is sent.
+
+@Image(source: "Calendar.png", alt: "An unsaved meeting draft with times for London, Berlin, New York and Kolkata and a Save .ics button.")
+
+### Compare costs and quantities
+
+Choose Catering order, then Charts. Switch between Count and Total (USD) to see why the two menu options account for different shares of the bill. Use the share menu to export the underlying table for Numbers. Charts treats the first column as labels and offers columns that contain numbers throughout.
+
+@Image(source: "Plot.png", alt: "A chart generated from the Venue capacity table compares confirmed guests, walk-ins and crew.")
+
+### Review the file you will send
+
+In Bike return, check Helmet returned and choose Apply Changes. After the refund changes from $55 to $75, select Quick Look to review the resulting receipt. Use PDFKit when you want to edit fields and Quick Look to see the file as the system displays it.
+
+@Image(source: "FilePreview.png", alt: "A Quick Look preview of a generated invoice with the line items, tax and payment status.")
 
 ## Next steps
 

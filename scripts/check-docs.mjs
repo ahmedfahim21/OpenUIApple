@@ -34,12 +34,12 @@ assert.deepEqual(Array.from(colors(sample), ({start, end, kind}) => [sample.slic
   ['$total', 'project-instance-variables-and-globals'], ['3.25', 'numbers'], ['// $ignored', 'comments']
 ])
 assert.ok(!isOpenUI('let model = try AppleDocument()'))
-for (const [page, count] of Object.entries({examples: 16, components: 43, streaming: 3})) {
+for (const [page, count] of Object.entries({examples: 20, components: 43, streaming: 3})) {
   const content = JSON.parse(read('data/documentation/openuiapple/' + page + '.json'))
   const blocks = content.primaryContentSections[0].content.filter(item => item.type === 'codeListing')
   assert.equal(blocks.filter(block => isOpenUI(block.code.join('\n'))).length, count, page)
 }
-console.log('Checked all 62 OpenUI code blocks')
+console.log('Checked all 66 OpenUI code blocks')
 
 const gallery = JSON.parse(read('data/documentation/openuiapple/examples.json'))
 const seen = new Set()
@@ -65,12 +65,17 @@ for (const item of gallery.primaryContentSections[0].content) {
   }
   if (item.type === 'codeListing') assert.equal(current, undefined, 'Missing capture for ' + current)
 }
-assert.equal(seen.size, 16)
-for (const file of ['SignupDevices.png', 'StudioMac.png', 'DeliveryLive.png', 'OfficeDevices.png', 'RentalDevices.png', 'KyotoDevices.png', 'Widget.png', 'RunActivity.png']) assert.ok(overview.includes(file), file)
-console.log('Checked 16 screenshot pairs and the device guide')
+assert.equal(seen.size, 20)
+for (const file of ['SignupDevices.png', 'StudioMac.png', 'DeliveryLive.png', 'OfficeDevices.png', 'RentalDevices.png', 'KyotoDevices.png', 'Wrist.png', 'RunActivity.png']) assert.ok(overview.includes(file), file)
+console.log('Checked 20 screenshot pairs and the device guide')
 for (const name of ['signup', 'kyoto', 'expense', 'invoice', 'lease']) {
   assert.ok(overview.includes('/' + name + '.pdf'), name)
   assert.deepEqual(readFileSync(new URL('../docs/' + name + '.pdf', import.meta.url)),
     readFileSync(new URL('../Sources/OpenUIApple/OpenUIApple.docc/Resources/' + name + '.pdf', import.meta.url)))
 }
 assert.ok(overview.includes('/documentation/openuiapple/#Where-the-answer-can-go'))
+const recording = JSON.parse(read('data/documentation/openuiapple.json')).references['Delivery.mp4']
+assert.equal(recording.type, 'video')
+assert.ok(overview.includes(recording.variants[0].url))
+assert.deepEqual(readFileSync(new URL('../docs' + recording.variants[0].url, import.meta.url)),
+  readFileSync(new URL('../Sources/OpenUIApple/OpenUIApple.docc/Resources/Delivery.mp4', import.meta.url)))

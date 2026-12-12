@@ -12,6 +12,11 @@ for (const file of files.filter(f => f.startsWith('data/documentation/') && f.en
     type Item = {items?:Item[],level?:number,syntax?:string,text?:string,type?:string,identifier?:string,code?:string[]|string,inlineContent?:Item[],content?:Item[],tokens?:Item[],parameters?:Item[],declarations?:Item[],name?:string}
     function plain(item: Item):string {
         if (item.items) return item.items.map(child => "- "+plain(child)).join("\n")
+        if (item.type === "video") {
+            const video = page.references[item.identifier || ""]
+            const path = video.variants[0].url
+            return "["+video.alt+"]("+url+path.slice(1)+")"
+        }
         if (item.type === "image") {
             const image = page.references[item.identifier || ""]
             const path = image?.variants?.[0]?.url

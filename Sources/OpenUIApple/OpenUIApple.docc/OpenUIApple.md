@@ -14,7 +14,7 @@ A dispatcher asks for the order of four Berlin deliveries. The Mac needs a route
 
 The desktop map uses MapKit directions. The iPhone demo uses the same four sample stops locally. The device frames contain actual captures. Your app supplies any synchronization between them.
 
-Start with <doc:GettingStarted> for the Mac renderer, browse <doc:Examples> for all 16 programs or jump to <doc:OpenUIApple#Where-the-answer-can-go> for the iPhone demo and device gallery.
+Start with <doc:GettingStarted> for the Mac renderer, browse <doc:Examples> for all 20 programs or jump to <doc:OpenUIApple#Where-the-answer-can-go> for the iPhone demo and device gallery.
 
 ## Change an answer without another request
 
@@ -36,7 +36,7 @@ The document belongs to your app. You decide where to display it, which data to 
 
 ## Choose a starting point
 
-- Explore an answer. Open <doc:Examples> to try 16 everyday requests, such as an invoice with a PAID stamp, a lease review or a delivery run with drive times, with the programs and native controls they produce. The sample Mac app replays saved responses without credentials.
+- Explore an answer. Open <doc:Examples> to try 20 everyday requests, such as an invoice with a PAID stamp, a lease review or a delivery run with drive times, with the programs and native controls they produce. The sample Mac app replays saved responses without credentials.
 - Build a view. Follow <doc:GettingStarted> to install the package and show an interactive checklist in AppKit or SwiftUI.
 - Connect a model. Use <doc:Components> to choose the right signatures, then follow <doc:Streaming> to deliver text and preserve edits.
 
@@ -47,6 +47,10 @@ The package runs the OpenUI Lang 1.0 conformance fixtures in its test suite. Pro
 ## Where the answer can go
 
 ### Run a Live Activity
+
+Watch the route progress from the first stop to the last in this silent iPhone simulator recording. The map marks each delivery as complete and the button advances to the next address.
+
+@Video(source: "Delivery.mp4", poster: "DeliveryPoster.png", alt: "The driver starts the route and completes all four deliveries in order.")
 
 @Image(source: "RunActivity.png", alt: "The iPhone checklist after completing Café Rosa and the Live Activity displaying Bookshop Mitte, one of four stops complete.")
 
@@ -69,13 +73,19 @@ let entry = try document.widgetEntry(
 let data = try JSONEncoder().encode(entry)
 ```
 
-@Image(source: "Widget.png", alt: "Rendered medium widget view with 12,480 listeners and 4,286 downloads from Studio metrics.")
+@Image(source: "Wrist.png", alt: "The widget view and Apple Watch simulator both show 12,480 listeners and 4,286 downloads.")
 
-This is a SwiftUI render of AnswerWidgetView using the actual week entry. The small layout keeps the primary metric. The medium layout adds the second. An unfinished answer, a failed query or a missing or ambiguous label throws an error. Keep the last approved entry while the next answer streams.
+The medium widget and the Watch app both read the same week entry. The small layout keeps the primary metric. The medium layout adds the second. An unfinished answer, a failed query or a missing or ambiguous label throws an error. Keep the last approved entry while the next answer streams.
 
 In your Mac app, write the encoded entry atomically to your shared App Group after approval and ask WidgetCenter to reload your widget kind. Implement AnswerTimelineProvider in the extension and register AnswerWidget with that provider. The [sample provider](https://github.com/ahmedfahim21/OpenUIApple/blob/main/Examples/Delivery/Extension.swift) uses fixed example data. Replace it with your shared storage. A separate device needs your own transport.
 
-The widget product builds independently of AppKit. It targets macOS 14, iOS 17, watchOS 10 and visionOS 26 or later. The Watch configuration uses the rectangular accessory family. Apple also makes eligible small iPhone widgets available in [StandBy and CarPlay](https://developer.apple.com/documentation/widgetkit/adding-standby-and-carplay-support-to-your-widget). We checked the extension against the SDKs. Watch, Vision Pro and CarPlay presentation still need device testing.
+The widget product builds independently of AppKit. It targets macOS 14, iOS 17, watchOS 10 and visionOS 26 or later. The Watch configuration uses the rectangular accessory family. Apple also makes eligible small iPhone widgets available in [StandBy and CarPlay](https://developer.apple.com/documentation/widgetkit/adding-standby-and-carplay-support-to-your-widget). We checked the extension against the SDKs. The Watch app was verified in the watchOS simulator. The complication, Vision Pro and CarPlay still need device testing.
+
+### Take a snapshot to Apple Watch
+
+1. In the Mac playground, open Studio metrics, choose WidgetKit and select Downloads as the secondary metric. Choose Save JSON. You can also run `swift run Playground --examples` to generate the pictured entry at `.build/gallery/Widget.json`.
+2. In Xcode, create a watchOS app and add OpenUIAppleWidgets to its target. Replace the app entry point with [Listening.swift](https://github.com/ahmedfahim21/OpenUIApple/blob/main/Examples/Watch/Listening.swift). Add Widget.json to the target’s Copy Bundle Resources.
+3. Run it in the Watch simulator. The watch reads a bundled file. To see a different answer, replace the file and rebuild. For ongoing delivery, an iPhone companion can forward updated entries with [Watch Connectivity](https://developer.apple.com/documentation/watchconnectivity).
 
 ### Take the Kyoto itinerary offline
 

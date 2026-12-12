@@ -4,7 +4,7 @@
 
 A Swift package for rendering streamed OpenUI Lang in macOS apps. Bind AppKit controls, MapKit pins and editable PDFKit forms to one document.
 
-[Developer guide](https://ahmedfahim21.github.io/OpenUIApple/) · [42 components](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/components/) · [16 examples](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/examples/) · [MIT](LICENSE)
+[Developer guide](https://ahmedfahim21.github.io/OpenUIApple/) · [42 components](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/components/) · [20 examples](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/examples/) · [MIT](LICENSE)
 
 “What if we stay another night in Kyoto?” A model can return a budget with a stepper for nights and a switch for the rail pass. Change either and the total updates locally. Ask for a walking tour and Apple Maps plans the real route. Ask about a lease and the PDF comes back with its risky clauses highlighted. Your app chooses which tools the model can use.
 
@@ -108,9 +108,15 @@ swift run Playground
 
 Choose a tab to browse its examples. Press Command-I to inspect the request and program or Command-R to replay the stream.
 
-- AppKit lists all 16 examples. Try Spending trend for Swift Charts, Bill split or Meeting planner, then press a button to see the host event in the inspector.
+- AppKit lists all 20 examples. Try Spending trend for Swift Charts, Bill split or Meeting planner, then press a button to see the host event in the inspector.
 - PDFKit lists the documents, each showing a different capability: Freelance invoice (PAID stamp), Lease review (highlights in an existing PDF), Volunteer sign-up (radio buttons and a signature), Expense report (DRAFT watermark and a chart) and Kyoto trip pack (three pages with a printed map). Run `swift run Playground --pdfkit` to start there.
 - MapKit lists Walking tour (walking directions), Delivery run (drive time per stop), Pharmacy nearby (search within a radius) and Apartment shortlist (Look Around). They ask Apple Maps, so they need internet. Run `swift run Playground --mapkit` to start there.
+
+- WidgetKit previews the small and medium layouts and saves Widget.json. Open the [Watch sample](Examples/Watch) with that file.
+- ActivityKit previews the Lock Screen content and exports its state. The [iOS example](Examples/Delivery) runs a real Live Activity.
+- EventKit builds an unsaved draft with four local times and exports an .ics file.
+- Charts plots numeric columns from the current table. Use answer exports the rows as CSV.
+- Quick Look opens the current PDF for review. Return to PDFKit to edit form fields.
 
 ### Stream from a real model
 

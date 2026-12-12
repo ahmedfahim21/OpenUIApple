@@ -5,6 +5,7 @@
   const mark = '<img alt="" src="' + base + 'icons/openui-apple.svg" width="30" height="30">'
   const style = document.createElement('style')
   style.textContent = `
+    main video {max-height: min(72vh, 660px); width: auto; max-width: 100%; display: block; margin: 0 auto; border-radius: 22px}
     @media(max-width:680px){
       main pre:has(.openui-lang),main pre code.openui-lang,main pre code.openui-lang .code-line-container,main pre code.openui-lang .code-line{
         white-space:pre-wrap;overflow-wrap:anywhere;min-width:0
