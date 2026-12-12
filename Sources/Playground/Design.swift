@@ -11,8 +11,19 @@ final class Canvas: NSView {
 extension Studio: NSTableViewDelegate, NSTableViewDataSource {
     func browser() -> NSView {
         let sidebar = NSView()
-        let title = NSTextField(labelWithString: "Playground")
-        title.font = .systemFont(ofSize: 21)
+        guard let url = Bundle.module.url(forResource: "openui-apple", withExtension: "svg"),
+              let logo = NSImage(contentsOf: url), logo.isValid else {
+            preconditionFailure("Missing or invalid playground logo")
+        }
+        NSApp.applicationIconImage = logo
+        let mark = NSImageView(image: logo)
+        mark.imageScaling = .scaleProportionallyUpOrDown
+        mark.setAccessibilityElement(false)
+        let label = NSTextField(labelWithString: "Playground")
+        label.font = .systemFont(ofSize: 20)
+        let title = NSStackView(views: [mark, label])
+        title.alignment = .centerY
+        title.spacing = 8
         let group = sectionLabel
         group.textColor = .secondaryLabelColor
         group.font = .systemFont(ofSize: 12)
@@ -39,9 +50,11 @@ extension Studio: NSTableViewDelegate, NSTableViewDataSource {
             view.translatesAutoresizingMaskIntoConstraints = false
         }
         NSLayoutConstraint.activate([
+            mark.widthAnchor.constraint(equalToConstant: 30),
+            mark.heightAnchor.constraint(equalTo: mark.widthAnchor),
             title.topAnchor.constraint(equalTo: sidebar.safeAreaLayoutGuide.topAnchor, constant: 16),
             title.leadingAnchor.constraint(equalTo: sidebar.leadingAnchor, constant: 20),
-            group.topAnchor.constraint(equalTo: title.bottomAnchor, constant: 26),
+            group.topAnchor.constraint(equalTo: title.bottomAnchor, constant: 20),
             group.leadingAnchor.constraint(equalTo: title.leadingAnchor),
             scroll.leadingAnchor.constraint(equalTo: sidebar.leadingAnchor, constant: 4),
             scroll.trailingAnchor.constraint(equalTo: sidebar.trailingAnchor, constant: -4),

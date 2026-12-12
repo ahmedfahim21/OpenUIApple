@@ -11,7 +11,7 @@ let package = Package(
     dependencies: [.package(url: "https://github.com/thesysdev/openui.git", exact: "1.3.0")],
     targets: [
         .target(name: "OpenUIApple", dependencies: [.product(name: "OpenUILang", package: "openui")]),
-        .executableTarget(name: "Playground", dependencies: ["OpenUIApple"]),
+        .executableTarget(name: "Playground", dependencies: ["OpenUIApple"], resources: [.copy("openui-apple.svg")]),
         .testTarget(name: "OpenUIAppleTests", dependencies: ["OpenUIApple"], resources: [.copy("Fixtures")])
     ],
     swiftLanguageModes: [.v5]

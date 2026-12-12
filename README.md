@@ -1,4 +1,4 @@
-<img src="scripts/icons/openui-apple.svg" width="84" alt="OpenUI Apple logo">
+<img src="Sources/Playground/openui-apple.svg" width="84" alt="OpenUI Apple logo">
 
 # OpenUI Apple
 
