@@ -70,6 +70,12 @@ public final class AnswerForm {
             } else if block.type == "Radio" {
                 let chosen = widgets.first { $0.buttonWidgetState == .onState }?.buttonWidgetStateString
                 value = .string(chosen ?? "")
+            } else if block.type == "Stepper" || block.type == "Slider" {
+                let text = widget.widgetStringValue?.trimmingCharacters(in: .whitespacesAndNewlines)
+                guard let text, let number = Double(text), number.isFinite else {
+                    throw FormIssue("Enter a number for " + block.label)
+                }
+                value = .number(number)
             } else {
                 value = .string(widget.widgetStringValue ?? "")
             }
@@ -82,6 +88,14 @@ public final class AnswerForm {
         for (block, _) in fields {
             guard let value = edits[block.field] else { continue }
             switch block.type {
+            case "Slider", "Stepper":
+                guard let number = value.number, let range = block.bounds, range.contains(number) else {
+                    throw FormIssue("Enter " + block.label + " between " + block["min"].text + " and " + block["max"].text)
+                }
+                if block.type == "Stepper", let initial = block.value.number,
+                   (number - initial).rounded() != number - initial {
+                    throw FormIssue("Change " + block.label + " in steps of one")
+                }
             case "TextArea":
                 guard value.isString else { throw FormIssue("Expected text for " + block.label) }
             case "Input":
@@ -110,7 +124,7 @@ public final class AnswerForm {
 extension AppleDocument {
     /// Creates a paginated, editable PDF snapshot of the current answer.
     ///
-    /// Checkboxes, inputs, selections and radio buttons become native form fields, and a Signature becomes a
+    /// Steppers and sliders become numeric text fields. Checkboxes, inputs, selections and radio buttons become native form fields, and a Signature becomes a
     /// signature field, or the drawn signature when someone has signed. Charts print as vector graphics,
     /// tables as ruled rows, and Stamp and Watermark as marks on the page. Maps print as images after
     /// ``snapshotMaps()``, otherwise as coordinates. Buttons are omitted. PDF edits stay in that document.
@@ -385,7 +399,7 @@ extension AppleDocument {
                     y -= 22
                 }
                 fields.append((block, group))
-            case "Checkbox", "Toggle", "Input", "Select", "Segmented", "DatePicker", "TextArea":
+            case "Checkbox", "Toggle", "Input", "Select", "Segmented", "DatePicker", "TextArea", "Slider", "Stepper":
                 let check = block.type == "Checkbox" || block.type == "Toggle"
                 reserve(check ? 24 : 50)
                 let top = y

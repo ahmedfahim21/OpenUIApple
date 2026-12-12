@@ -142,3 +142,34 @@ extension RendererTests {
         #expect(changes == 1)
     }
 }
+
+extension RendererTests {
+    @Test func pdfNumericFieldsRecalculateTogether() throws {
+        let doc = try AppleDocument()
+        doc.push("""
+        $hours = 12
+        $rate = 95
+        $paid = false
+        root = Form([Stepper("Hours", 1, 40, $hours), Slider("Rate", 60, 160, $rate), Toggle("Paid", $paid), Text("$" + $hours * $rate)])
+        """)
+        doc.finish()
+        let before = doc.state
+        let form = try doc.makeForm()
+        let fields = try #require(form.pdf.page(at: 0)).annotations
+        try #require(form.fieldCount == 3 && fields.count == 3)
+        #expect(fields[0].widgetStringValue == "12")
+        #expect(fields[1].widgetStringValue == "95")
+        fields[1].widgetStringValue = "100.5"
+        for bad in ["", "NaN", "inf", "0", "41", "1.5"] {
+            fields[0].widgetStringValue = bad
+            #expect(throws: FormIssue.self) { try form.apply() }
+            #expect(doc.state == before)
+        }
+        fields[0].widgetStringValue = "16"
+        try form.apply()
+        #expect(doc.state == ["$hours": "16", "$rate": "100.5", "$paid": "false"])
+        #expect(doc.blocks.last?.lines == ["$1608"])
+        let updated = try doc.makeForm()
+        #expect(updated.pdf.page(at: 0)?.annotations.first?.widgetStringValue == "16")
+    }
+}
