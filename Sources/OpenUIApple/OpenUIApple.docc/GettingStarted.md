@@ -88,7 +88,7 @@ struct AnswerPane: NSViewControllerRepresentable {
 
 ## Review changes in PDFKit
 
-Open Registration form in the playground and switch to PDFKit. Change Kai to Mira and choose Apply Changes. The AppKit form and its summary now show Mira. Clear the name in the PDF and try again. Validation keeps the previous answer intact.
+Choose PDFKit in the playground and open Registration form. Change Kai to Mira and choose Apply Changes. The AppKit form and its summary now show Mira. Clear the name in the PDF and try again. Validation keeps the previous answer intact.
 
 Keep the ``AnswerForm`` alongside your `PDFView`. Commit active typing before calling ``AnswerForm/apply()``. Changed fields update together, so a dependent query sees the final values. A stale preview cannot overwrite a newer answer.
 
@@ -164,7 +164,7 @@ Read ``AppleDocument/pendingTools`` to show progress and ``AppleDocument/toolFai
 
 ## Optional playground
 
-The repository includes a standalone Mac app with eight examples. Only the OpenUIApple library belongs in your target.
+The repository includes a standalone Mac app with 16 examples. Only the OpenUIApple library belongs in your target.
 
 @Image(source: "Studio.png", alt: "The Mac playground showing podcast metrics for the selected week.")
 

@@ -26,7 +26,7 @@ The document belongs to your app. You decide where to display it, which data to 
 
 ## Choose a starting point
 
-- Explore an answer. Open <doc:Examples> to compare eight requests with the programs and native controls they produce. The sample Mac app replays saved responses without credentials.
+- Explore an answer. Open <doc:Examples> to compare 16 requests with the programs and native controls they produce. The sample Mac app replays saved responses without credentials.
 - Build a view. Follow <doc:GettingStarted> to install the package and show an interactive checklist in AppKit or SwiftUI.
 - Connect a model. Use <doc:Components> to choose the right signatures, then follow <doc:Streaming> to deliver text and preserve edits.
 

@@ -33,9 +33,9 @@ assert.deepEqual(Array.from(colors(sample), ({start, end, kind}) => [sample.slic
   ['$total', 'project-instance-variables-and-globals'], ['3.25', 'numbers'], ['// $ignored', 'comments']
 ])
 assert.ok(!isOpenUI('let model = try AppleDocument()'))
-for (const [page, count] of Object.entries({examples: 8, components: 30, streaming: 2})) {
+for (const [page, count] of Object.entries({examples: 16, components: 30, streaming: 2})) {
   const content = JSON.parse(read('data/documentation/openuiapple/' + page + '.json'))
   const blocks = content.primaryContentSections[0].content.filter(item => item.type === 'codeListing')
   assert.equal(blocks.filter(block => isOpenUI(block.code.join('\n'))).length, count, page)
 }
-console.log('Checked all 40 OpenUI code blocks')
+console.log('Checked all 48 OpenUI code blocks')

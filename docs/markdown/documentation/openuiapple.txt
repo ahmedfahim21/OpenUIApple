@@ -24,7 +24,7 @@ The document belongs to your app. You decide where to display it, which data to 
 
 ## Choose a starting point
 
-- Explore an answer. Open [Explore the playground](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/examples/) to compare eight requests with the programs and native controls they produce. The sample Mac app replays saved responses without credentials.
+- Explore an answer. Open [Explore the playground](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/examples/) to compare 16 requests with the programs and native controls they produce. The sample Mac app replays saved responses without credentials.
 - Build a view. Follow [Build your first answer](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/gettingstarted/) to install the package and show an interactive checklist in AppKit or SwiftUI.
 - Connect a model. Use [Component reference](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/components/) to choose the right signatures, then follow [Streaming, bindings and recovery](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/streaming/) to deliver text and preserve edits.
 

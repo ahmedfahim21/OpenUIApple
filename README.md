@@ -4,7 +4,7 @@
 
 A Swift package for rendering streamed OpenUI Lang in macOS apps. Bind AppKit controls, MapKit pins and editable PDFKit forms to one document.
 
-[Developer guide](https://ahmedfahim21.github.io/OpenUIApple/) · [29 components](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/components/) · [Eight examples](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/examples/) · [MIT](LICENSE)
+[Developer guide](https://ahmedfahim21.github.io/OpenUIApple/) · [29 components](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/components/) · [16 examples](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/examples/) · [MIT](LICENSE)
 
 “What if we stay another night in Kyoto?” A model can return a budget with a stepper for nights and a switch for the rail pass. Change either and the total updates locally. Ask for a walking tour and the same integration can render the stops on a MapKit map. Your app chooses which tools the model can use.
 
@@ -84,7 +84,11 @@ cd OpenUIApple
 swift run Playground
 ```
 
-Choose Trip checklist and press Replay. Toggle a checkbox as the remaining components arrive. In Registration form, switch to PDFKit, edit a name and choose Apply Changes. The AppKit summary updates with the new name. Open Walking tour in MapKit to explore the stops. Map tiles need internet access.
+Choose a tab to browse its examples. Press Command-I to inspect the request and program or Command-R to replay the stream.
+
+- AppKit shows interactive controls. Try Order planner or adjust the slider in Focus planner. Forms are also available here to compare before and after editing.
+- PDFKit opens Registration form. Edit a field and choose Apply Changes to update the AppKit view. Run `swift run Playground --pdfkit` to start with the five fillable documents.
+- MapKit opens Walking tour with three Paris stops. Try Bengaluru sights for independent pins. Run `swift run Playground --mapkit` to start with the four map examples. Map tiles need internet access.
 
 ![OpenUI Apple playground](Sources/OpenUIApple/OpenUIApple.docc/Resources/Studio.png)
 
