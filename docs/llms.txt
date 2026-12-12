@@ -1,7 +1,7 @@
 # OpenUI Apple
 > Swift Package Manager library for macOS 14 and later. Development branch main. Swift 6.4.
 ## Documentation
-- [OpenUI Apple](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/): A Swift package for rendering streamed OpenUI Lang in macOS apps with AppKit, MapKit and PDFKit.
+- [OpenUI Apple](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/): Render streamed OpenUI Lang as native AppKit, PDFKit and MapKit interfaces on macOS.
 - [AnswerForm](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answerform/): An editable PDFKit preview tied to the answer that created it.
 - [apply()](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answerform/apply()/): Validate edits and update all changed bindings together. End active PDF editing first.
 - [fieldCount](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answerform/fieldcount/): Number of controls that can send changes back to the answer.
