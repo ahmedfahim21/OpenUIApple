@@ -92,6 +92,7 @@ extension Studio {
             precondition(document.errors.isEmpty, "\(example.title): \(document.errors)")
             window.contentView?.layoutSubtreeIfNeeded()
             precondition(answer.bounds.width > 450, "Missing preview width")
+            for _ in 0..<1000 where snapshotting { try await Task.sleep(for: .milliseconds(20)) }
             let menu = destinationsMenu()
             menuNeedsUpdate(menu)
             precondition(menu.items.contains { $0.action == #selector(showWidget) } == !document.widgetMetricLabels.isEmpty)

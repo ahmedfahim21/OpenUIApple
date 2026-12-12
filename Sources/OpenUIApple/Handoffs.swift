@@ -68,3 +68,54 @@ extension AppleDocument {
         blocks.filter { $0.type == "Table" }.map { $0["headers"].array.map(\.text) }
     }
 }
+
+extension AppleDocument {
+    /// Text of each cell in display order, without CSV quoting or formula escaping.
+    public func tableRows(at index: Int) throws -> [[String]] {
+        try requireSettled()
+        let tables = blocks.filter { $0.type == "Table" }
+        guard tables.indices.contains(index) else { throw ExportError.missingTable }
+        return tables[index]["rows"].array.map { $0.array.map(\.text) }
+    }
+}
+
+/// Create an importable, single timed event without writing to Calendar.
+public enum CalendarExport {
+    /// Encode the title and absolute start and end times. Excludes attendees, alarms and private notes.
+    @MainActor
+    public static func data(for event: EKEvent, id: UUID = UUID(), created: Date = Date()) throws -> Data {
+        guard let start = event.startDate, let end = event.endDate, end > start, !event.isAllDay,
+              let title = event.title, !title.isEmpty else { throw AppleDocument.ExportError.invalidMeeting }
+        let format = DateFormatter()
+        format.locale = Locale(identifier: "en_US_POSIX")
+        format.timeZone = TimeZone(secondsFromGMT: 0)
+        format.dateFormat = "yyyyMMdd'T'HHmmss'Z'"
+        let escaped = title.replacingOccurrences(of: "\\", with: "\\\\")
+            .replacingOccurrences(of: ";", with: "\\;")
+            .replacingOccurrences(of: ",", with: "\\,")
+            .replacingOccurrences(of: "\r\n", with: "\n")
+            .replacingOccurrences(of: "\r", with: "\n")
+            .replacingOccurrences(of: "\n", with: "\\n")
+        let lines = [
+            "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//OpenUIApple//Meeting//EN", "BEGIN:VEVENT",
+            "UID:" + id.uuidString, "DTSTAMP:" + format.string(from: created),
+            "DTSTART:" + format.string(from: start), "DTEND:" + format.string(from: end),
+            "SUMMARY:" + escaped, "END:VEVENT", "END:VCALENDAR"
+        ]
+        var output = Data()
+        for line in lines {
+            var width = 0
+            for scalar in line.unicodeScalars {
+                let bytes = String(scalar).utf8
+                if width + bytes.count > 75 {
+                    output.append(contentsOf: "\r\n ".utf8)
+                    width = 1
+                }
+                output.append(contentsOf: bytes)
+                width += bytes.count
+            }
+            output.append(contentsOf: "\r\n".utf8)
+        }
+        return output
+    }
+}

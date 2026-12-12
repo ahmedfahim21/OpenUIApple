@@ -2,15 +2,36 @@ enum Destination: String, Codable, CaseIterable {
     case app = "AppKit"
     case pdf = "PDFKit"
     case map = "MapKit"
+    case widget = "WidgetKit"
+    case activity = "ActivityKit"
+    case event = "EventKit"
+    case chart = "Charts"
+    case preview = "Quick Look"
 
     /// AppKit renders every answer, maps and documents included. PDFKit and MapKit list the answers made for them.
     var samples: [Int] {
-        Example.all.indices.filter { self == .app || Example.all[$0].destination == self }
+        Example.all.indices.filter { index in
+            let example = Example.all[index]
+            switch self {
+            case .app: return true
+            case .pdf, .map: return example.destination == self
+            case .preview: return example.destination == .pdf
+            case .event: return example.source.contains("$hour =")
+            case .chart: return ["Venue capacity", "Catering order", "Bike return", "Kyoto trip pack", "Walking tour", "Delivery run"].contains(example.title)
+            case .activity: return ["Delivery run", "Venue capacity", "Catering order", "Coffee stock"].contains(example.title)
+            case .widget: return example.source.contains("Metric(")
+            }
+        }
     }
 
     var section: String {
         switch self {
         case .app: return "Every answer"
+        case .widget: return "Widget snapshots"
+        case .activity: return "Live status"
+        case .event: return "Calendar drafts"
+        case .chart: return "Chart a table"
+        case .preview: return "Preview files"
         case .pdf: return "Documents to send"
         case .map: return "Places and routes"
         }
@@ -149,11 +170,12 @@ struct Example: Codable {
                 request: "We have 120 seats and 96 confirmed guests. How many walk-ins can we admit?",
                 hint: "Change the walk-in count. In Use answer, preview a widget with remaining seats and attendance.",
                 source: """
+        $hour = 19
         $extra = 8
         $crew = 4
         used = 96 + $extra + $crew
         free = 120 - used
-        root = Column([Heading("Rooftop screenings"), Text("Friday · 120 seats · 96 confirmed guests"), Row([Card([Metric("Seats left", free)]), Card([Metric("Attendance", used)])]), Card([Gauge("Capacity", @Round(used * 100 / 120, 0)), Stepper("Walk-ins", 0, 16, $extra), Stepper("Crew", 0, 8, $crew)]), Table(["Group", "Seats"], [["Confirmed", 96], ["Walk-ins", $extra], ["Crew", $crew]])])
+        root = Column([Heading("Rooftop screenings"), Text("19:00 · 120 seats · 96 confirmed guests"), Row([Card([Metric("Seats left", free)]), Card([Metric("Attendance", used)])]), Card([Gauge("Capacity", @Round(used * 100 / 120, 0)), Stepper("Walk-ins", 0, 16, $extra), Stepper("Crew", 0, 8, $crew)]), Table(["Group", "Seats"], [["Confirmed", 96], ["Walk-ins", $extra], ["Crew", $crew]])])
         """),
         Example(destination: .app, icon: "shippingbox", title: "Coffee stock",
                 request: "We sell 64 cups a day at 18 grams per cup. How much coffee should I order for the weekend?",
@@ -271,17 +293,20 @@ struct Example: Codable {
         checks = Form([Checkbox("Book the Shinkansen", $train), Checkbox("Confirm the ryokan", $ryokan), Checkbox("Reserve the kaiseki dinner", $dinner)])
         notes = TextArea("Notes for the group", $notes)
         """),
-        Example(destination: .pdf, icon: "bicycle", title: "Bike handover",
-                request: "Prepare a signed handover sheet for a rental bike with an equipment checklist.",
-                hint: "Edit the bike number and check the equipment in the PDF. Apply Changes to return the updated values to AppKit.",
+        Example(destination: .pdf, icon: "bicycle", title: "Bike return",
+                request: "The rider paid a $75 deposit. What do I refund if the helmet is missing?",
+                hint: "Mark the helmet returned in PDFKit and apply the changes. The refund rises from $55 to $75. Reopen PDFKit to save the corrected receipt.",
                 source: """
-        $bike = "B-204"
-        $rider = "Riya"
         $lock = true
         $light = true
         $helmet = false
-        $signature = []
-        root = Column([Heading("Bike handover"), Text("Riverside Cycles · return by 18:00"), Form([Input("Bike number", $bike), Input("Rider", $rider)]), Heading("Equipment issued"), Form([Checkbox("Lock and key", $lock), Checkbox("Lights", $light), Checkbox("Helmet", $helmet)]), Divider(), Signature("Rider signature", $signature), Text("Please return all checked items with the bike.")])
+        lockFee = $lock ? 0 : 30
+        lightFee = $light ? 0 : 15
+        helmetFee = $helmet ? 0 : 20
+        fees = lockFee + lightFee + helmetFee
+        root = Column([Heading("Bike return"), Text("Riverside Cycles · B-204 · $75 deposit"), checks, lines, Metric("Deductions", "$" + fees), Metric("Refund due", "$" + (75 - fees)), Text(fees > 0 ? "Confirm missing equipment before issuing the refund." : "All equipment returned.")])
+        checks = Form([Checkbox("Lock and key returned", $lock), Checkbox("Lights returned", $light), Checkbox("Helmet returned", $helmet)])
+        lines = Table(["Equipment", "Replacement (USD)", "Deduct (USD)"], [["Lock and key", 30, lockFee], ["Lights", 15, lightFee], ["Helmet", 20, helmetFee]])
         """),
         Example(destination: .pdf, icon: "fork.knife", title: "Catering order",
                 request: "Plan lunch for 36 people including 8 vegetarian meals. Can we fit the order in $450?",
@@ -290,7 +315,7 @@ struct Example: Codable {
         $standard = 28
         $veg = 8
         total = $standard * 12 + $veg * 10
-        root = Column([Heading("Team lunch"), Text("South hall · 12:30 pickup"), Form([Stepper("Standard meals", 0, 60, $standard), Stepper("Vegetarian meals", 0, 60, $veg)]), Table(["Menu", "Count", "Price (USD)", "Total (USD)"], [["Standard", $standard, 12, $standard * 12], ["Vegetarian", $veg, 10, $veg * 10]]), Metric("Lunches", $standard + $veg), Metric("Total", "$" + total), Text(total <= 450 ? "Within budget" : "Over budget"), Input("Contact", $contact)])
+        root = Column([Heading("Team lunch"), Text("South hall · 12:30 pickup"), Form([Stepper("Standard meals", 0, 60, $standard), Stepper("Vegetarian meals", 0, 60, $veg)]), Table(["Menu", "Count", "Price (USD)", "Total (USD)"], [["Standard", $standard, 12, $standard * 12], ["Vegetarian", $veg, 10, $veg * 10]]), Metric("Lunches", $standard + $veg), Metric("Total", "$" + total), Text(total <= 450 ? "$" + (450 - total) + " remaining" : "$" + (total - 450) + " over budget"), Input("Contact", $contact)])
         $contact = "Events team"
         """),
         Example(destination: .map, icon: "figure.walk", title: "Walking tour",
@@ -304,6 +329,7 @@ struct Example: Codable {
                 request: "Plan today’s four Berlin deliveries for van 2 with drive times, and let the driver tick them off.",
                 hint: "Driving directions give each leg its own time. Tick Café Rosa and Bookshop Mitte: progress and parcels left update, and the next customer in the message moves on. Needs internet.",
                 source: """
+        $hour = 9
         $rosa = false
         $books = false
         $clinic = false
@@ -311,7 +337,7 @@ struct Example: Codable {
         run = Query("directions", {stops: [["Depot Kreuzberg", 52.4986, 13.403], ["Café Rosa", 52.507, 13.4249], ["Bookshop Mitte", 52.5265, 13.4011], ["Clinic Prenzlauer Berg", 52.5395, 13.4246], ["Bakery Wedding", 52.5502, 13.3591]], mode: "driving"}, {minutes: 0, km: 0, stops: [], path: [], legs: []})
         done = ($rosa ? 1 : 0) + ($books ? 1 : 0) + ($clinic ? 1 : 0) + ($bakery ? 1 : 0)
         next = !$rosa ? "Café Rosa" : (!$books ? "Bookshop Mitte" : (!$clinic ? "Clinic Prenzlauer Berg" : (!$bakery ? "Bakery Wedding" : "nobody")))
-        root = Column([Heading("Today’s deliveries"), Text("Van 2  ·  leaves the Kreuzberg depot at 9:00"), Row([Card([Metric("Driving", run.minutes + " min")]), Card([Metric("Stops done", done + " of 4")]), Card([Progress(done * 25)])]), Route(run.stops, run.path), eta, stops, notify])
+        root = Column([Heading("Today’s deliveries"), Text("Van 2  ·  leaves the Kreuzberg depot at 9:00"), Row([Card([Metric("Driving", run.minutes + " min")]), Card([Metric("Stops done", done + " of 4"), Metric("Next stop", next)]), Card([Progress(done * 25)])]), Route(run.stops, run.path), eta, stops, notify])
         eta = Table(["Next stop", "Drive", "km"], @Each(run.legs, "l", [l.to, l.minutes + " min", l.km]))
         stops = Form([Checkbox("Café Rosa  ·  3 parcels", $rosa), Checkbox("Bookshop Mitte  ·  1 parcel", $books), Checkbox("Clinic Prenzlauer Berg  ·  6 parcels", $clinic), Checkbox("Bakery Wedding  ·  2 parcels", $bakery)])
         notify = Button("Message the next customer", @ToAssistant("Tell " + next + " the van is on its way", {stop: next, done: done}))

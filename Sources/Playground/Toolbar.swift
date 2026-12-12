@@ -16,7 +16,7 @@ extension Studio: NSToolbarDelegate, NSToolbarItemValidation {
     }
 
     func toolbarDefaultItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
-        [.toggleSidebar, .sidebarTrackingSeparator, .flexibleSpace, .init("destination"), .flexibleSpace, .init("source"), .init("ask"), .init("speed"), .init("play"), .init("reset"), .init("destinations"), .init("inspector")]
+        [.toggleSidebar, .sidebarTrackingSeparator, .flexibleSpace, .init("source"), .init("ask"), .init("speed"), .init("play"), .init("reset"), .init("destinations"), .init("inspector")]
     }
 
     func toolbar(_ toolbar: NSToolbar, itemForItemIdentifier id: NSToolbarItem.Identifier,
@@ -32,7 +32,6 @@ extension Studio: NSToolbarDelegate, NSToolbarItemValidation {
         }
         let item = NSToolbarItem(itemIdentifier: id)
         switch id.rawValue {
-        case "destination": item.view = targets; item.label = "Destination"
         case "source": item.view = sourceControl; item.label = "Answer source"
         case "ask": item.view = askField; item.label = "Ask a model"
         case "speed": item.view = speeds; item.label = "Stream speed"

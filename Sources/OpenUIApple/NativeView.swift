@@ -166,6 +166,16 @@ public final class AnswerView: NSScrollView {
 /// Map tiles need a network connection.
 @MainActor
 public final class AnswerMap: MKMapView, MKMapViewDelegate {
+    /// Whether MapKit finished drawing the current viewport with all tiles available.
+    public private(set) var isFullyRendered = false
+
+    /// Invalidate the previous frame when MapKit starts drawing a new one.
+    public func mapViewWillStartRenderingMap(_ mapView: MKMapView) { isFullyRendered = false }
+
+    /// Track incomplete frames so a host can wait before capturing the window.
+    public func mapViewDidFinishRenderingMap(_ mapView: MKMapView, fullyRendered: Bool) {
+        isFullyRendered = fullyRendered
+    }
     private var routes: [[Pin]] = []
     private var areas: [Double] = []
 
@@ -206,6 +216,7 @@ public final class AnswerMap: MKMapView, MKMapViewDelegate {
         let paths = blocks.filter { $0.type == "Route" }.map { $0.path.isEmpty ? $0.pins : $0.path }
         let circles = blocks.filter { $0.type == "Area" }.compactMap { block in block.pins.first.map { ($0, block["meters"].number ?? 0) } }
         guard current != pins || paths != routes || circles.map(\.1) != areas else { return }
+        isFullyRendered = false
         delegate = self
         removeOverlays(overlays)
         routes = paths

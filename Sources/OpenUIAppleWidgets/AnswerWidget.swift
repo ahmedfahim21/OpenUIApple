@@ -104,20 +104,44 @@ public struct AnswerWidget<Provider: AnswerTimelineProvider>: Widget {
     }
 }
 
+/// The changing fields of a Live Activity, suitable for encoding on a Mac.
+public struct AnswerActivityState: Codable, Hashable {
+    public let value: String
+    public let detail: String
+
+    public init(value: String, detail: String) {
+        self.value = value
+        self.detail = detail
+    }
+}
+
+/// Shared layout for a Lock Screen activity and the macOS content preview.
+public struct AnswerActivityView: View {
+    let title: String
+    let state: AnswerActivityState
+    public init(title: String, state: AnswerActivityState) {
+        self.title = title
+        self.state = state
+    }
+    public var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(verbatim: title).font(.caption).foregroundStyle(.secondary)
+            Text(verbatim: state.value).font(.title2)
+            Text(verbatim: state.detail).font(.subheadline)
+        }
+        .lineLimit(1)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding()
+        .privacySensitive()
+    }
+}
+
 #if os(iOS) && !targetEnvironment(macCatalyst)
 import ActivityKit
 
 /// A finite task with stable identity and two changing display values.
 public struct AnswerActivity: ActivityAttributes {
-    public struct ContentState: Codable, Hashable {
-        public let value: String
-        public let detail: String
-
-        public init(value: String, detail: String) {
-            self.value = value
-            self.detail = detail
-        }
-    }
+    public typealias ContentState = AnswerActivityState
 
     public let title: String
     public init(title: String) { self.title = title }
@@ -129,15 +153,7 @@ public struct AnswerLiveActivity: Widget {
 
     public var body: some WidgetConfiguration {
         ActivityConfiguration(for: AnswerActivity.self) { context in
-            VStack(alignment: .leading, spacing: 6) {
-                Text(verbatim: context.attributes.title).font(.caption).foregroundStyle(.secondary)
-                Text(verbatim: context.state.value).font(.title2)
-                Text(verbatim: context.state.detail).font(.subheadline)
-            }
-            .lineLimit(1)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding()
-            .privacySensitive()
+            AnswerActivityView(title: context.attributes.title, state: context.state)
         } dynamicIsland: { context in
             DynamicIsland {
                 DynamicIslandExpandedRegion(.center) {

@@ -294,6 +294,13 @@ struct KitTests {
         #expect(doc.errors.isEmpty)
         let view = shown(doc)
         let maps = views(AnswerMap.self, in: view)
+        let viewport = try #require(maps.first)
+        viewport.mapViewDidFinishRenderingMap(viewport, fullyRendered: true)
+        #expect(viewport.isFullyRendered)
+        viewport.mapViewWillStartRenderingMap(viewport)
+        #expect(!viewport.isFullyRendered)
+        viewport.mapViewDidFinishRenderingMap(viewport, fullyRendered: false)
+        #expect(!viewport.isFullyRendered)
         let circle = try #require(maps.flatMap(\.overlays).compactMap { $0 as? MKCircle }.first)
         #expect(circle.radius == 2000)
 

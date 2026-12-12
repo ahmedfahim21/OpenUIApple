@@ -1,4 +1,5 @@
 import AppKit
+import SwiftUI
 import PDFKit
 import OpenUIApple
 
@@ -40,6 +41,8 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
     let map = AnswerMap()
     let status = NSTextField(labelWithString: "")
     let panel = Canvas()
+    let companion = NSHostingView(rootView: AnyView(EmptyView()))
+    var previewFile: SavedAnswer?
     let inspectorPane = NSStackView()
     let split = NSSplitViewController()
     var inspectorItem: NSSplitViewItem!
@@ -198,14 +201,32 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
             applyButton.trailingAnchor.constraint(equalTo: panel.trailingAnchor, constant: -20),
             applyButton.bottomAnchor.constraint(equalTo: issue.topAnchor, constant: -4)
         ])
-        for view in [answer, pdf, map] {
+        companion.sizingOptions = []
+        targets.controlSize = .regular
+        targets.sizeToFit()
+        let strip = NSScrollView()
+        strip.drawsBackground = false
+        strip.documentView = targets
+        strip.hasHorizontalScroller = true
+        strip.autohidesScrollers = true
+        strip.translatesAutoresizingMaskIntoConstraints = false
+        panel.addSubview(strip)
+        let naturalWidth = strip.widthAnchor.constraint(equalToConstant: targets.frame.width)
+        naturalWidth.priority = .defaultHigh
+        NSLayoutConstraint.activate([
+            strip.centerXAnchor.constraint(equalTo: panel.centerXAnchor),
+            strip.widthAnchor.constraint(lessThanOrEqualTo: panel.widthAnchor, constant: -20),
+            naturalWidth, strip.heightAnchor.constraint(equalToConstant: 38),
+            strip.topAnchor.constraint(equalTo: panel.safeAreaLayoutGuide.topAnchor, constant: 10)
+        ])
+        for view in [answer, pdf, map, companion] {
             view.translatesAutoresizingMaskIntoConstraints = false
             panel.addSubview(view)
             let width = view.widthAnchor.constraint(equalTo: panel.widthAnchor, constant: -32)
             width.priority = .defaultHigh
             NSLayoutConstraint.activate([view.centerXAnchor.constraint(equalTo: panel.centerXAnchor),
                 view.widthAnchor.constraint(lessThanOrEqualToConstant: 940), width,
-                view.topAnchor.constraint(equalTo: panel.safeAreaLayoutGuide.topAnchor, constant: 4),
+                view.topAnchor.constraint(equalTo: strip.bottomAnchor, constant: 2),
                 view.bottomAnchor.constraint(equalTo: issue.topAnchor, constant: view === pdf ? -38 : (view === map ? -8 : 0))])
         }
         NSLayoutConstraint.activate([
@@ -226,7 +247,7 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
             return
         }
         if let index = Destination.allCases.firstIndex(where: {
-            CommandLine.arguments.contains("--" + $0.rawValue.lowercased())
+            CommandLine.arguments.contains("--" + $0.rawValue.lowercased().replacingOccurrences(of: " ", with: ""))
         }) {
             targets.selectedSegment = index
             switchTarget()
@@ -260,7 +281,7 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
         window.makeKey()
     }
 
-    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { discardPreview(); return true }
 
     @objc func loadExample() {
         leaveLiveAnswer()
@@ -379,7 +400,7 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
         sectionLabel.stringValue = next.section
         visibleSamples = next.samples
         // A custom map entered in the source inspector can be opened directly.
-        if next == .map && document.hasMap && !visibleSamples.contains(sample) {
+        if ((next == .map && document.hasMap) || (next == .widget && !document.widgetMetricLabels.isEmpty)) && !visibleSamples.contains(sample) {
             visibleSamples.append(sample)
         }
         updatingSidebar = true
@@ -391,7 +412,8 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
             return
         }
         guard let first = visibleSamples.first else { return }
-        let previous = selections[next] ?? first
+        let preferred = next == .activity ? visibleSamples.first { Example.all[$0].title == "Delivery run" } : nil
+        let previous = selections[next] ?? preferred ?? first
         sample = visibleSamples.contains(previous) ? previous : first
         loadExample()
     }
@@ -400,11 +422,19 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
         answer.isHidden = destination != .app
         pdf.isHidden = destination != .pdf
         map.isHidden = destination != .map
+        companion.isHidden = [.app, .pdf, .map].contains(destination)
+        if destination != .preview { discardPreview() }
         if !map.isHidden { map.display(document) }
+        if !companion.isHidden && !canExport {
+            companion.rootView = AnyView(Text(streaming || !document.pendingTools.isEmpty ? "Receiving answer…" : "Check the answer in the inspector."))
+        }
         if !streaming && liveError == nil && document.errors.isEmpty && document.toolFailures.isEmpty && document.pendingTools.isEmpty {
             issue.textColor = .secondaryLabelColor
             switch destination {
             case .app: issue.stringValue = notice ?? ""
+            case .event, .activity, .widget, .chart, .preview:
+                issue.stringValue = ""
+                if canExport && (destination != .preview || !dirty) { showDestination() }
             case .pdf:
                 issue.stringValue = Example.all[sample].attachment != nil && !liveAnswer
                     ? "The lease with the answer’s highlights. Hover a mark or open a note to read it."
@@ -416,7 +446,7 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
             }
             issue.toolTip = issue.stringValue
         }
-        if !pdf.isHidden && dirty {
+        if (!pdf.isHidden || destination == .preview) && dirty {
             do {
                 if let attachment = Example.all[sample].attachment, drafts[sample] == nil, !liveAnswer {
                     // Print the reviewed document, then mark the answer's quotes in it.
@@ -439,6 +469,7 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
                 dirty = false
             } catch { form = nil; pdf.document = nil; NSApp.presentError(error) }
             printMaps()
+            if destination == .preview && !snapshotting { showDestination() }
         }
         applyButton.isHidden = pdf.isHidden || (form?.fieldCount ?? 0) == 0
         applyButton.isEnabled = !streaming && document.pendingTools.isEmpty
@@ -449,7 +480,11 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
         guard document.hasMap, !snapshotting, !streaming, document.pendingTools.isEmpty, document.toolFailures.isEmpty else { return }
         snapshotting = true
         Task {
-            defer { snapshotting = false }
+            defer {
+                snapshotting = false
+                window.toolbar?.validateVisibleItems()
+                if destination == .preview { showDestination() }
+            }
             do {
                 let shown = sample
                 guard try await document.snapshotMaps() > 0, sample == shown else { return }

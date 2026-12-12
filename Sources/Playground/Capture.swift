@@ -37,6 +37,7 @@ extension Studio {
         }
     }
 
+    // Capture only this process’s window. Losing focus while waiting for MapKit does not change its identity.
     private func captureWindow(_ file: URL, exportPDF: Bool = false) async throws {
         guard let screen = window.screen else { throw CaptureFailure.missingWindow }
         let compact = destination == .app && !inspectorItem.isCollapsed
@@ -66,7 +67,10 @@ extension Studio {
             pdf.goToFirstPage(nil)
         }
         try await Task.sleep(for: .milliseconds(destination == .app ? 500 : 2300))
-        guard window.isKeyWindow else { throw CaptureFailure.inactive }
+        if destination == .map {
+            for _ in 0..<150 where !map.isFullyRendered { try await Task.sleep(for: .milliseconds(100)) }
+            guard map.isFullyRendered else { throw CaptureFailure.incompleteMap }
+        }
         let content = try await SCShareableContent.currentProcess
         guard let target = content.windows.first(where: { Int($0.windowID) == window.windowNumber }) else {
             throw CaptureFailure.missingWindow
@@ -77,12 +81,22 @@ extension Studio {
         config.ignoreShadowsSingleWindow = true
         config.width = Int(window.frame.width * screen.backingScaleFactor)
         config.height = Int(window.frame.height * screen.backingScaleFactor)
-        let image = try await SCScreenshotManager.captureImage(contentFilter: filter, configuration: config)
+        let image: CGImage
+        do {
+            image = try await SCScreenshotManager.captureImage(contentFilter: filter, configuration: config)
+        } catch let error as NSError where error.domain == "com.apple.ScreenCaptureKit.SCStreamErrorDomain" && error.code == -3811 {
+            NSLog("Capture failed for %@, retrying after a pause: %@", file.lastPathComponent, error.localizedDescription)
+            try await Task.sleep(for: .seconds(1))
+            image = try await SCScreenshotManager.captureImage(contentFilter: filter, configuration: config)
+        }
+        guard image.width == config.width, image.height == config.height, window.frame.height >= 600 else {
+            throw CaptureFailure.unexpectedSize
+        }
         guard let bytes = NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:]) else {
             throw CocoaError(.fileWriteUnknown)
         }
         try bytes.write(to: file, options: .atomic)
     }
 
-    enum CaptureFailure: Error { case inactive, missingWindow, missingExample }
+    enum CaptureFailure: Error { case missingWindow, missingExample, unexpectedSize, incompleteMap }
 }
