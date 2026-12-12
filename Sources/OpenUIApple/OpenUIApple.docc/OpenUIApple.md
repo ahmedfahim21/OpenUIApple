@@ -26,9 +26,9 @@ The document belongs to your app. You decide where to display it, which data to 
 
 ## Choose a starting point
 
-- Explore an answer. Open <doc:Examples> to try 16 everyday requests, such as an invoice with a PAID stamp, a lease review or a delivery run with drive times, with the programs and native controls they produce. The sample Mac app replays saved responses without credentials.
+- Explore an answer. Open <doc:Examples> to try 16 everyday requests, such as an invoice with a PAID stamp, a lease review or a delivery run with drive times, with the programs and native controls they produce. The sample Mac app replays saved responses without credentials, or switches to Live to generate each one with your model.
 - Build a view. Follow <doc:GettingStarted> to install the package and show an interactive checklist in AppKit or SwiftUI.
-- Connect a model. Use <doc:Components> to choose the right signatures, then follow <doc:Streaming> to deliver text and preserve edits.
+- Connect a model. Stream with ``ChatCompletions`` from OpenUI Cloud or any OpenAI-compatible endpoint, use <doc:Components> to choose the right signatures, then follow <doc:Streaming> to deliver text and preserve edits.
 
 ## Conformance
 

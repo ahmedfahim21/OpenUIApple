@@ -2,26 +2,37 @@
 
 # OpenUI Apple
 
-A Swift package for rendering streamed OpenUI Lang in macOS apps. Bind AppKit controls, MapKit pins and editable PDFKit forms to one document.
+A Swift package for rendering streamed OpenUI Lang in macOS apps. Bind AppKit controls, Swift Charts, MapKit routes and editable PDFKit forms to one document, and stream it from OpenUI Cloud or any OpenAI-compatible model.
 
 [Developer guide](https://ahmedfahim21.github.io/OpenUIApple/) · [42 components](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/components/) · [16 examples](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/examples/) · [MIT](LICENSE)
 
 “What if we stay another night in Kyoto?” A model can return a budget with a stepper for nights and a switch for the rail pass. Change either and the total updates locally. Ask for a walking tour and Apple Maps plans the real route. Ask about a lease and the PDF comes back with its risky clauses highlighted. Your app chooses which tools the model can use.
+
+![OpenUI Apple playground](Sources/OpenUIApple/OpenUIApple.docc/Resources/StudioMac.png)
+
+Try it in a minute, no key needed:
+
+```sh
+git clone https://github.com/ahmedfahim21/OpenUIApple.git && cd OpenUIApple && swift run Playground
+```
 
 ## Why AppKit, PDFKit and MapKit
 
 OpenUI already renders in SwiftUI. This package targets the Mac frameworks those renderers leave out:
 
 - AppKit and Swift Charts: real `NSStackView`, `NSTableView`, `NSDatePicker`, radio groups, a signature pad and grouped form rows, plus bar, line, area and pie charts, embeddable in any AppKit window or SwiftUI view.
-- Live models: `ChatCompletions` streams from OpenUI Cloud or any OpenAI-compatible endpoint straight into `document.consume`, and `document.cloudPrompt` carries the library to OpenUI Cloud so it can check and repair answers as they stream.
 - PDFKit: the same answer becomes a fillable PDF with radio buttons, multi-line fields and a signature field, or the drawn signature as ink. Charts print as vector graphics, Stamp and Watermark mark the pages, and edits in a `PDFView` flow back with `form.apply()`. `document.annotate(pdf)` highlights quoted clauses in a PDF the person already has.
 - MapKit: `AppleTool.maps()` lets the model name places instead of guessing coordinates. Routes follow Apple Maps directions with real drive or walk times, `nearby` finds points of interest, Area shades a radius, LookAround shows the street, and `snapshotMaps()` prints the map into the PDF.
 
 One `AppleDocument` drives all three, so an edit made in the PDF updates the AppKit totals and the map.
 
+## Stream from a model
+
+`ChatCompletions` streams an answer straight into `document.consume`, from OpenUI Cloud or any OpenAI-compatible endpoint. With OpenUI Cloud, send `document.cloudPrompt`: it carries this library so Cloud can check and repair the answer as it streams. Failures throw `ModelError` with the provider's message, and whatever arrived stays on screen. The playground has been run end to end with Claude Opus 5.5 through Anthropic's OpenAI-compatible endpoint and with Sarvam's `glm5.3-flash`. The [guide](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/gettingstarted/#Stream-from-a-model) shows the code, including how to keep keys on your server.
+
 ## Spec coverage
 
-The test suite runs the OpenUI Lang 1.0 conformance fixtures through the real renderer: 58 of 59 program cases, and 12 of 12 interaction cases clicked and typed into AppKit controls. The remaining case fails in the reference Swift parser and is tracked as a known issue. Incremental edits (`applyPatch`), spec-shaped host events with form state, custom actions and validation rules are all supported.
+The test suite runs the OpenUI Lang 1.0 conformance fixtures through the real renderer: 58 of 59 program cases, and 12 of 12 interaction cases clicked and typed into AppKit controls. The remaining case fails in the reference Swift parser and is tracked as a known issue. Incremental edits (`applyPatch`), spec-shaped host events with form state, custom actions and validation rules are all supported. Run `swift test --filter ConformanceTests` to reproduce the count.
 
 ## Install with Swift Package Manager
 
@@ -89,17 +100,11 @@ For a network stream, pass decoded text chunks to `document.consume(_:)`. The [g
 
 ## Where it runs
 
-The renderer targets macOS 14+. Open the exported registration PDF in Safari on iPhone or iPad. See the [device guide](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/#Where-the-answer-can-go).
+The renderer targets macOS 14+. The answers travel further: open the exported [sign-up PDF](docs/signup.pdf) in Safari on iPhone or iPad, no app needed. See the [device guide](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/#Where-the-answer-can-go).
 
 ## Optional Mac playground
 
-The sample app lets you inspect source, state and diagnostics alongside the rendered result. It replays local examples without a key, and streams from a real model when you give it one. Map tiles require internet access.
-
-```sh
-git clone https://github.com/ahmedfahim21/OpenUIApple.git
-cd OpenUIApple
-swift run Playground
-```
+The sample app lets you inspect source, state and diagnostics alongside the rendered result. It replays local examples without a key (`swift run Playground`), and streams from a real model when you give it one. Map tiles require internet access.
 
 Choose a tab to browse its examples. Press Command-I to inspect the request and program or Command-R to replay the stream.
 
@@ -123,8 +128,6 @@ OPENAI_BASE_URL=http://localhost:11434/v1 OPENAI_MODEL=llama3.2 swift run Playgr
 ```
 
 Settings win over the environment once you edit them. `OPENUI_MODEL` picks the Cloud model (default `openai/gpt-5.5`), and `THESYS_API_BASE_URL` points at another Gateway origin (default `https://api.thesys.dev`; the API lives under `/v1`). `--ask "Split a 96 dollar dinner three ways"` starts in Live with that request, and `--example "Lease review" --ask ""` generates one example live. `--example` alone opens an example in Saved. Without a model, Live opens Settings and says what is missing. A refused key or a cut-off answer is shown in red, never replaced by the saved answer.
-
-![OpenUI Apple playground](Sources/OpenUIApple/OpenUIApple.docc/Resources/StudioMac.png)
 
 ## Use the docs with a coding agent
 
