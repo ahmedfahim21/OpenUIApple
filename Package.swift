@@ -13,6 +13,7 @@ let package = Package(
     targets: [
         .target(name: "OpenUIAppleWidgets"),
         .target(name: "OpenUIApple", dependencies: ["OpenUIAppleWidgets", .product(name: "OpenUILang", package: "openui")]),
+        .executableTarget(name: "DeliveryBoard", dependencies: ["OpenUIApple"], path: "Examples/Delivery/Mac"),
         .executableTarget(name: "Playground", dependencies: ["OpenUIApple", "OpenUIAppleWidgets"], resources: [.copy("openui-apple.svg")]),
         .testTarget(name: "OpenUIAppleTests", dependencies: ["OpenUIApple", "OpenUIAppleWidgets"], resources: [.copy("Fixtures")])
     ],
