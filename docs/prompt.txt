@@ -10,6 +10,7 @@ Card(children: Component[]) — Vertical card
 Form(children: Component[]) — Stack of editable controls
 Row(children: Component[]) — Equal-width horizontal group
 Column(children: Component[]) — Vertical group
+SoundHeader(text: string, label: string) — Audio title and subtitle
 Heading(text: string) — Title and PDF bookmark
 Text(text: string) — Selectable paragraph
 Divider() — Section separator

@@ -44,4 +44,4 @@ clear = Button("Reset", @Reset($count))
 
 ## Diagnose incomplete answers
 
-Inspect ``AppleDocument/errors`` after the final chunk. Check unresolved references, field types and table widths. The renderer limits each tree to 512 leaf controls and 1,024 total nodes. Remote queries and mutations are unsupported. By default only local @Set and @Reset plans run. Register a host handler to receive @OpenUrl and @ToAssistant events.
+Inspect ``AppleDocument/errors`` after the final chunk. Check unresolved references, field types and table widths. The renderer limits each tree to 512 leaf controls and 1,024 total nodes. Register typed query and mutation handlers with ``AppleTool``. Inspect pendingTools and toolFailures, and call retryQueries() to retry reads. Writes require a new press. By default only local @Set and @Reset plans run. Register a host handler to receive @OpenUrl and @ToAssistant events.

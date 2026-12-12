@@ -1,7 +1,11 @@
 # OpenUI Apple
-> Swift Package Manager library for macOS 14 and later. Version 0.2.0. Swift 6.4.
+> Swift Package Manager library for macOS 14 and later. Development branch main. Swift 6.4.
 ## Documentation
-- [OpenUI Apple](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/): Stream OpenUI Lang into native Mac controls, interactive maps and fillable PDF documents.
+- [OpenUI Apple](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/): A Swift package for rendering streamed OpenUI Lang in macOS apps with AppKit, MapKit and PDFKit.
+- [AnswerForm](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answerform/): An editable PDFKit preview tied to the answer that created it.
+- [apply()](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answerform/apply()/): Validate edits and update all changed bindings together. End active PDF editing first.
+- [fieldCount](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answerform/fieldcount/): Number of controls that can send changes back to the answer.
+- [pdf](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answerform/pdf/): Display this document in a PDFView.
 - [AnswerMap](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answermap/): A MapKit view showing all valid pins in an answer.
 - [display(_:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answermap/display(_:)/): Frames new locations and preserves the camera when the pins stay unchanged.
 - [mapView(_:rendererFor:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answermap/mapview(_:rendererfor:)/): Draws ordered route stops as a line, without requesting driving directions.
@@ -18,16 +22,27 @@
 - [hasMap](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/hasmap/): Whether at least one valid geographic pin is available for AnswerMap.
 - [init()](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/init()/): Compiles the component library and prepares an empty stream. Throws if the schema is invalid.
 - [init(components:onAction:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/init(components:onaction:)/): Registers typed native components and opts into host events.
+- [init(components:tools:onAction:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/init(components:tools:onaction:)/): Creates a document with allowlisted query and mutation handlers.
+- [makeForm()](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/makeform()/): Creates a live preview. Call apply() to commit PDF edits.
 - [nodes](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/nodes/): Visible leaf identifiers and component names in display order.
 - [onChange](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/onchange/): Called after a stream update, reset or local edit.
 - [pdf()](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/pdf()/): Creates a paginated, editable PDF snapshot of the current answer.
+- [pendingTools](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/pendingtools/): Statement identifiers currently waiting for a query or mutation.
 - [prompt](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/prompt/): The built-in prompt extended with registered component names and host action permissions.
 - [push(_:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/push(_:)/): Appends decoded text and evaluates available components.
 - [reset()](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/reset()/): Discards the program, all edits and diagnostics, then notifies the view.
+- [retryQueries()](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/retryqueries()/): Retries failed reads only. A failed write always needs another button press.
 - [specJSON](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/specjson/): An ordered library specification to share with your backend. Preserves positional argument order.
 - [state](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/state/): Current bindings and local fields as JSON-formatted strings keyed by variable name or field ID.
-- [Component reference](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/components/): Use these 25 signatures in your OpenUI Lang program. Arguments are positional.
-- [Explore the playground](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/examples/): Run seven examples in AppKit, then inspect their data and export the result.
+- [toolFailures](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/toolfailures/): Failures by statement identifier. A failed query stays failed until explicitly retried or its input changes.
+- [AppleTool](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appletool/): A host-provided operation with typed JSON input and output.
+- [init(_:kind:description:perform:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appletool/init(_:kind:description:perform:)/): Wraps an asynchronous host operation. The description should include its argument shape.
+- [AppleTool.Kind](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appletool/kind/): Whether an operation may run automatically or needs an explicit action.
+- [init(rawValue:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appletool/kind/init(rawvalue:)/): Inherited from RawRepresentable.init(rawValue:).
+- [AppleTool.Kind.mutation](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appletool/kind/mutation/): 
+- [AppleTool.Kind.query](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appletool/kind/query/): 
+- [Component reference](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/components/): Use these 26 signatures in your OpenUI Lang program. Arguments are positional.
+- [Explore the playground](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/examples/): Run eight examples in AppKit, then inspect their data and export the result.
 - [HostAction](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/hostaction/): An action request that the embedding app can review after a button press.
 - [HostAction.continueConversation(message:contextJSON:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/hostaction/continueconversation(message:contextjson:)/): A follow-up request with optional context serialized as JSON.
 - [HostAction.openURL(_:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/hostaction/openurl(_:)/): An HTTPS URL with a host. Check your domain allowlist before opening it.

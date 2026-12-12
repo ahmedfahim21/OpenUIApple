@@ -1,6 +1,6 @@
 # Component reference
 
-Use these 25 signatures in your OpenUI Lang program. Arguments are positional.
+Use these 26 signatures in your OpenUI Lang program. Arguments are positional.
 
 ## Card
 
@@ -32,6 +32,14 @@ Vertical group.
 
 ```
 Column(children: Component[])
+```
+
+## SoundHeader
+
+Audio title and subtitle.
+
+```
+SoundHeader(text: string, label: string)
 ```
 
 ## Heading

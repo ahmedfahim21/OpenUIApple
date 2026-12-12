@@ -1,6 +1,6 @@
 # ``OpenUIApple``
 
-Stream OpenUI Lang into native Mac controls, interactive maps and fillable PDF documents.
+A Swift package for rendering streamed OpenUI Lang in macOS apps with AppKit, MapKit and PDFKit.
 
 @Metadata {
     @DisplayName("OpenUI Apple")
@@ -8,13 +8,13 @@ Stream OpenUI Lang into native Mac controls, interactive maps and fillable PDF d
 
 ## Overview
 
-Build a live answer from a stream of text. As the answer arrives, a person can adjust a slider or fill in a form without losing their changes.
+A visitor can start typing a name while the rest of a registration form streams in. They can review the form in PDFKit, apply a correction to the live summary and send a copy that someone else can edit in Preview.
 
-@Image(source: "Studio.png", alt: "The Mac playground showing a music dashboard, source editor and live state inspector.")
+An ``AppleDocument`` holds the incoming OpenUI Lang program and the visitor’s edits. Your Mac app can show it in an ``AnswerView``, draw its locations in an ``AnswerMap`` or call ``AppleDocument/pdf()`` to create a fillable copy. Each uses the same values. You only request the answer once.
 
 ## Install with Swift Package Manager
 
-In Xcode, choose File → Add Package Dependencies, paste the repository URL and select version 0.2.0. Add the OpenUIApple product to your app target. Use macOS 14 or later and Swift 6.4 with Xcode 27.
+In Xcode, choose File → Add Package Dependencies, paste the repository URL and select the main branch. Add the OpenUIApple product to your app target. Use macOS 14 or later and Swift 6.4 with Xcode 27.
 
 ```
 https://github.com/ahmedfahim21/OpenUIApple.git
@@ -23,28 +23,16 @@ https://github.com/ahmedfahim21/OpenUIApple.git
 For a package, add the following entries to the dependencies of your package and target respectively.
 
 ```swift
-.package(url: "https://github.com/ahmedfahim21/OpenUIApple.git", from: "0.2.0")
+.package(url: "https://github.com/ahmedfahim21/OpenUIApple.git", branch: "main")
 ```
 
 ```swift
 .product(name: "OpenUIApple", package: "OpenUIApple")
 ```
 
-## Try it on your Mac
-
-```sh
-git clone https://github.com/ahmedfahim21/OpenUIApple.git
-cd OpenUIApple
-swift run Playground
-```
-
-Choose Studio metrics and switch from Week to Month. Drag the slider and watch the gauge update. Press Replay to stream the example again. Use the inspector button to hide the source and expand the preview.
-
-The playground streams local example programs. No model key is required. Map tiles need an internet connection.
-
 ## Render your first answer
 
-Keep a document and a view alive together. Forward each new text chunk to ``AppleDocument/push(_:)``, including newlines between statements. Call ``AppleDocument/finish()`` at the end.
+Set `AnswerController()` as your window’s content view controller, or embed it in SwiftUI using the next example. Keep a document and a view alive together. Forward each new text chunk to ``AppleDocument/push(_:)``, including newlines between statements. Call ``AppleDocument/finish()`` at the end.
 
 ```swift
 import AppKit
@@ -78,6 +66,65 @@ final class AnswerController: NSViewController {
 
 For an asynchronous transport, pass decoded chunks to ``AppleDocument/consume(_:)``. Use ``AppleCatalog/prompt`` to describe supported components to your model. Keep credentials on your server.
 
+## Use the same answer in a SwiftUI window
+
+Keep your window, navigation and commands in SwiftUI. Wrap the controller above where the answer belongs, such as the detail pane of a `NavigationSplitView`. SwiftUI keeps the controller alive while the pane retains its identity.
+
+```swift
+import SwiftUI
+
+struct AnswerPane: NSViewControllerRepresentable {
+    func makeNSViewController(context: Context) -> AnswerController {
+        AnswerController()
+    }
+
+    func updateNSViewController(_ controller: AnswerController, context: Context) {
+        // The controller subscribes to document changes in viewDidLoad.
+    }
+}
+```
+
+## Review changes in PDFKit
+
+Open Registration form in the playground and switch to PDFKit. Change Kai to Mira and choose Apply Changes. The AppKit form and its summary now show Mira. Clear the name in the PDF and try again. Validation keeps the previous answer intact.
+
+Keep the ``AnswerForm`` alongside your `PDFView`. Commit active typing before calling ``AnswerForm/apply()``. Changed fields update together, so a dependent query sees the final values. A stale preview cannot overwrite a newer answer.
+
+```swift
+import PDFKit
+
+@MainActor
+func preview(_ document: AppleDocument, in view: PDFView) throws -> AnswerForm {
+    let form = try document.makeForm()
+    view.document = form.pdf
+    return form
+}
+
+@MainActor
+func applyChanges(_ form: AnswerForm, in view: PDFView) throws {
+    guard view.window?.makeFirstResponder(nil) == true else { return }
+    try form.apply()
+}
+```
+
+## Take a form into Preview
+
+In <doc:Examples>, try Registration form. Choose Saturday, check Bring a guest and export the PDF. Open it in Preview and change the name. The exported fields are independent of the live window.
+
+Call this function from your save command with the controller’s current document and the URL the person chose.
+
+```swift
+import PDFKit
+
+@MainActor
+func saveForm(_ document: AppleDocument, to url: URL) throws {
+    let pdf = try document.pdf()
+    guard pdf.write(to: url) else { throw CocoaError(.fileWriteUnknown) }
+}
+```
+
+Text inputs, checkboxes and selections remain editable. Charts and tables become text, map pins become coordinates and action buttons stay in the app. [Open the sample registration PDF](https://ahmedfahim21.github.io/OpenUIApple/registration.pdf).
+
 ## Connect a backend
 
 Use the [component spec](https://ahmedfahim21.github.io/OpenUIApple/openui-spec.json) with the official TypeScript prompt generator, or use the [model prompt](https://ahmedfahim21.github.io/OpenUIApple/prompt.txt) directly. Export ``AppleDocument/specJSON`` instead when you register custom components. Keep the order of the properties intact.
@@ -92,7 +139,7 @@ const systemPrompt = generateSystemPrompt({ library });
 
 ## Choose which actions to handle
 
-Buttons can update the local store with `@Set` and `@Reset`. To request a follow-up or open a link, register a handler. Your app decides whether to act on the request. No link opens automatically. Use an allowlist before presenting URLs. Remote tool execution is unsupported.
+Buttons can update the local store with `@Set` and `@Reset`. To request a follow-up or open a link, register a handler. Your app decides whether to act on the request. No link opens automatically. Use an allowlist before presenting URLs. Only explicitly registered tools can execute.
 
 ```swift
 let model = try AppleDocument(components: []) { event in
@@ -105,7 +152,37 @@ let model = try AppleDocument(components: []) { event in
 }
 ```
 
+## Connect data and actions
+
+Register typed operations using ``AppleTool``. A query runs after the stream finishes, then again when its inputs change. The host decides how to contact a service. The playground’s Print quote example uses in-memory handlers.
+
+A mutation needs an explicit button press. Use `@Run` with a named mutation. Later steps wait for success. The renderer never automatically retries a write. Authorize every request in the host and confirm any irreversible operation. Cancelling the document cannot undo a completed server operation.
+
+Read ``AppleDocument/pendingTools`` to show progress and ``AppleDocument/toolFailures`` to offer retry. A document accepts up to 32 tool statements. Refresh intervals are bounded to one second through one day. Reset cancels outstanding work.
+
+## Optional playground
+
+The repository includes a standalone Mac app with eight examples. Only the OpenUIApple library belongs in your target.
+
+@Image(source: "Studio.png", alt: "The Mac playground showing podcast metrics for the selected week.")
+
+```sh
+git clone https://github.com/ahmedfahim21/OpenUIApple.git
+cd OpenUIApple
+swift run Playground
+```
+
+Choose Studio metrics and switch from Week to Month. Drag the slider and watch the gauge update. Press Replay to stream the example again. Press Command-I to inspect the source and live state.
+
+The playground streams local example programs. No model key is required. Map tiles need an internet connection.
+
 ## Topics
+
+### Work with tools
+
+- ``AppleTool``
+- ``AppleDocument/init(components:tools:onAction:)``
+- ``AppleDocument/retryQueries()``
 
 ### Build an interface
 
@@ -127,3 +204,5 @@ let model = try AppleDocument(components: []) { event in
 - ``AnswerView``
 - ``AnswerMap``
 - ``AppleDocument/pdf()``
+- ``AppleDocument/makeForm()``
+- ``AnswerForm``

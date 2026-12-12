@@ -1,14 +1,74 @@
 # OpenUI Apple
 
-Render streamed OpenUI Lang in a macOS app. The package uses the official OpenUILang 1.3.0 parser and evaluator. AppKit draws the controls, MapKit displays pins and PDFKit creates editable documents.
+A Swift package for rendering streamed OpenUI Lang in macOS apps. Bind AppKit controls, MapKit pins and editable PDFKit forms to one document.
 
-[Developer guide](https://ahmedfahim21.github.io/OpenUIApple/) · [Examples](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/examples/) · [Sample PDF](docs/registration.pdf)
+[Developer guide](https://ahmedfahim21.github.io/OpenUIApple/) · [26 components](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/components/) · [Eight examples](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/examples/) · [MIT](LICENSE)
 
-![OpenUI Apple playground](Sources/OpenUIApple/OpenUIApple.docc/Resources/Studio.png)
+## Install with Swift Package Manager
 
-## Run the playground
+Requires macOS 14 or later and a Swift 6.4 toolchain. In Xcode 27 choose File → Add Package Dependencies, paste the URL and select the `main` branch. Link the `OpenUIApple` library to your target. The optional Playground executable stays separate.
 
-Use macOS 14 or later and Xcode 27 with Swift 6.4. The first build downloads Swift packages. No model or key is required.
+```
+https://github.com/ahmedfahim21/OpenUIApple.git
+```
+
+In `Package.swift`, add this to the package dependencies.
+
+```swift
+.package(url: "https://github.com/ahmedfahim21/OpenUIApple.git", branch: "main")
+```
+
+Add the library to your target dependencies and commit your app’s `Package.resolved` to keep builds reproducible.
+
+```swift
+.product(name: "OpenUIApple", package: "OpenUIApple")
+```
+
+## Render a streamed answer
+
+Keep the controller alive in your window. The example uses three local chunks, so you can try it without a model or API key.
+
+```swift
+import AppKit
+import OpenUIApple
+
+@MainActor
+final class AnswerController: NSViewController {
+    private let answer = AnswerView()
+    private var document: AppleDocument?
+
+    override func loadView() { view = answer }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        do {
+            let model = try AppleDocument()
+            document = model
+            model.onChange = { [weak self, weak model] in
+                guard let self, let model else { return }
+                self.answer.display(model)
+            }
+            model.push("root = Card([title, task])\n")
+            model.push("title = Heading(\"Before you leave\")\n")
+            model.push("task = Checkbox(\"Pack charger\", false)")
+            model.finish()
+            for error in model.errors { NSLog("%@", error) }
+        } catch { NSApp.presentError(error) }
+    }
+}
+```
+
+For a network stream, pass decoded text chunks to `document.consume(_:)`. The [guide](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/) shows how to embed this controller in SwiftUI, handle errors and register typed queries and mutations.
+
+## Work with the same answer across views
+
+- Keep edits while the rest of a form streams in. The library uses the official OpenUILang parser and evaluator.
+- Show a document’s locations in `AnswerMap` without asking the model for another response.
+- Create `let form = try document.makeForm()` and display `form.pdf` in PDFKit. Call `form.apply()` to validate edits and update dependent values together. Export an independent [fillable PDF](docs/registration.pdf) with `try document.pdf()`.
+
+## Optional Mac playground
+
+The sample app lets you inspect source, state and diagnostics alongside the rendered result. It runs local examples. Map tiles require internet access.
 
 ```sh
 git clone https://github.com/ahmedfahim21/OpenUIApple.git
@@ -16,32 +76,10 @@ cd OpenUIApple
 swift run Playground
 ```
 
-Choose Trip checklist and press Replay. Toggle a checkbox as the remaining components arrive. Try the Registration form in PDFKit or Walking tour in MapKit. Map tiles need internet access.
+Choose Trip checklist and press Replay. Toggle a checkbox as the remaining components arrive. In Registration form, switch to PDFKit, edit a name and choose Apply Changes. The AppKit summary updates with the new name. Open Walking tour in MapKit to explore the stops. Map tiles need internet access.
 
-## Add to an app
-
-Add this package URL to Xcode at version 0.2.0 and link OpenUIApple. Keep the document alive for the lifetime of the view.
-
-```swift
-import OpenUIApple
-
-@MainActor
-func example() throws -> (AppleDocument, AnswerView) {
-    let model = try AppleDocument()
-    let view = AnswerView()
-    model.onChange = { [weak model, weak view] in
-        if let model { view?.display(model) }
-    }
-    model.push("root = Card([title, task])\n")
-    model.push("title = Heading(\"Packing\")\n")
-    model.push("task = Checkbox(\"Charger\", false)")
-    model.finish()
-    return (model, view)
-}
-```
-
-Call `push` with incremental text and inspect `errors` after `finish`. The package supports the 25 components in the [reference](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/components/) plus typed native extensions, validated fields and opt-in host events. It does not run remote tools. PDF export preserves form fields and prints data from maps, tables and charts as text.
+![OpenUI Apple playground](Sources/OpenUIApple/OpenUIApple.docc/Resources/Studio.png)
 
 ## Verify
 
-Run `swift test` for parser, control and PDF checks. Run `swift run Playground --examples` on a Mac with a graphical session to replay every sample and regenerate the gallery in `.build/gallery`. Run `bash scripts/docs.sh` with Xcode 27 and Node 22.15+ to build the DocC site and assistant indexes.
+Run `bash scripts/check.sh` to build in release mode, test the renderer and type-check the guide against the locked dependencies. Run `swift test` for a shorter feedback loop. Run `swift run Playground --examples` on a Mac with a graphical session to replay every sample and regenerate the gallery in `.build/gallery`. Run `bash scripts/docs.sh` with Xcode 27 and Node 22.15+ to build the DocC site and assistant indexes.

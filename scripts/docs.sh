@@ -3,7 +3,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 catalog=Sources/OpenUIApple/OpenUIApple.docc
 swift run Playground --examples
-cp .build/gallery/example-{0,1,2,3,4,6}.png "$catalog/Resources/"
+cp .build/gallery/example-{0,1,2,3,4,6,7}.png "$catalog/Resources/"
 node --experimental-strip-types scripts/guides.mts
 swift package dump-symbol-graph --skip-synthesized-members
 mkdir -p .build/graphs
