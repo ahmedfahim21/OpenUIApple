@@ -3,12 +3,12 @@ import OpenUILang
 
 enum Layout {
     case leaf(Block)
-    case group(String, String, [Layout])
+    case group(String, String, [Layout], spacing: CGFloat)
 
     var key: String {
         switch self {
         case .leaf(let block): return block.id + "/" + block.type
-        case .group(let path, let type, _): return path + "/" + type
+        case .group(let path, let type, _, _): return path + "/" + type
         }
     }
 }
@@ -356,7 +356,7 @@ public final class AppleDocument {
         visited = 0
         layout = []
         if let root, let element = visit(root, path: "root") {
-            if case .group(_, let type, let children) = element, type != "Row" {
+            if case .group(_, let type, let children, _) = element, ["Card", "Form", "Column"].contains(type) {
                 layout = children
             } else { layout = [element] }
         }
@@ -377,15 +377,35 @@ public final class AppleDocument {
             }
             return nil
         }
-        if ["Card", "Form", "Row", "Column"].contains(node.typeName) {
+        if ["Card", "Form", "Row", "Column", "Stack", "Buttons"].contains(node.typeName) {
+            let buttons = node.typeName == "Buttons"
+            let childKey = buttons ? "buttons" : "children"
+            var kind = node.typeName
+            var spacing: CGFloat = 14
+            if buttons || kind == "Stack" {
+                let direction = node.props["direction"]?.text ?? ""
+                if !streaming && !["", "row", "column"].contains(direction) {
+                    errors.append("Expected row or column at " + path)
+                }
+                kind = direction == "row" || (buttons && direction.isEmpty) ? "Row" : "VerticalStack"
+                let gaps: [String: CGFloat] = ["none": 0, "xs": 4, "s": 8, "m": 14, "l": 20, "xl": 28, "2xl": 36]
+                if let gap = node.props["gap"]?.text, !gap.isEmpty {
+                    if let points = gaps[gap] { spacing = points }
+                    else if !streaming { errors.append("Invalid Stack gap at " + path) }
+                }
+            }
             var children: [Layout] = []
-            for (i, child) in (node.props["children"] ?? .null).array.enumerated() {
+            for (i, child) in (node.props[childKey] ?? .null).array.enumerated() {
                 if visited > 1024 { break }
                 if case .element(let nested) = child.kind {
+                    if buttons && nested.typeName != "Button" {
+                        if !streaming { errors.append("Expected Button at " + path) }
+                        continue
+                    }
                     if let item = visit(nested, path: "\(path).\(i)") { children.append(item) }
                 } else if !streaming { errors.append("Expected a component at \(path).\(i)") }
             }
-            return .group(path, node.typeName, children)
+            return .group(path, kind, children, spacing: spacing)
         }
         let id = path + ":" + (node.statementId ?? node.typeName)
         let raw = node.props["value"] ?? .null

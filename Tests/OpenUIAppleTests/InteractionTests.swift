@@ -132,3 +132,29 @@ struct InteractionTests {
         }
     }
 }
+
+extension InteractionTests {
+    @Test func commonStackStreamsAndKeepsControls() throws {
+        let doc = try AppleDocument()
+        let view = AnswerView()
+        doc.onChange = { view.display(doc) }
+        defer { doc.onChange = nil }
+        doc.push("$n = 1\nroot = Stack([body, actions], \"column\", \"s\")\n")
+        doc.push("body = TextContent(\"Hello\", \"large\")\n")
+        let label = try #require(control(NSTextField.self, in: view))
+        #expect(label.stringValue == "Hello" && label.font?.pointSize == 18)
+        doc.push("actions = Buttons([Button(\"Add\", @Set($n, $n + 1))], \"row\")")
+        doc.finish()
+        #expect(doc.errors.isEmpty)
+        #expect(control(NSTextField.self, in: view) === label)
+        let group = try #require(view.stack.arrangedSubviews.first as? NSStackView)
+        #expect(group.orientation == .vertical && group.spacing == 8)
+        let buttons = try #require(group.arrangedSubviews.last as? NSStackView)
+        #expect(buttons.orientation == .horizontal)
+        let add = try #require(control(NSButton.self, in: buttons))
+        add.performClick(nil)
+        #expect(doc.state == ["$n":"2"])
+        let invalid = try load(#"root = Stack([Buttons([Text("Oops")])], "diagonal", "huge")"#)
+        #expect(invalid.errors.count == 3)
+    }
+}

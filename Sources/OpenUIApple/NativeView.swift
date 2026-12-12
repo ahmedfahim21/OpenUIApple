@@ -16,7 +16,7 @@ private final class TopStack: NSStackView { override var isFlipped: Bool { true 
 ///
 /// Call ``display(_:)`` in ``AppleDocument/onChange``. The view preserves controls as later statements arrive.
 ///
-/// ![Trip checklist with editable checkboxes and progress.](example-2.png)
+/// See <doc:Examples> for a travel budget with bound controls and a live total.
 @MainActor
 public final class AnswerView: NSScrollView {
     let stack: NSStackView = TopStack()
@@ -66,12 +66,12 @@ public final class AnswerView: NSScrollView {
                         native.update(block)
                         row = native
                     }
-                case .group(_, let type, let children):
+                case .group(_, let type, let children, let spacing):
                     let group = rows[node.key] as? NSStackView ?? (type == "Card" || type == "Form" ? Surface() : NSStackView())
                     group.orientation = type == "Row" ? .horizontal : .vertical
                     group.distribution = type == "Row" ? .fillEqually : .fill
                     group.alignment = type == "Row" ? .centerY : .leading
-                    group.spacing = 14
+                    group.spacing = spacing
                     if type == "Card" || type == "Form" {
                         group.edgeInsets = NSEdgeInsets(top: 18, left: 20, bottom: 18, right: 20)
                     }
@@ -307,6 +307,10 @@ private final class NativeRow: NSStackView, NSTextFieldDelegate {
     func update(_ item: Block) {
         block = item
         (control as? NSControl)?.setAccessibilityLabel(item.label.isEmpty ? nil : item.label)
+        if item.type == "TextContent" {
+            let size = item["size"].text
+            caption.font = .systemFont(ofSize: size.hasPrefix("small") ? 12 : size.hasPrefix("large") ? 18 : 14)
+        }
         switch control {
         case let header as SoundHeader: header.update(item)
         case let chart as Plot:

@@ -45,6 +45,9 @@ public enum AppleCatalog {
         let toggle = ("value","$binding<boolean>"), amount = ("value","$binding<number>")
         let min = ("min","number"), max = ("max","number"), pins = ("pins","[string,number,number][]")
         return [
+            Component("Stack", "Native row or column with optional gap from none through 2xl", children, ("direction","string"), ("gap","string")),
+            Component("Buttons", "Button group, row by default", ("buttons","Button[]"), ("direction","string")),
+            Component("TextContent", "Selectable plain text with small, default or large sizing", text, ("size","string")),
             Component("Card", "Vertical card", children),
             Component("Form", "Stack of editable controls", children),
             Component("Row", "Equal-width horizontal group", children),
@@ -64,7 +67,7 @@ public enum AppleCatalog {
             Component("Segmented", "Short exclusive choices", label, strings, selection),
             Component("Slider", "Continuous numeric range", label, min, max, amount),
             Component("Stepper", "Increment a number by one", label, min, max, amount),
-            Component("Button", "Local @Set or @Reset", label, ("action","ActionExpression")),
+            Component("Button", "Action permitted by the host", label, ("action","ActionExpression")),
             Component("Progress", "Percentage from 0 to 100", ("value","number")),
             Component("BarChart", "Nonnegative bars", ("labels","string[]"), ("values","number[]")),
             Component("Gauge", "Circular percentage from 0 to 100", label, ("value","number")),
