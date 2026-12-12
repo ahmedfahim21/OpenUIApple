@@ -1,64 +1,85 @@
 import AppKit
 import OpenUIApple
 
-final class StudioBackground: NSView {
-    override func draw(_ dirtyRect: NSRect) {
-        NSColor.windowBackgroundColor.setFill()
-        bounds.fill()
-    }
-}
-
 final class Canvas: NSView {
     override func draw(_ dirtyRect: NSRect) {
-        NSGradient(colors: [.systemIndigo.withAlphaComponent(0.34), .systemTeal.withAlphaComponent(0.16),
-                            .systemBlue.withAlphaComponent(0.22)])?.draw(in: bounds, angle: 32)
+        NSColor.windowBackgroundColor.setFill()
+        dirtyRect.fill()
     }
 }
 
-extension Studio {
-    func browser() -> NSStackView {
-        let side = NSStackView()
-        side.orientation = .vertical
-        side.alignment = .leading
-        side.spacing = 8
-        let title = NSTextField(labelWithString: "  Examples")
-        title.font = .systemFont(ofSize: 13)
-        title.textColor = .secondaryLabelColor
-        side.addArrangedSubview(title)
-        side.setCustomSpacing(18, after: title)
-        let icons = ["waveform", "airplane", "checklist", "person.text.rectangle", "chart.bar", "map", "rectangle.on.rectangle"]
-        for (i, sample) in Example.all.enumerated() {
-            let button = NSButton(title: "  " + sample.title, target: self, action: #selector(choose(_:)))
-            button.image = NSImage(systemSymbolName: icons[i], accessibilityDescription: nil)
-            button.imagePosition = .imageLeading
-            button.alignment = .left
-            button.tag = i
-            button.isBordered = false
-            button.font = .systemFont(ofSize: 14)
-            button.wantsLayer = true
-            button.layer?.cornerRadius = 8
-            button.setButtonType(.toggle)
-            button.widthAnchor.constraint(equalToConstant: 160).isActive = true
-            button.heightAnchor.constraint(equalToConstant: 31).isActive = true
-            sampleButtons.append(button)
-            side.addArrangedSubview(button)
+extension Studio: NSTableViewDelegate, NSTableViewDataSource {
+    func browser() -> NSView {
+        let sidebar = NSView()
+        let title = NSTextField(labelWithString: "Playground")
+        title.font = .systemFont(ofSize: 21)
+        let group = NSTextField(labelWithString: "Examples")
+        group.textColor = .secondaryLabelColor
+        group.font = .systemFont(ofSize: 12)
+        let scroll = NSScrollView()
+        scroll.drawsBackground = false
+        sampleList.addTableColumn(NSTableColumn(identifier: .init("sample")))
+        sampleList.style = .sourceList
+        sampleList.headerView = nil
+        sampleList.backgroundColor = .clear
+        sampleList.rowHeight = 36
+        sampleList.allowsEmptySelection = false
+        sampleList.delegate = self
+        sampleList.dataSource = self
+        sampleList.autoresizingMask = [.width]
+        sampleList.columnAutoresizingStyle = .uniformColumnAutoresizingStyle
+        scroll.documentView = sampleList
+        let copy = NSButton(title: "  Copy model prompt", target: self, action: #selector(copyPrompt))
+        copy.image = NSImage(systemSymbolName: "doc.on.doc", accessibilityDescription: nil)
+        copy.imagePosition = .imageLeading
+        copy.isBordered = false
+        copy.contentTintColor = .secondaryLabelColor
+        for view in [title, group, scroll, copy] {
+            sidebar.addSubview(view)
+            view.translatesAutoresizingMaskIntoConstraints = false
         }
-        side.addArrangedSubview(NSView())
-        let copy = NSButton(title: "Copy model prompt", target: self, action: #selector(copyPrompt))
-        copy.toolTip = "Copy the component signatures and streaming instructions"
-        side.addArrangedSubview(copy)
-        return side
+        NSLayoutConstraint.activate([
+            title.topAnchor.constraint(equalTo: sidebar.safeAreaLayoutGuide.topAnchor, constant: 16),
+            title.leadingAnchor.constraint(equalTo: sidebar.leadingAnchor, constant: 20),
+            group.topAnchor.constraint(equalTo: title.bottomAnchor, constant: 26),
+            group.leadingAnchor.constraint(equalTo: title.leadingAnchor),
+            scroll.leadingAnchor.constraint(equalTo: sidebar.leadingAnchor, constant: 4),
+            scroll.trailingAnchor.constraint(equalTo: sidebar.trailingAnchor, constant: -4),
+            scroll.topAnchor.constraint(equalTo: group.bottomAnchor, constant: 6),
+            scroll.bottomAnchor.constraint(equalTo: copy.topAnchor, constant: -12),
+            copy.leadingAnchor.constraint(equalTo: title.leadingAnchor),
+            copy.bottomAnchor.constraint(equalTo: sidebar.bottomAnchor, constant: -22)
+        ])
+        return sidebar
+    }
+
+    func numberOfRows(in tableView: NSTableView) -> Int { Example.all.count }
+
+    func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int) -> NSView? {
+        let icons = ["waveform", "airplane", "checklist", "person.text.rectangle", "chart.bar", "map", "rectangle.on.rectangle", "bolt"]
+        let image = NSImageView()
+        image.image = NSImage(systemSymbolName: icons[row], accessibilityDescription: nil)
+        image.symbolConfiguration = .init(pointSize: 15, weight: .regular)
+        image.contentTintColor = .controlAccentColor
+        image.widthAnchor.constraint(equalToConstant: 22).isActive = true
+        let text = NSTextField(labelWithString: Example.all[row].title)
+        text.font = .systemFont(ofSize: 14)
+        let cell = NSStackView(views: [image, text, NSView()])
+        cell.spacing = 8
+        return cell
+    }
+
+    func tableViewSelectionDidChange(_ notification: Notification) {
+        let index = sampleList.selectedRow
+        guard index >= 0, sample != index else { return }
+        sample = index
+        targets.selectedSegment = 0
+        loadExample()
     }
 
     @objc func copyPrompt() {
         NSPasteboard.general.clearContents()
         if !NSPasteboard.general.setString(AppleCatalog.prompt, forType: .string) { NSSound.beep() }
-    }
-
-    @objc func choose(_ sender: NSButton) {
-        sample = sender.tag
-        targets.selectedSegment = 0
-        loadExample()
     }
 
     func highlight() {

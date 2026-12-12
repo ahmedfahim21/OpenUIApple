@@ -7,6 +7,8 @@ extension Studio {
         let folder = URL(fileURLWithPath: ".build/gallery", isDirectory: true)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         window.appearance = NSAppearance(named: .aqua)
+        answer.drawsBackground = true
+        answer.backgroundColor = .windowBackgroundColor
         for (i, example) in Example.all.enumerated() {
             sample = i
             loadExample()

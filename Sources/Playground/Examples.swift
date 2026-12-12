@@ -6,18 +6,19 @@ struct Example: Codable {
         Example(title: "Studio metrics", source: """
         $range = "Week"
         $goal = 80
-        root = Column([label, title, period, stats, plots, goal, Divider(), top])
-        label = Badge("STUDIO    /    PERFORMANCE")
-        title = Heading("Listening room")
-        period = Segmented("Reporting period", ["Week", "Month"], $range)
-        stats = Row([Card([listeners]), Card([minutes])])
+        root = Column([title, stats, plots, top])
+        title = SoundHeader("Listening room", $range == "Week" ? "Podcast analytics    ·    Last 7 days" : "Podcast analytics    ·    Last 30 days")
+        stats = Row([Card([listeners]), Card([minutes]), Card([downloads])])
         listeners = Metric("Listeners", $range == "Week" ? "12,480" : "48,612")
         minutes = Metric("Listening time", $range == "Week" ? "648 h" : "2,892 h")
-        plots = Row([Card([trend]), Card([meter])])
-        trend = Sparkline("Daily plays", $range == "Week" ? [25, 38, 29, 52, 43, 69, 74] : [10, 27, 21, 38, 32, 49, 45, 32, 61, 57, 77, 83])
-        meter = Gauge("Target reached", $goal)
-        goal = Slider("Adjust target progress", 0, 100, $goal)
-        top = BarChart(["Design notes", "After hours", "Field recordings"], $range == "Week" ? [428, 314, 163] : [1850, 1286, 914])
+        downloads = Metric("Downloads", $range == "Week" ? "4,286" : "17,640")
+        plots = Row([Card([trend, period]), Card([meter, goal])])
+        trend = Sparkline("Plays over time", $range == "Week" ? [25, 38, 29, 52, 43, 69, 74] : [10, 27, 21, 38, 32, 49, 45, 32, 61, 57, 77, 83])
+        period = Segmented("", ["Week", "Month"], $range)
+        meter = Gauge("Listening goal", $goal)
+        goal = Slider("Progress", 0, 100, $goal)
+        top = Card([Text("Top episodes"), bars])
+        bars = BarChart(["Design notes", "After hours", "Field recordings"], $range == "Week" ? [428, 314, 163] : [1850, 1286, 914])
         """),
         Example(title: "Travel budget", source: """
         $days = 4

@@ -49,6 +49,7 @@ public enum AppleCatalog {
             Component("Form", "Stack of editable controls", children),
             Component("Row", "Equal-width horizontal group", children),
             Component("Column", "Vertical group", children),
+            Component("SoundHeader", "Audio title and subtitle", text, label),
             Component("Heading", "Title and PDF bookmark", text),
             Component("Text", "Selectable paragraph", text),
             Component("Divider", "Section separator"),

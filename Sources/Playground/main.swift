@@ -5,10 +5,9 @@ import OpenUIApple
 @MainActor
 final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate {
     let document: AppleDocument
-    let window = NSWindow(contentRect: .init(x: 0, y: 0, width: 1280, height: 800),
+    let window = NSWindow(contentRect: .init(x: 0, y: 0, width: 1150, height: 776),
                           styleMask: [.titled, .closable, .resizable, .miniaturizable], backing: .buffered, defer: false)
     var sample = 0
-    var sampleButtons: [NSButton] = []
     let speeds = NSPopUpButton()
     let editor = NSTextView()
     let inspector = NSTextView()
@@ -18,7 +17,11 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate {
     let status = NSTextField(labelWithString: "")
     let panel = Canvas()
     let inspectorPane = NSStackView()
-    var inspectorWidth: NSLayoutConstraint?
+    let split = NSSplitViewController()
+    var inspectorItem: NSSplitViewItem!
+    let sampleList = NSTableView()
+    let issue = NSTextField(labelWithString: "")
+
     lazy var targets = NSSegmentedControl(labels: ["AppKit", "PDFKit", "MapKit"], trackingMode: .selectOne, target: self, action: #selector(switchTarget))
     lazy var replay = NSButton(title: "Replay", target: self, action: #selector(play))
     lazy var export = NSButton(title: "Export PDF…", target: self, action: #selector(save))
@@ -72,7 +75,7 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate {
         toolbar.delegate = self
         toolbar.displayMode = .iconOnly
         window.toolbar = toolbar
-        window.minSize = NSSize(width: 1120, height: 680)
+        window.minSize = NSSize(width: 840, height: 620)
         window.center()
         speeds.addItems(withTitles: ["Slow", "Normal", "Fast"])
         speeds.selectItem(at: 1)
@@ -83,7 +86,11 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate {
         pdf.displayMode = .singlePageContinuous
         replay.image = NSImage(systemSymbolName: "play.fill", accessibilityDescription: nil)
         replay.imagePosition = .imageLeading
-        replay.bezelColor = .systemIndigo
+        replay.bezelStyle = .toolbar
+        export.image = NSImage(systemSymbolName: "square.and.arrow.up", accessibilityDescription: "Export PDF")
+        export.imagePosition = .imageOnly
+        export.bezelStyle = .toolbar
+        targets.segmentStyle = .automatic
         status.font = .monospacedSystemFont(ofSize: 11, weight: .regular)
         status.textColor = .secondaryLabelColor
         let code = scroll(editor)
@@ -97,50 +104,53 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate {
         left.distribution = .fill
         left.spacing = 12
         left.edgeInsets = .init(top: 18, left: 16, bottom: 16, right: 16)
-        let side = browser()
-        let sidebar = NSVisualEffectView()
-        sidebar.material = .sidebar
-        sidebar.blendingMode = .behindWindow
-        sidebar.addSubview(side)
-        side.translatesAutoresizingMaskIntoConstraints = false
-        let body = NSStackView(views: [sidebar, panel, left])
-        body.spacing = 0
-        body.distribution = .fill
-        let content = StudioBackground(frame: window.contentLayoutRect)
-        window.contentView = content
-        body.translatesAutoresizingMaskIntoConstraints = false
-        content.addSubview(body)
+        func controller(_ view: NSView) -> NSViewController {
+            let vc = NSViewController()
+            vc.view = view
+            return vc
+        }
+        let sidebar = NSSplitViewItem(sidebarWithViewController: controller(browser()))
+        sidebar.minimumThickness = 196
+        sidebar.maximumThickness = 268
+        sidebar.preferredThicknessFraction = 0.2
+        sidebar.canCollapse = true
+        split.addSplitViewItem(sidebar)
+        let center = NSSplitViewItem(viewController: controller(panel))
+        center.minimumThickness = 480
+        split.addSplitViewItem(center)
+        inspectorItem = NSSplitViewItem(inspectorWithViewController: controller(left))
+        inspectorItem.minimumThickness = 315
+        inspectorItem.maximumThickness = 510
+        inspectorItem.isCollapsed = true
+        split.addSplitViewItem(inspectorItem)
+        window.contentViewController = split
+        window.setContentSize(NSSize(width: 1150, height: 776))
+        window.center()
+        answer.drawsBackground = false
+        issue.textColor = .systemRed
+        issue.lineBreakMode = .byTruncatingTail
+        issue.translatesAutoresizingMaskIntoConstraints = false
+        panel.addSubview(issue)
         NSLayoutConstraint.activate([
-            side.leadingAnchor.constraint(equalTo: sidebar.leadingAnchor, constant: 14),
-            side.topAnchor.constraint(equalTo: sidebar.topAnchor, constant: 22),
-            side.bottomAnchor.constraint(equalTo: sidebar.bottomAnchor, constant: -18),
-            body.leadingAnchor.constraint(equalTo: content.leadingAnchor),
-            body.trailingAnchor.constraint(equalTo: content.trailingAnchor),
-            body.topAnchor.constraint(equalTo: content.topAnchor),
-            body.bottomAnchor.constraint(equalTo: content.bottomAnchor)
+            issue.leadingAnchor.constraint(equalTo: panel.leadingAnchor, constant: 30),
+            issue.trailingAnchor.constraint(equalTo: panel.trailingAnchor, constant: -30),
+            issue.bottomAnchor.constraint(equalTo: panel.bottomAnchor, constant: -10)
         ])
-        answer.drawsBackground = true
-        answer.backgroundColor = .textBackgroundColor
         for view in [answer, pdf, map] {
             view.translatesAutoresizingMaskIntoConstraints = false
-            view.wantsLayer = true
-            view.layer?.cornerRadius = 14
             panel.addSubview(view)
-            NSLayoutConstraint.activate([view.leadingAnchor.constraint(equalTo: panel.leadingAnchor, constant: 24),
-                view.trailingAnchor.constraint(equalTo: panel.trailingAnchor, constant: -24), view.topAnchor.constraint(equalTo: panel.topAnchor, constant: 24),
-                view.bottomAnchor.constraint(equalTo: panel.bottomAnchor, constant: -24)])
+            let width = view.widthAnchor.constraint(equalTo: panel.widthAnchor, constant: -32)
+            width.priority = .defaultHigh
+            NSLayoutConstraint.activate([view.centerXAnchor.constraint(equalTo: panel.centerXAnchor),
+                view.widthAnchor.constraint(lessThanOrEqualToConstant: 940), width,
+                view.topAnchor.constraint(equalTo: panel.safeAreaLayoutGuide.topAnchor, constant: 4),
+                view.bottomAnchor.constraint(equalTo: issue.topAnchor)])
         }
         NSLayoutConstraint.activate([
-            sidebar.widthAnchor.constraint(equalToConstant: 188),
-            sidebar.heightAnchor.constraint(equalTo: body.heightAnchor),
-            left.heightAnchor.constraint(equalTo: body.heightAnchor),
-            panel.heightAnchor.constraint(equalTo: body.heightAnchor),
             code.widthAnchor.constraint(equalTo: left.widthAnchor, constant: -32),
             details.widthAnchor.constraint(equalTo: left.widthAnchor, constant: -32),
             details.heightAnchor.constraint(equalTo: left.heightAnchor, multiplier: 0.28)
         ])
-        inspectorWidth = left.widthAnchor.constraint(equalTo: body.widthAnchor, multiplier: 0.33)
-        inspectorWidth?.isActive = true
         document.onChange = { [weak self] in self?.refresh() }
         loadExample()
         if CommandLine.arguments.contains("--examples") {
@@ -155,6 +165,7 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate {
             fflush(stdout)
             DispatchQueue.main.asyncAfter(deadline: .now() + 12) { NSApp.terminate(nil) }
         }
+        NSRunningApplication.current.activate(options: [.activateAllWindows])
         NSApp.activate(ignoringOtherApps: true)
         window.makeKey()
     }
@@ -162,11 +173,8 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate {
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
 
     @objc func loadExample() {
-        for button in sampleButtons {
-            button.state = button.tag == sample ? .on : .off
-            button.contentTintColor = button.tag == sample ? .systemIndigo : .secondaryLabelColor
-            button.layer?.backgroundColor = button.tag == sample ? NSColor.systemIndigo.withAlphaComponent(0.12).cgColor : nil
-        }
+        sampleList.selectRowIndexes(IndexSet(integer: sample), byExtendingSelection: false)
+        window.title = Example.all[sample].title
         editor.string = Example.all[sample].source
         editor.scrollToBeginningOfDocument(nil)
         editor.undoManager?.removeAllActions()
@@ -216,6 +224,8 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate {
 
     func refresh() {
         dirty = true
+        issue.stringValue = timer == nil ? document.errors.first ?? "" : ""
+        issue.toolTip = issue.stringValue
         answer.display(document)
         targets.setEnabled(document.hasMap, forSegment: 2)
         if !document.hasMap && targets.selectedSegment == 2 { targets.selectedSegment = 0 }

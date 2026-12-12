@@ -6,7 +6,7 @@ extension Studio: NSToolbarDelegate {
     }
 
     func toolbarDefaultItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
-        [.flexibleSpace, .init("destination"), .flexibleSpace, .init("speed"), .init("play"), .init("reset"), .init("export"), .init("inspector")]
+        [.toggleSidebar, .sidebarTrackingSeparator, .flexibleSpace, .init("destination"), .flexibleSpace, .init("speed"), .init("play"), .init("reset"), .init("export"), .init("inspector")]
     }
 
     func toolbar(_ toolbar: NSToolbar, itemForItemIdentifier id: NSToolbarItem.Identifier,
@@ -33,7 +33,6 @@ extension Studio: NSToolbarDelegate {
     }
 
     @objc func toggleInspector() {
-        inspectorPane.isHidden.toggle()
-        inspectorWidth?.isActive = !inspectorPane.isHidden
+        inspectorItem.animator().isCollapsed = !inspectorItem.isCollapsed
     }
 }

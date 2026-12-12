@@ -2,6 +2,14 @@ import AppKit
 import MapKit
 import OpenUILang
 
+private final class Surface: NSStackView {
+    override func draw(_ dirtyRect: NSRect) {
+        let dark = effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+        (dark ? NSColor(white: 0.18, alpha: 1) : .white).setFill()
+        NSBezierPath(roundedRect: bounds, xRadius: 18, yRadius: 18).fill()
+    }
+}
+
 private final class TopStack: NSStackView { override var isFlipped: Bool { true } }
 
 /// A scrollable AppKit view that reconciles streamed components in place.
@@ -59,16 +67,13 @@ public final class AnswerView: NSScrollView {
                         row = native
                     }
                 case .group(_, let type, let children):
-                    let group = rows[node.key] as? NSStackView ?? NSStackView()
+                    let group = rows[node.key] as? NSStackView ?? (type == "Card" || type == "Form" ? Surface() : NSStackView())
                     group.orientation = type == "Row" ? .horizontal : .vertical
                     group.distribution = type == "Row" ? .fillEqually : .fill
-                    group.alignment = type == "Row" ? .top : .leading
-                    group.spacing = 12
+                    group.alignment = type == "Row" ? .centerY : .leading
+                    group.spacing = 14
                     if type == "Card" || type == "Form" {
-                        group.edgeInsets = NSEdgeInsets(top: 16, left: 16, bottom: 16, right: 16)
-                        group.wantsLayer = true
-                        group.layer?.cornerRadius = 14
-                        group.layer?.backgroundColor = NSColor.systemIndigo.withAlphaComponent(0.08).cgColor
+                        group.edgeInsets = NSEdgeInsets(top: 18, left: 20, bottom: 18, right: 20)
                     }
                     mount(children, in: group)
                     row = group
@@ -218,6 +223,7 @@ private final class NativeRow: NSStackView, NSTextFieldDelegate {
         caption.isSelectable = true
         caption.font = .systemFont(ofSize: item.type == "Heading" ? 25 : 14)
         switch item.type {
+        case "SoundHeader": control = SoundHeader()
         case "Checkbox": control = NSButton(checkboxWithTitle: "", target: self, action: #selector(changed))
         case "Button": control = NSButton(title: "", target: self, action: #selector(changed))
         case "Toggle", "Slider", "Stepper", "Segmented":
@@ -239,7 +245,7 @@ private final class NativeRow: NSStackView, NSTextFieldDelegate {
         case "Metric":
             addArrangedSubview(caption)
             let value = NSTextField(labelWithString: "")
-            value.font = .monospacedDigitSystemFont(ofSize: 26, weight: .regular)
+            value.font = .monospacedDigitSystemFont(ofSize: 31, weight: .regular)
             control = value
         case "Badge":
             caption.textColor = .systemIndigo
@@ -284,7 +290,7 @@ private final class NativeRow: NSStackView, NSTextFieldDelegate {
         case "Gauge", "Sparkline":
             addArrangedSubview(caption)
             let chart = Plot()
-            chart.heightAnchor.constraint(equalToConstant: 100).isActive = true
+            chart.heightAnchor.constraint(equalToConstant: item.type == "Gauge" ? 122 : 134).isActive = true
             control = chart
         case "BarChart": break
         default: control = caption
@@ -302,6 +308,7 @@ private final class NativeRow: NSStackView, NSTextFieldDelegate {
         block = item
         (control as? NSControl)?.setAccessibilityLabel(item.label.isEmpty ? nil : item.label)
         switch control {
+        case let header as SoundHeader: header.update(item)
         case let chart as Plot:
             caption.stringValue = item.label
             chart.update(item)
@@ -310,6 +317,9 @@ private final class NativeRow: NSStackView, NSTextFieldDelegate {
             toggle.state = item.value == .bool(true) ? .on : .off
         case let segmented as NSSegmentedControl:
             caption.stringValue = item.label
+            caption.isHidden = item.label.isEmpty
+            segmented.controlSize = .large
+            if item.label.isEmpty { segmented.setAccessibilityLabel(item.options.joined(separator: " or ")) }
             segmented.segmentCount = item.options.count
             for (i, option) in item.options.enumerated() { segmented.setLabel(option, forSegment: i) }
             segmented.selectedSegment = item.options.firstIndex(of: item.value.text) ?? -1
@@ -361,14 +371,25 @@ private final class NativeRow: NSStackView, NSTextFieldDelegate {
                 previousBars = item.lines
                 for child in arrangedSubviews { child.removeFromSuperview() }
                 let values = item["values"].array.map { $0.number ?? 0 }
-                for (label, value) in zip(item.lines, values) {
-                    addArrangedSubview(NSTextField(labelWithString: label))
-                    let bar = NSProgressIndicator()
-                    bar.isIndeterminate = false
-                    bar.maxValue = max(1, values.max() ?? 1)
-                    bar.doubleValue = value
-                    addArrangedSubview(bar)
-                    bar.widthAnchor.constraint(equalTo: widthAnchor).isActive = true
+                let peak = max(values.max() ?? 0, 1)
+                for (label, value) in zip(item["labels"].array, values) {
+                    let title = NSTextField(labelWithString: label.text)
+                    title.font = .systemFont(ofSize: 14)
+                    title.lineBreakMode = .byTruncatingTail
+                    let number = NSTextField(labelWithString: value.formatted())
+                    number.font = .monospacedDigitSystemFont(ofSize: 13, weight: .regular)
+                    number.textColor = .secondaryLabelColor
+                    let bar = ValueBar()
+                    bar.proportion = value / peak
+                    let line = NSStackView(views: [title, bar, number])
+                    line.spacing = 14
+                    addArrangedSubview(line)
+                    NSLayoutConstraint.activate([
+                        title.widthAnchor.constraint(equalTo: widthAnchor, multiplier: 0.32),
+                        bar.heightAnchor.constraint(equalToConstant: 8),
+                        line.heightAnchor.constraint(equalToConstant: 25),
+                        line.widthAnchor.constraint(equalTo: widthAnchor)
+                    ])
                 }
             } else { caption.stringValue = item.lines.joined(separator: "\n") }
         }

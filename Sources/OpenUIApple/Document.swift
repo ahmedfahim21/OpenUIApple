@@ -97,6 +97,7 @@ struct Block {
         case "Progress": return [value.text + "%"]
         case "BarChart": return zip(self["labels"].array, self["values"].array).map { "\($0.text)   \($1.text)" }
         case "Table": return ([self["headers"]] + self["rows"].array).map { $0.array.map(\.text).joined(separator: "   |   ") }
+        case "SoundHeader": return [self["text"].text, label]
         case "Divider": return ["────────────────────────"]
         case "Select", "Segmented", "Slider", "Stepper", "Metric": return [label + "   " + value.text]
         default: return [self["text"].text]
