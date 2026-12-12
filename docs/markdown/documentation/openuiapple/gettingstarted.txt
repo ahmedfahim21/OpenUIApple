@@ -249,7 +249,7 @@ swift run Playground
 
 Choose Freelance invoice and raise the design hours. The line, subtotal and VAT update together. Choose Copy summary and paste it anywhere. Press Command-R to stream the example again and Command-I to inspect the source, the live state and the last host event.
 
-The playground streams local example programs, so no model key is required. To watch a real model build the answer, choose OpenUI Cloud or an OpenAI-compatible endpoint in Settings (Command-Comma), then switch the toolbar from Saved to Live. Each example is generated afresh, and the Ask field takes your own request. Keys are kept in your Keychain. Map tiles need an internet connection.
+The playground streams local example programs, so no model key is required. To watch a real model build the answer, choose OpenUI Cloud or an OpenAI-compatible endpoint in Settings (Command-Comma), then switch the toolbar from Saved to Live. Each example is generated afresh from its request and the facts that come with it, and the Ask field takes your own request. Keys are kept in your Keychain. Map tiles need an internet connection.
 
 ## Next steps
 
