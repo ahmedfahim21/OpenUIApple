@@ -57,6 +57,12 @@ struct Block {
     let partial: Bool
     let custom: ConfiguredView?
     let hostEnabled: Bool
+    /// The nearest enclosing named `Form`, or `nil` at page level.
+    let form: String?
+    /// The field's name in host events: its `name` prop, its statement name or its path.
+    let fieldName: String
+    /// Whether the value is bound to a `$variable` instead of local field state.
+    let bound: Bool
     subscript(_ key: String) -> PropValue { props[key] ?? .null }
     var label: String { self["label"].text }
     var options: [String] { self["options"].array.map(\.text) }
@@ -75,7 +81,7 @@ struct Block {
               !plan.steps.isEmpty, plan.steps.allSatisfy({
                   switch $0 {
                   case .set, .reset, .run: return true
-                  case .continueConversation: return hostEnabled
+                  case .continueConversation, .custom: return hostEnabled
                   case .openURL(let target): return hostEnabled && Self.https(target.string) != nil
                   default: return false
                   }
@@ -107,9 +113,45 @@ struct Block {
 
 final class Diagnostics: @unchecked Sendable {
     private let lock = NSLock()
-    private var messages: [String] = []
-    func log(_ error: OpenUIError) { lock.withLock { messages.append(error.description) } }
-    var errors: [String] { lock.withLock { messages } }
+    private var logged: [OpenUIError] = []
+    func log(_ error: OpenUIError) { lock.withLock { logged.append(error) } }
+    var errors: [OpenUIError] { lock.withLock { logged } }
+    var issues: [Issue] { errors.map(Issue.init) }
+}
+
+/// One problem found while parsing, evaluating or rendering an answer.
+///
+/// Spec errors keep their OpenUI Lang code, such as `unknown-component` or `tool-not-found`, and the
+/// statement they came from. Use the statement to show a diagnostic where a component would have
+/// appeared. Checks this renderer adds on top of the spec, such as a Gauge outside 0 to 100, use the
+/// code `renderer`.
+///
+/// ```swift
+/// for issue in document.issues where issue.code == "unknown-component" {
+///     print("Could not draw", issue.statementId ?? "a component")
+/// }
+/// ```
+public struct Issue: Equatable, Sendable, CustomStringConvertible {
+    /// An OpenUI Lang error code, or `renderer` for this package's own checks.
+    public let code: String
+    /// The statement the problem belongs to, when known.
+    public let statementId: String?
+    /// Text for a developer or a model. Review it before showing it to a customer.
+    public let message: String
+    /// The message, prefixed by its spec code when it has one.
+    public var description: String { code == Issue.renderer ? message : code + ": " + message }
+
+    static let renderer = "renderer"
+
+    init(code: String = Issue.renderer, statementId: String? = nil, _ message: String) {
+        self.code = code
+        self.statementId = statementId
+        self.message = message
+    }
+
+    init(_ error: OpenUIError) {
+        self.init(code: error.code.rawValue, statementId: error.statementId, error.message)
+    }
 }
 
 /// A session that parses OpenUI Lang and owns one answer’s interactive state.
@@ -122,6 +164,7 @@ final class Diagnostics: @unchecked Sendable {
 /// - ``init()``
 /// - ``push(_:)``
 /// - ``consume(_:)``
+/// - ``applyPatch(_:)``
 /// - ``prompt``
 /// - ``finish()``
 /// - ``reset()``
@@ -129,7 +172,9 @@ final class Diagnostics: @unchecked Sendable {
 /// ### Inspecting a render
 /// - ``onChange``
 /// - ``state``
+/// - ``value(_:as:)``
 /// - ``nodes``
+/// - ``issues``
 /// - ``errors``
 /// - ``hasMap``
 ///
@@ -146,7 +191,7 @@ public final class AppleDocument {
     /// let estimating = document.pendingTools.contains("quote")
     /// ```
     ///
-    /// When the operation leaves this set, check ``toolFailures`` before treating it as successful.
+    /// While a query refreshes, controls keep showing its last result. When the operation leaves this set, check ``toolFailures`` before treating it as successful.
     public var pendingTools: Set<String> { tools.pending }
     /// Failures by statement identifier. A failed query stays failed until explicitly retried or its input changes.
     ///
@@ -186,14 +231,17 @@ public final class AppleDocument {
     ///
     /// Preserve key order when transporting the schema. OpenUI Lang maps arguments to properties by position. Use ``prompt`` if your backend accepts plain text instructions.
     public let specJSON: String
-    /// The built-in prompt extended with registered component names and host action permissions.
+    /// The built-in prompt extended with registered component names, tools and host action permissions.
     ///
-    /// Use these instructions when the document registers a custom component or a tool. For example, a model generating the Print quote program needs to know which handler calculates the price and which handler saves it.
+    /// Use these instructions when the document registers a custom component, a tool or a custom action. For example, a model generating the Print quote program needs to know which handler calculates the price and which handler saves it.
     ///
     /// Send the instructions as trusted configuration and keep the user request separate. The host must still validate tool arguments and permissions. See ``AppleCatalog/prompt`` for the built-in catalog.
     public let prompt: String
     private var parser: StreamParser
-    private var result: ParseResult
+    private(set) var result: ParseResult
+    /// The program text: every chunk since the last reset, with patches merged in.
+    private(set) var source = ""
+    /// Changes whenever the program or the state store changes. A query result alone leaves it unchanged.
     private(set) var revision = 0
 
     func commitForm(_ values: [String: PropValue], revision: Int) throws {
@@ -203,13 +251,22 @@ public final class AppleDocument {
         var next = store
         for (key, value) in values { next.set(key, value) }
         store = next
-        if !values.isEmpty { render(streaming: false) }
+        if !values.isEmpty {
+            self.revision += 1
+            render(streaming: false)
+        }
     }
 
     private var store = Store()
     private(set) var layout: [Layout] = []
     private var visited = 0
     private(set) var blocks: [Block] = []
+    /// Parser, runtime, tool and component problems for the latest render, with codes and statements.
+    ///
+    /// Check again after ``finish()`` for unresolved references and incomplete input. Each issue names
+    /// the statement it came from when one is known, so a host can show a diagnostic in place of a
+    /// component it could not draw. ``errors`` lists the same problems as text.
+    public private(set) var issues: [Issue] = []
     /// Parser, runtime and component diagnostics for the latest render.
     ///
     /// Check again after ``finish()`` for unresolved references and incomplete input.
@@ -221,8 +278,8 @@ public final class AppleDocument {
     /// for issue in document.errors { print(issue) }
     /// ```
     ///
-    /// A valid answer can still encounter a network error. Inspect ``toolFailures`` for registered operations and catch transport errors from ``consume(_:)``.
-    public private(set) var errors: [String] = []
+    /// A valid answer can still encounter a network error. Inspect ``toolFailures`` for registered operations and catch transport errors from ``consume(_:)``. Use ``issues`` for codes and statements.
+    public var errors: [String] { issues.map(\.description) }
     /// Called after a stream update, reset or local edit.
     ///
     /// Capture the document weakly to avoid a retain cycle.
@@ -243,23 +300,29 @@ public final class AppleDocument {
     ///
     /// Treat these strings as diagnostics. Use named bindings in ``state`` when another part of the app needs a value.
     public var nodes: [String] { blocks.map { "\($0.id)  \($0.type)" } }
-    /// Current bindings and local fields as JSON-formatted strings keyed by variable name or field ID.
+    /// Current bindings and local fields as JSON-formatted strings keyed by variable name or field.
     ///
-    /// For a checked control bound to `$packed`, `state["$packed"] == "true"`.
+    /// For a checked control bound to `$packed`, `state["$packed"] == "true"`. A field without a binding
+    /// is keyed by its name, prefixed with its form's name inside a named `Form`: `contact/email`.
     ///
-    /// Use this snapshot to inspect a selection or restore context in your app. Strings retain their JSON quotation marks. Decode a value before using it as a Swift string.
-    ///
-    /// ```swift
-    /// if let day = document.state["$day"] {
-    ///     let selected = try JSONDecoder().decode(String.self, from: Data(day.utf8))
-    ///     print(selected)
-    /// }
-    /// ```
-    ///
-    /// A snapshot may include private form data. Send only the fields needed by the receiving service.
+    /// Use ``value(_:as:)`` to read a decoded value. A snapshot may include private form data. Send only the fields needed by the receiving service.
     public var state: [String: String] {
         Dictionary(uniqueKeysWithValues: store.snapshot.entries.map { ($0.key, $0.value.description) })
     }
+
+    /// Decodes the current value of a `$variable` or field, or returns `nil` when it has no value.
+    ///
+    /// ```swift
+    /// let nights = try document.value("$nights", as: Int.self)
+    /// let day = try document.value("$day", as: String.self)
+    /// ```
+    ///
+    /// - Throws: A `DecodingError` when the value has a different shape.
+    public func value<T: Decodable>(_ name: String, as type: T.Type = T.self) throws -> T? {
+        guard let value = store.get(name), value != .null else { return nil }
+        return try JSONDecoder().decode(T.self, from: Data(value.json().string.utf8))
+    }
+
     /// Whether at least one valid geographic pin is available for ``AnswerMap``.
     ///
     /// A location can arrive after the rest of the response. Recheck this property from ``onChange`` to enable a map destination when the first valid point appears.
@@ -282,27 +345,17 @@ public final class AppleDocument {
     /// document.finish()
     /// ```
     ///
-    /// Use ``init(components:tools:onAction:)`` to supply host operations. See <doc:GettingStarted> to connect a controller.
-    public convenience init() throws { try self.init(components: []) }
+    /// Use ``init(components:tools:actions:onAction:)`` to supply host operations. See <doc:GettingStarted> to connect a controller.
+    public convenience init() throws { try self.init(components: [], tools: [], actions: []) }
 
     /// Registers typed native components and opts into host events.
     ///
     /// Invalid or duplicate registrations throw before any program is evaluated.
     /// Host events are disabled until the stream finishes and all fields validate.
     ///
-    /// Pass an empty component array if you only need to receive actions. Inspect each request before opening a destination or forwarding context.
-    ///
-    /// ```swift
-    /// let document = try AppleDocument(components: []) { request in
-    ///     if case .openURL(let address) = request {
-    ///         print("Requested host", address.host ?? "unknown")
-    ///     }
-    /// }
-    /// ```
-    ///
     /// For a complete view registration, see ``NativeComponent``.
     public convenience init(components: [NativeComponent], onAction: ((HostAction) -> Void)? = nil) throws {
-        try self.init(components: components, tools: [], onAction: onAction)
+        try self.init(components: components, tools: [], actions: [], onAction: onAction)
     }
 
     /// Creates a document with allowlisted query and mutation handlers.
@@ -310,33 +363,72 @@ public final class AppleDocument {
     /// Use this initializer for answers that need a data source. Register the smallest set of operations the current user can access. Two registrations cannot share a tool name.
     ///
     /// The Print quote example registers a query to calculate a total and a mutation to save it. Changing the quantity reruns the query. Only a button press requests a save. See ``AppleTool`` for a typed handler and <doc:Examples> for the program.
-    public init(components: [NativeComponent], tools registrations: [AppleTool], onAction: ((HostAction) -> Void)? = nil) throws {
+    public convenience init(components: [NativeComponent], tools registrations: [AppleTool], onAction: ((HostAction) -> Void)? = nil) throws {
+        try self.init(components: components, tools: registrations, actions: [], onAction: onAction)
+    }
+
+    /// Creates a document with native components, data tools and custom host actions.
+    ///
+    /// Pass empty arrays for anything you do not need. Inspect each request before opening a destination, forwarding context or running a custom action.
+    ///
+    /// ```swift
+    /// let copy = CustomAction("CopyToClipboard", parameters: ["text"], description: "Copies text")
+    /// let document = try AppleDocument(components: [], tools: [], actions: [copy]) { event in
+    ///     print(event.json)
+    /// }
+    /// ```
+    ///
+    /// - Throws: ``RegistrationError`` for an invalid or duplicate name, or for custom actions without a handler.
+    public convenience init(components: [NativeComponent], tools registrations: [AppleTool], actions: [CustomAction],
+                            onAction: ((HostAction) -> Void)? = nil) throws {
+        let identifier = #/[A-Z][A-Za-z0-9_]*/#, parameter = #/[A-Za-z][A-Za-z0-9_]*/#
+        let reserved: Set<String> = ["Action", "Query", "Mutation", "Set", "Reset", "Run", "ToAssistant", "OpenUrl", "Each"]
         var registry: [String: NativeComponent] = [:]
         for item in components {
-            guard item.name.wholeMatch(of: #/[A-Z][A-Za-z0-9_]*/#) != nil,
-                  !AppleCatalog.names.contains(item.name), registry[item.name] == nil,
-                  !["Action", "Query", "Mutation"].contains(item.name),
+            guard item.name.wholeMatch(of: identifier) != nil, !AppleCatalog.names.contains(item.name),
+                  registry[item.name] == nil, !reserved.contains(item.name),
                   Set(item.arguments).count == item.arguments.count,
-                  item.arguments.allSatisfy({ $0.wholeMatch(of: #/[A-Za-z][A-Za-z0-9_]*/#) != nil }) else {
-                throw OpenUIError(source: .parser, code: .parseFailed, message: "Invalid or duplicate component: " + item.name)
+                  item.arguments.allSatisfy({ $0.wholeMatch(of: parameter) != nil }) else {
+                throw RegistrationError(name: item.name, reason: "Invalid or duplicate component")
             }
             registry[item.name] = item
         }
-        tools = try ToolSession(registrations)
-        custom = registry
-        self.onAction = onAction
-        let schema = AppleCatalog.spec(components)
-        specJSON = schema.string
-        let base = onAction == nil ? AppleCatalog.prompt : AppleCatalog.prompt.replacingOccurrences(
-            of: "Only @Set and @Reset are allowed.", with: "Use @Set, @Reset, @OpenUrl with HTTPS or @ToAssistant.")
-        var instructions = base
-        if !registrations.isEmpty {
-            instructions = base.replacingOccurrences(of: "Only @Set and @Reset are allowed.", with: "Use @Set and @Reset for local changes.")
-            instructions += "\nUse Query(name, args, defaults) for reads. Run writes only by @Run on a named Mutation(name, args)."
-            for tool in registrations { instructions += "\n" + tool.kind.rawValue + " " + tool.name + " — " + tool.description }
+        var actionNames: Set<String> = []
+        for action in actions {
+            guard action.name.wholeMatch(of: identifier) != nil, !reserved.contains(action.name),
+                  !AppleCatalog.names.contains(action.name), registry[action.name] == nil,
+                  actionNames.insert(action.name).inserted,
+                  Set(action.parameters).count == action.parameters.count,
+                  action.parameters.allSatisfy({ $0.wholeMatch(of: parameter) != nil }) else {
+                throw RegistrationError(name: action.name, reason: "Invalid or duplicate action")
+            }
         }
-        prompt = ([instructions] + components.map { $0.name + "(" + $0.arguments.joined(separator: ", ") + ") — " + $0.description }).joined(separator: "\n")
-        library = try Library(json: schema)
+        if !actions.isEmpty && onAction == nil {
+            throw RegistrationError(name: actions[0].name, reason: "Custom actions need an onAction handler")
+        }
+        var rule = onAction == nil ? "Only @Set and @Reset are allowed." : "Use @Set, @Reset, @OpenUrl with HTTPS or @ToAssistant."
+        if onAction == nil && !registrations.isEmpty { rule = "Use @Set and @Reset for local changes." }
+        if !actions.isEmpty { rule += " Custom actions: " + actions.map { "@" + $0.name }.joined(separator: ", ") + "." }
+        var lines = [AppleCatalog.instructions(actions: rule)]
+        if !registrations.isEmpty {
+            lines.append("Use Query(name, args, defaults) for reads. Run writes only by @Run on a named Mutation(name, args).")
+            for tool in registrations { lines.append(tool.kind.rawValue + " " + tool.name + " — " + tool.description) }
+        }
+        lines += components.map { $0.name + "(" + $0.arguments.joined(separator: ", ") + ") — " + $0.description }
+        lines += actions.map { "@" + $0.name + "(" + $0.parameters.joined(separator: ", ") + ") — " + $0.description }
+        try self.init(schema: AppleCatalog.spec(components, actions: actions), prompt: lines.joined(separator: "\n"),
+                      components: registry, tools: registrations, onAction: onAction)
+    }
+
+    /// Builds a document from any library JSON. The conformance tests use the spec's test library.
+    init(schema: LangText, prompt: String, components: [String: NativeComponent], tools registrations: [AppleTool],
+         functions: [String: LibraryFunction] = [:], onAction: ((HostAction) -> Void)?) throws {
+        tools = try ToolSession(registrations)
+        custom = components
+        self.onAction = onAction
+        specJSON = schema.string
+        self.prompt = prompt
+        library = try Library(json: schema, functions: functions)
         parser = library.stream()
         result = parser.finish()
         tools.changed = { [weak self] in self?.render(streaming: false) }
@@ -358,11 +450,12 @@ public final class AppleDocument {
         tools.reset()
         parser = library.stream()
         store = Store()
+        source = ""
         result = parser.finish()
         blocks = []
         layout = []
         streaming = false
-        errors = []
+        issues = []
         onChange?()
     }
 
@@ -384,15 +477,41 @@ public final class AppleDocument {
     /// If your server sends cumulative snapshots, extract each new suffix first. Passing the entire answer again duplicates the program. See <doc:Streaming>.
     public func push(_ chunk: String) {
         if !streaming { tools.reset() }
+        revision += 1
+        source += chunk
         result = parser.push(LangText(chunk))
         render(streaming: true)
     }
 
-    func canRun(_ id: String) -> Bool {
-        !streaming && errors.isEmpty && !tools.pending.contains(id)
+    /// Merges an edit from the model into the current program and keeps every edit the person made.
+    ///
+    /// In edit mode the model receives the current program and answers with only the statements it
+    /// changed. A statement with an existing name replaces it, a new name is added and `name = null`
+    /// deletes one. Statements `root` can no longer reach are removed. State declarations and their
+    /// values stay. Prose around a fenced patch is ignored.
+    ///
+    /// Collect the whole patch before calling this method. Merging a half-written patch could remove
+    /// statements that its unfinished `root` cannot reach yet.
+    ///
+    /// ```swift
+    /// document.applyPatch(#"total = Metric("Total", $nights * 140)"#)
+    /// ```
+    ///
+    /// Queries whose arguments are unchanged keep their results. Read ``issues`` afterwards for problems in the merged program.
+    public func applyPatch(_ patch: String) {
+        source = mergeStatements(LangText(source), LangText(patch)).string
+        revision += 1
+        parser = library.stream()
+        _ = parser.push(LangText(source))
+        result = parser.finish()
+        render(streaming: false)
     }
 
-    var hostReady: Bool { !streaming && errors.isEmpty && onAction != nil }
+    func canRun(_ id: String) -> Bool {
+        !streaming && issues.isEmpty && !tools.pending.contains(id)
+    }
+
+    var hostReady: Bool { !streaming && issues.isEmpty && onAction != nil }
     private var streaming = false
     /// Completes parsing and publishes final diagnostics without discarding local edits.
     ///
@@ -406,6 +525,7 @@ public final class AppleDocument {
     ///
     /// ``consume(_:)`` calls this for you on normal completion. Use ``reset()`` before starting another answer.
     public func finish() {
+        revision += 1
         result = parser.finish()
         render(streaming: false)
     }
@@ -434,10 +554,26 @@ public final class AppleDocument {
     }
 
     func edit(_ key: String, _ value: PropValue) {
-        if store.set(key, value) { render(streaming: streaming) }
+        if store.set(key, value) {
+            revision += 1
+            render(streaming: streaming)
+        }
     }
 
-    func perform(_ plan: ActionPlan) {
+    /// The form state a host event carries, as of `state` (section 6.3 of the spec).
+    private func formState(_ form: String?, _ state: Store) -> PropValue {
+        var seen: Set<String> = []
+        let fields: [(String, PropValue)] = blocks.compactMap { block in
+            guard !block.bound, block.form == form, seen.insert(block.field).inserted,
+                  let value = state.get(block.field) else { return nil }
+            return (block.fieldName, .record([("value", value), ("componentType", .string(block.type.lowercased()))]))
+        }
+        if let form { return .record([(form, .record(fields))]) }
+        let variables = state.snapshot.entries.filter { $0.key.hasPrefix("$") }.map { ($0.key, $0.value) }
+        return .record(variables + fields)
+    }
+
+    func perform(_ plan: ActionPlan, form: String? = nil) {
         let diagnostics = Diagnostics()
         var next = store
         var events: [HostAction] = []
@@ -449,87 +585,99 @@ public final class AppleDocument {
             case .reset(let keys):
                 for key in keys { next.set(key, result.stateDeclarations[key] ?? .null, pristine: true) }
             case .run(let id, let kind):
-                guard !streaming, errors.isEmpty, diagnostics.errors.isEmpty, !tools.pending.contains(id) else { return }
+                guard !streaming, issues.isEmpty, diagnostics.errors.isEmpty, !tools.pending.contains(id) else { return }
                 if kind == .query {
-                    tools.invalidate(id)
+                    tools.refetch(id)
                     continue
                 }
                 guard let mutation = result.mutationStatements.first(where: { $0.statementId == id }) else { return }
                 let node = result.toMutationNode(mutation, tools.context(next.snapshot, report: { diagnostics.log($0) }))
                 guard diagnostics.errors.isEmpty else {
-                    render(streaming: false, additional: diagnostics.errors)
+                    render(streaming: false, additional: diagnostics.issues)
                     return
                 }
-                store = next
+                commit(next)
                 for event in events { onAction?(event) }
                 let remaining = ActionPlan(steps: Array(plan.steps.dropFirst(index + 1)))
-                tools.run(node) { [weak self] in self?.perform(remaining) }
+                tools.run(node) { [weak self] in self?.perform(remaining, form: form) }
                 return
             case .openURL(let target):
                 guard let url = Block.https(target.string), hostReady else { return }
-                events.append(.openURL(url))
+                events.append(HostAction(.openURL(url), formName: form, formState: formState(form, next)))
             case .continueConversation(let text, let context):
                 guard hostReady else { return }
-                events.append(.continueConversation(message: text.string, contextJSON: context?.description))
+                events.append(HostAction(.continueConversation(message: text.string, contextJSON: context?.description),
+                                         formName: form, formState: formState(form, next)))
+            case .custom(let name, let params):
+                guard hostReady else { return }
+                events.append(HostAction(.custom(name: name, paramsJSON: PropValue.record(params.entries.map { ($0.key, $0.value) }).description),
+                                         formName: form, formState: formState(form, next)))
             default: return
             }
         }
-        if diagnostics.errors.isEmpty { store = next }
-        render(streaming: streaming, additional: diagnostics.errors)
-        if errors.isEmpty { for event in events { onAction?(event) } }
+        if diagnostics.errors.isEmpty { commit(next) }
+        render(streaming: streaming, additional: diagnostics.issues)
+        if issues.isEmpty { for event in events { onAction?(event) } }
     }
 
-    private func render(streaming: Bool, additional: [String] = []) {
-        revision += 1
+    private func commit(_ next: Store) {
+        if next.snapshot != store.snapshot { revision += 1 }
+        store = next
+    }
+
+    private func render(streaming: Bool, additional: [Issue] = []) {
         self.streaming = streaming
         store.initialize(defaults: result.stateDeclarations, persisted: .empty)
         let diagnostics = Diagnostics()
-        errors = additional + result.meta.errors.map(\.description)
-        if !streaming && !result.meta.incomplete && errors.isEmpty && result.meta.unresolved.isEmpty {
-            errors += tools.sync(result, state: store.snapshot)
+        issues = additional + result.meta.errors.map(Issue.init)
+        if !streaming && !result.meta.incomplete && issues.isEmpty && result.meta.unresolved.isEmpty {
+            issues += tools.sync(result, state: store.snapshot)
         }
         let root = result.evaluateRoot(tools.context(store.snapshot, report: { diagnostics.log($0) }))
-        errors += diagnostics.errors
+        issues += diagnostics.issues
         blocks = []
         visited = 0
         layout = []
-        if let root, let element = visit(root, path: "root") {
+        if let root, let element = visit(root, path: "root", form: nil) {
             if case .group(_, let type, let children, _) = element, ["Card", "Form", "Column"].contains(type) {
                 layout = children
             } else { layout = [element] }
         }
         if !streaming {
-            if root == nil { errors.append("Expected a root component.") }
-            if result.meta.incomplete { errors.append("Incomplete program.") }
-            for name in result.meta.unresolved { errors.append("Unresolved reference: \(name)") }
+            if root == nil { issues.append(Issue(code: "no-root", "Expected a root component.")) }
+            if result.meta.incomplete { issues.append(Issue(code: "incomplete", "Incomplete program.")) }
+            for name in result.meta.unresolved { issues.append(Issue(code: "unresolved", statementId: name, "Unresolved reference: \(name)")) }
         }
         onChange?()
     }
 
-    private func visit(_ node: ElementNode, path: String) -> Layout? {
+    private func visit(_ node: ElementNode, path: String, form: String?) -> Layout? {
         visited += 1
         guard visited <= 1024, blocks.count < 512 else {
             if visited == 1025 || blocks.count == 512 {
-                errors.append("Document exceeds 512 controls or 1024 total nodes.")
+                issues.append(Issue("Document exceeds 512 controls or 1024 total nodes."))
                 visited = 1025
             }
             return nil
         }
+        func problem(_ message: String) { issues.append(Issue(statementId: node.statementId, message)) }
         if ["Card", "Form", "Row", "Column", "Stack", "Buttons"].contains(node.typeName) {
             let buttons = node.typeName == "Buttons"
             let childKey = buttons ? "buttons" : "children"
             var kind = node.typeName
             var spacing: CGFloat = 14
+            var scope = form
+            if kind == "Form", let name = node.props["name"], name.isString, !name.text.isEmpty { scope = name.text }
             if buttons || kind == "Stack" {
                 let direction = node.props["direction"]?.text ?? ""
                 if !streaming && !["", "row", "column"].contains(direction) {
-                    errors.append("Expected row or column at " + path)
+                    problem("Expected row or column at " + path)
                 }
                 kind = direction == "row" || (buttons && direction.isEmpty) ? "Row" : "VerticalStack"
                 let gaps: [String: CGFloat] = ["none": 0, "xs": 4, "s": 8, "m": 14, "l": 20, "xl": 28, "2xl": 36]
                 if let gap = node.props["gap"]?.text, !gap.isEmpty {
                     if let points = gaps[gap] { spacing = points }
-                    else if !streaming { errors.append("Invalid Stack gap at " + path) }
+                    else if !streaming { problem("Invalid Stack gap at " + path) }
                 }
             }
             var children: [Layout] = []
@@ -537,58 +685,67 @@ public final class AppleDocument {
                 if visited > 1024 { break }
                 if case .element(let nested) = child.kind {
                     if buttons && nested.typeName != "Button" {
-                        if !streaming { errors.append("Expected Button at " + path) }
+                        if !streaming { problem("Expected Button at " + path) }
                         continue
                     }
-                    if let item = visit(nested, path: "\(path).\(i)") { children.append(item) }
-                } else if !streaming { errors.append("Expected a component at \(path).\(i)") }
+                    if let item = visit(nested, path: "\(path).\(i)", form: scope) { children.append(item) }
+                } else if !streaming { problem("Expected a component at \(path).\(i)") }
             }
             return .group(path, kind, children, spacing: spacing)
         }
         let id = path + ":" + (node.statementId ?? node.typeName)
-        let raw = node.props["value"] ?? .null
+        var raw = node.props["value"] ?? .null
+        let fieldName: String
+        if let name = node.props["name"], name.isString, !name.text.isEmpty { fieldName = name.text }
+        else { fieldName = node.statementId ?? id }
         let key: String
-        if case .binding(let binding) = raw.kind { key = binding.target }
-        else { key = id }
+        var bound = false
+        if case .binding(let binding) = raw.kind {
+            key = binding.target
+            bound = true
+        } else { key = form.map { $0 + "/" + fieldName } ?? fieldName }
+        if node.typeName == "Input" && raw == .null { raw = .string("") }
         var configured: ConfiguredView?
         if let component = custom[node.typeName] {
             let payload = PropValue.record(node.props.entries.map { ($0.key, $0.value) }).json().string
             do { configured = try component.decode(Data(payload.utf8)) }
             catch {
-                if !streaming { errors.append("Invalid \(node.typeName) at \(id): \(error)") }
+                if !streaming { problem("Invalid \(node.typeName) at \(id): \(error)") }
                 return nil
             }
         }
         let block = Block(id: id, type: node.typeName, props: node.props, field: key,
-                          value: store.get(key) ?? raw, partial: node.partial, custom: configured, hostEnabled: onAction != nil)
+                          value: store.get(key) ?? raw, partial: node.partial, custom: configured,
+                          hostEnabled: onAction != nil, form: form, fieldName: fieldName, bound: bound)
         if !streaming {
-            if let problem = block.validation { errors.append(block.label + " — " + problem) }
+            if let message = block.validation { problem(block.label + " — " + message) }
             switch block.type {
             case "Checkbox", "Toggle":
                 if block.value != .bool(true) && block.value != .bool(false) {
-                    errors.append(block.type + " needs a Boolean value.")
+                    problem(block.type + " needs a Boolean value.")
                 }
             case "Input" where !block.value.isString:
-                errors.append("Input needs a string value.")
+                problem("Input needs a string value.")
             case "Select", "Segmented":
                 if !block.options.contains(block.value.text) || !block.value.isString || Set(block.options).count != block.options.count {
-                    errors.append(block.type + " needs unique options and a matching value.")
+                    problem(block.type + " needs unique options and a matching value.")
                 }
             case "Slider", "Stepper":
                 if let range = block.bounds, let n = block.value.number, range.contains(n) { break }
-                errors.append(block.type + " needs min < max and an in-range value.")
-            case "Button" where block.action == nil: errors.append("Unsupported action. External actions require a host handler and HTTPS for URLs.")
+                problem(block.type + " needs min < max and an in-range value.")
+            case "Button" where block.action == nil && block["action"] != .null:
+                problem("Unsupported action. External actions require a host handler and HTTPS for URLs.")
             case "Map", "Route":
-                if block.pins.count != block["pins"].array.count { errors.append("Invalid map pin at \(id)") }
-                if block.type == "Route", block.pins.count < 2 { errors.append("Route needs at least two stops.") }
-            case "Gauge" where !(0...100).contains(block.value.number ?? -1): errors.append("Gauge must be 0–100.")
+                if block.pins.count != block["pins"].array.count { problem("Invalid map pin at \(id)") }
+                if block.type == "Route", block.pins.count < 2 { problem("Route needs at least two stops.") }
+            case "Gauge" where !(0...100).contains(block.value.number ?? -1): problem("Gauge must be 0–100.")
             case "Sparkline" where block["values"].array.count < 2 || block["values"].array.contains(where: { $0.number == nil }):
-                errors.append("Sparkline needs at least two numbers.")
-            case "Progress" where !(0...100).contains(block.value.number ?? -1): errors.append("Progress must be 0–100.")
+                problem("Sparkline needs at least two numbers.")
+            case "Progress" where !(0...100).contains(block.value.number ?? -1): problem("Progress must be 0–100.")
             case "Table" where block["headers"].array.isEmpty || block["rows"].array.contains(where: { $0.array.count != block["headers"].array.count }):
-                errors.append("Table rows must match the headers.")
+                problem("Table rows must match the headers.")
             case "BarChart" where block["labels"].array.count != block["values"].array.count || block["values"].array.contains(where: { ($0.number ?? -1) < 0 }):
-                errors.append("Each bar needs a label and nonnegative number.")
+                problem("Each bar needs a label and nonnegative number.")
             default: break
             }
         }

@@ -3,10 +3,19 @@ import MapKit
 import OpenUILang
 
 private final class Surface: NSStackView {
+    /// White in light mode and a raised gray in dark mode, resolved for each appearance.
+    private static let fill = NSColor(name: nil) { appearance in
+        appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua ? NSColor(white: 0.18, alpha: 1) : .white
+    }
+
     override func draw(_ dirtyRect: NSRect) {
-        let dark = effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
-        (dark ? NSColor(white: 0.18, alpha: 1) : .white).setFill()
+        Self.fill.setFill()
         NSBezierPath(roundedRect: bounds, xRadius: 18, yRadius: 18).fill()
+    }
+
+    override func viewDidChangeEffectiveAppearance() {
+        super.viewDidChangeEffectiveAppearance()
+        needsDisplay = true
     }
 }
 
@@ -15,6 +24,9 @@ private final class TopStack: NSStackView { override var isFlipped: Bool { true 
 /// A scrollable AppKit view that reconciles streamed components in place.
 ///
 /// Call ``display(_:)`` in ``AppleDocument/onChange``. The view preserves controls as later statements arrive.
+///
+/// Each leaf view's `identifier` is its node identifier from ``AppleDocument/nodes``, such as `root.0:email`,
+/// so UI tests can find a control by the statement that created it.
 ///
 /// See <doc:Examples> for a travel budget with bound controls and a live total.
 @MainActor
@@ -99,6 +111,7 @@ public final class AnswerView: NSScrollView {
                     row = group
                 }
                 next[node.key] = row
+                if case .leaf(let block) = node { row.identifier = NSUserInterfaceItemIdentifier(block.id) }
                 if parent.arrangedSubviews.count <= i || parent.arrangedSubviews[i] !== row {
                     row.removeFromSuperview()
                     parent.insertArrangedSubview(row, at: i)
@@ -422,7 +435,7 @@ private final class NativeRow: NSStackView, NSTextFieldDelegate {
         case let button as NSButton:
             button.title = item.label
             let needsHost = item.action?.steps.contains { step in
-                switch step { case .openURL, .continueConversation: return true; default: return false }
+                switch step { case .openURL, .continueConversation, .custom: return true; default: return false }
             } == true
             let permitted = item.action?.steps.allSatisfy { step in
                 if case .run(let id, _) = step { return model?.canRun(id) == true }
@@ -488,6 +501,6 @@ private final class NativeRow: NSStackView, NSTextFieldDelegate {
             model?.edit(block.field, .string(selected))
         } else if block.type == "Checkbox", let button = control as? NSButton {
             model?.edit(block.field, .bool(button.state == .on))
-        } else if let plan = block.action { model?.perform(plan) }
+        } else if let plan = block.action { model?.perform(plan, form: block.form) }
     }
 }

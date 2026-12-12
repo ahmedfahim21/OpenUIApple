@@ -60,6 +60,13 @@ public struct AppleTool {
     let description: String
     let invoke: @MainActor (PropValue) async throws -> PropValue
 
+    init(name: String, kind: Kind, description: String, invoke: @escaping @MainActor (PropValue) async throws -> PropValue) {
+        self.name = name
+        self.kind = kind
+        self.description = description
+        self.invoke = invoke
+    }
+
     /// Wraps an asynchronous host operation. The description should include its argument shape.
     public init<Input: Decodable, Output: Encodable>(_ name: String, kind: Kind, description: String,
         perform: @escaping @MainActor (Input) async throws -> Output) {
@@ -91,7 +98,7 @@ final class ToolSession {
         var index: [String: AppleTool] = [:]
         for tool in tools {
             guard !tool.name.isEmpty, index[tool.name] == nil else {
-                throw OpenUIError(source: .parser, code: .parseFailed, message: "Empty or duplicate tool name: " + tool.name)
+                throw RegistrationError(name: tool.name, reason: "Empty or duplicate tool name")
             }
             index[tool.name] = tool
         }
@@ -118,18 +125,29 @@ final class ToolSession {
         EvaluationContext(state: state, queryResults: results, mutationResults: mutations, reportError: report)
     }
 
+    /// Forgets a query entirely: it reads its defaults until it runs again.
     func invalidate(_ id: String) {
+        refetch(id)
+        results[id] = nil
+    }
+
+    /// Runs a query again on the next sync. Its last result stays visible until the new one arrives.
+    func refetch(_ id: String) {
         jobs.removeValue(forKey: id)?.cancel()
         timers.removeValue(forKey: id)?.cancel()
         keys[id] = nil
         failures[id] = nil
-        results[id] = nil
     }
 
-    func sync(_ parsed: ParseResult, state: PropObject) -> [String] {
-        var errors: [String] = []
+    /// Error text a developer can act on. `localizedDescription` reduces a `DecodingError` to "The data couldn't be read".
+    private static func explain(_ error: Error) -> String {
+        error is DecodingError || error is EncodingError ? String(describing: error) : error.localizedDescription
+    }
+
+    func sync(_ parsed: ParseResult, state: PropObject) -> [Issue] {
+        var errors: [Issue] = []
         guard parsed.queryStatements.count + parsed.mutationStatements.count <= 32 else {
-            return ["Limit of 32 tool statements exceeded."]
+            return [Issue(code: "size-limit", "Limit of 32 tool statements exceeded.")]
         }
         for query in parsed.queryStatements {
             let id = query.statementId
@@ -141,16 +159,16 @@ final class ToolSession {
             let node = parsed.toQueryNode(query, context(state, report: { sink.log($0) }))
             if !sink.errors.isEmpty {
                 invalidate(id)
-                errors += sink.errors
+                errors += sink.issues
                 continue
             }
             guard node.complete, let tool = registry[node.toolName], tool.kind == .query else {
                 invalidate(id)
-                errors.append("Unregistered or incomplete query: " + id)
+                errors.append(Issue(code: "tool-not-found", statementId: id, "Unregistered or incomplete query: " + id))
                 continue
             }
             guard keys[id] != node.cacheKey else { continue }
-            invalidate(id)
+            refetch(id)
             keys[id] = node.cacheKey
             jobs[id] = Task { [weak self] in
                 do {
@@ -169,7 +187,8 @@ final class ToolSession {
                     }
                 } catch {
                     guard !Task.isCancelled else { return }
-                    self?.failures[id] = error.localizedDescription
+                    self?.results[id] = nil
+                    self?.failures[id] = Self.explain(error)
                 }
                 self?.jobs[id] = nil
                 self?.changed?()
@@ -178,9 +197,9 @@ final class ToolSession {
         for mutation in parsed.mutationStatements {
             let sink = Diagnostics()
             let node = parsed.toMutationNode(mutation, context(state, report: { sink.log($0) }))
-            errors += sink.errors
+            errors += sink.issues
             if registry[node.toolName]?.kind != .mutation {
-                errors.append("Unregistered mutation: " + node.statementId)
+                errors.append(Issue(code: "tool-not-found", statementId: node.statementId, "Unregistered mutation: " + node.statementId))
             }
         }
         return errors
@@ -202,8 +221,8 @@ final class ToolSession {
             } catch {
                 guard !Task.isCancelled, let self else { return }
                 self.jobs[id] = nil
-                self.failures[id] = error.localizedDescription
-                self.mutations[id] = MutationResult(status: .error, error: .string(error.localizedDescription))
+                self.failures[id] = Self.explain(error)
+                self.mutations[id] = MutationResult(status: .error, error: .string(Self.explain(error)))
                 self.changed?()
             }
         }
