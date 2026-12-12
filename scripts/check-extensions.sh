@@ -20,3 +20,8 @@ xcrun swiftc "${ios[@]}" -application-extension -emit-module -module-name OpenUI
     Sources/OpenUIAppleWidgets/*.swift -emit-module-path "$modules/OpenUIAppleWidgets.swiftmodule"
 xcrun swiftc "${ios[@]}" -I "$modules" -typecheck Examples/Delivery/Demo.swift
 xcrun swiftc "${ios[@]}" -I "$modules" -typecheck -application-extension Examples/Delivery/Extension.swift
+watch=(-sdk "$(xcrun --sdk watchsimulator --show-sdk-path)" -target arm64-apple-watchos10.0-simulator -parse-as-library)
+mkdir -p "$modules/watch"
+xcrun swiftc "${watch[@]}" -application-extension -emit-module -module-name OpenUIAppleWidgets \
+    Sources/OpenUIAppleWidgets/*.swift -emit-module-path "$modules/watch/OpenUIAppleWidgets.swiftmodule"
+xcrun swiftc "${watch[@]}" -I "$modules/watch" -typecheck Examples/Watch/Listening.swift
