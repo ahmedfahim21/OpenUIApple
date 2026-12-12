@@ -74,7 +74,7 @@ struct Block {
         guard !partial, case .action(let plan) = self["action"].kind,
               !plan.steps.isEmpty, plan.steps.allSatisfy({
                   switch $0 {
-                  case .set, .reset: return true
+                  case .set, .reset, .run: return true
                   case .continueConversation: return hostEnabled
                   case .openURL(let target): return hostEnabled && Self.https(target.string) != nil
                   default: return false
@@ -105,7 +105,7 @@ struct Block {
     }
 }
 
-private final class Diagnostics: @unchecked Sendable {
+final class Diagnostics: @unchecked Sendable {
     private let lock = NSLock()
     private var messages: [String] = []
     func log(_ error: OpenUIError) { lock.withLock { messages.append(error.description) } }
@@ -137,6 +137,19 @@ private final class Diagnostics: @unchecked Sendable {
 /// - ``pdf()``
 @MainActor
 public final class AppleDocument {
+    private let tools: ToolSession
+    /// Statement identifiers currently waiting for a query or mutation.
+    public var pendingTools: Set<String> { tools.pending }
+    /// Failures by statement identifier. A failed query stays failed until explicitly retried or its input changes.
+    public var toolFailures: [String: String] { tools.failures }
+
+    /// Retries failed reads only. A failed write always needs another button press.
+    public func retryQueries() {
+        guard !streaming else { return }
+        for q in result.queryStatements where tools.failures[q.statementId] != nil { tools.invalidate(q.statementId) }
+        render(streaming: false)
+    }
+
     private let library: Library
     private let custom: [String: NativeComponent]
     private let onAction: ((HostAction) -> Void)?
@@ -182,7 +195,12 @@ public final class AppleDocument {
     ///
     /// Invalid or duplicate registrations throw before any program is evaluated.
     /// Host events are disabled until the stream finishes and all fields validate.
-    public init(components: [NativeComponent], onAction: ((HostAction) -> Void)? = nil) throws {
+    public convenience init(components: [NativeComponent], onAction: ((HostAction) -> Void)? = nil) throws {
+        try self.init(components: components, tools: [], onAction: onAction)
+    }
+
+    /// Creates a document with allowlisted query and mutation handlers.
+    public init(components: [NativeComponent], tools registrations: [AppleTool], onAction: ((HostAction) -> Void)? = nil) throws {
         var registry: [String: NativeComponent] = [:]
         for item in components {
             guard item.name.wholeMatch(of: #/[A-Z][A-Za-z0-9_]*/#) != nil,
@@ -194,20 +212,29 @@ public final class AppleDocument {
             }
             registry[item.name] = item
         }
+        tools = try ToolSession(registrations)
         custom = registry
         self.onAction = onAction
         let schema = AppleCatalog.spec(components)
         specJSON = schema.string
         let base = onAction == nil ? AppleCatalog.prompt : AppleCatalog.prompt.replacingOccurrences(
             of: "Only @Set and @Reset are allowed.", with: "Use @Set, @Reset, @OpenUrl with HTTPS or @ToAssistant.")
-        prompt = ([base] + components.map { $0.name + "(" + $0.arguments.joined(separator: ", ") + ") — " + $0.description }).joined(separator: "\n")
+        var instructions = base
+        if !registrations.isEmpty {
+            instructions = base.replacingOccurrences(of: "Only @Set and @Reset are allowed.", with: "Use @Set and @Reset for local changes.")
+            instructions += "\nUse Query(name, args, defaults) for reads. Run writes only by @Run on a named Mutation(name, args)."
+            for tool in registrations { instructions += "\n" + tool.kind.rawValue + " " + tool.name + " — " + tool.description }
+        }
+        prompt = ([instructions] + components.map { $0.name + "(" + $0.arguments.joined(separator: ", ") + ") — " + $0.description }).joined(separator: "\n")
         library = try Library(json: schema)
         parser = library.stream()
         result = parser.finish()
+        tools.changed = { [weak self] in self?.render(streaming: false) }
     }
 
     /// Discards the program, all edits and diagnostics, then notifies the view.
     public func reset() {
+        tools.reset()
         parser = library.stream()
         store = Store()
         result = parser.finish()
@@ -224,8 +251,13 @@ public final class AppleDocument {
     ///
     /// Keep line breaks between statements. A chunk can end in the middle of a string.
     public func push(_ chunk: String) {
+        if !streaming { tools.reset() }
         result = parser.push(LangText(chunk))
         render(streaming: true)
+    }
+
+    func canRun(_ id: String) -> Bool {
+        !streaming && errors.isEmpty && !tools.pending.contains(id)
     }
 
     var hostReady: Bool { !streaming && errors.isEmpty && onAction != nil }
@@ -258,13 +290,30 @@ public final class AppleDocument {
         let diagnostics = Diagnostics()
         var next = store
         var events: [HostAction] = []
-        for step in plan.steps {
+        for (index, step) in plan.steps.enumerated() {
             switch step {
             case .set(let key, let expression):
-                let ctx = EvaluationContext(state: next.snapshot, reportError: { diagnostics.log($0) })
+                let ctx = tools.context(next.snapshot, report: { diagnostics.log($0) })
                 next.set(key, result.evaluate(expression, ctx))
             case .reset(let keys):
                 for key in keys { next.set(key, result.stateDeclarations[key] ?? .null, pristine: true) }
+            case .run(let id, let kind):
+                guard !streaming, errors.isEmpty, diagnostics.errors.isEmpty, !tools.pending.contains(id) else { return }
+                if kind == .query {
+                    tools.invalidate(id)
+                    continue
+                }
+                guard let mutation = result.mutationStatements.first(where: { $0.statementId == id }) else { return }
+                let node = result.toMutationNode(mutation, tools.context(next.snapshot, report: { diagnostics.log($0) }))
+                guard diagnostics.errors.isEmpty else {
+                    render(streaming: false, additional: diagnostics.errors)
+                    return
+                }
+                store = next
+                for event in events { onAction?(event) }
+                let remaining = ActionPlan(steps: Array(plan.steps.dropFirst(index + 1)))
+                tools.run(node) { [weak self] in self?.perform(remaining) }
+                return
             case .openURL(let target):
                 guard let url = Block.https(target.string), hostReady else { return }
                 events.append(.openURL(url))
@@ -283,11 +332,12 @@ public final class AppleDocument {
         self.streaming = streaming
         store.initialize(defaults: result.stateDeclarations, persisted: .empty)
         let diagnostics = Diagnostics()
-        let root = result.evaluateRoot(EvaluationContext(state: store.snapshot, reportError: { diagnostics.log($0) }))
-        errors = additional + result.meta.errors.map(\.description) + diagnostics.errors
-        if !result.queryStatements.isEmpty || !result.mutationStatements.isEmpty {
-            errors.append("Remote queries and mutations are unsupported.")
+        errors = additional + result.meta.errors.map(\.description)
+        if !streaming && !result.meta.incomplete && errors.isEmpty && result.meta.unresolved.isEmpty {
+            errors += tools.sync(result, state: store.snapshot)
         }
+        let root = result.evaluateRoot(tools.context(store.snapshot, report: { diagnostics.log($0) }))
+        errors += diagnostics.errors
         blocks = []
         visited = 0
         layout = []

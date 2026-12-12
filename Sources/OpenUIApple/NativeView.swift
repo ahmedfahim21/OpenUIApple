@@ -290,7 +290,7 @@ private final class NativeRow: NSStackView, NSTextFieldDelegate {
         case "Gauge", "Sparkline":
             addArrangedSubview(caption)
             let chart = Plot()
-            chart.heightAnchor.constraint(equalToConstant: item.type == "Gauge" ? 122 : 134).isActive = true
+            chart.heightAnchor.constraint(equalToConstant: item.type == "Gauge" ? 108 : 164).isActive = true
             control = chart
         case "BarChart": break
         default: control = caption
@@ -350,7 +350,11 @@ private final class NativeRow: NSStackView, NSTextFieldDelegate {
             let needsHost = item.action?.steps.contains { step in
                 switch step { case .openURL, .continueConversation: return true; default: return false }
             } == true
-            button.isEnabled = item.type == "Checkbox" || (item.action != nil && (!needsHost || model?.hostReady == true))
+            let permitted = item.action?.steps.allSatisfy { step in
+                if case .run(let id, _) = step { return model?.canRun(id) == true }
+                return true
+            } == true
+            button.isEnabled = item.type == "Checkbox" || (permitted && (!needsHost || model?.hostReady == true))
             if item.type == "Checkbox" { button.state = item.value == .bool(true) ? .on : .off }
         case let field as NSTextField where item.type == "Input":
             caption.stringValue = item.label

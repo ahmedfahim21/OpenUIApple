@@ -95,7 +95,7 @@ final class SoundHeader: NSView {
         heading.textColor = .white
         detail.textColor = .white.withAlphaComponent(0.92)
         NSLayoutConstraint.activate([
-            heightAnchor.constraint(equalToConstant: 148),
+            heightAnchor.constraint(equalToConstant: 116),
             heading.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 28),
             heading.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor, constant: -20),
             heading.centerYAnchor.constraint(equalTo: centerYAnchor, constant: -12),
@@ -128,7 +128,7 @@ final class SoundHeader: NSView {
             for step in 0...160 {
                 let u = Double(step) / 160
                 let x = start + u * (bounds.width - start)
-                let y = bounds.midY + (sin(u * 9 + t * 2.6) * 48 + cos(u * 15 - t * 1.8) * 21 + (t - 0.5) * 48) * min(1, u * 2)
+                let y = bounds.midY + (sin(u * 9 + t * 2.6) * 48 + cos(u * 15 - t * 1.8) * 21 + (t - 0.5) * 48) * min(1, u * 2) * bounds.height / 148
                 let p = NSPoint(x: x, y: y)
                 if step == 0 { path.move(to: p) } else { path.line(to: p) }
             }
