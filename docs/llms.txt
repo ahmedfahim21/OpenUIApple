@@ -1,0 +1,40 @@
+# OpenUI Apple
+> Swift Package Manager library for macOS 14 and later. Version 0.2.0. Swift 6.4.
+## Documentation
+- [OpenUI Apple](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/): Stream OpenUI Lang into native Mac controls, interactive maps and fillable PDF documents.
+- [AnswerMap](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answermap/): A MapKit view showing all valid pins in an answer.
+- [display(_:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answermap/display(_:)/): Frames new locations and preserves the camera when the pins stay unchanged.
+- [mapView(_:rendererFor:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answermap/mapview(_:rendererfor:)/): Draws ordered route stops as a line, without requesting driving directions.
+- [AnswerView](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answerview/): A scrollable AppKit view that reconciles streamed components in place.
+- [display(_:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answerview/display(_:)/): Call after each change. Preserve the field editor and selection across chunks.
+- [init()](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answerview/init()/): Creates an empty view ready to install in a window or view controller.
+- [AppleCatalog](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/applecatalog/): The component signatures used by the parser and by model prompts.
+- [prompt](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/applecatalog/prompt/): Instructions and the complete catalog for a text-generating model.
+- [signatures](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/applecatalog/signatures/): Ordered positional signatures with short descriptions, suitable for a component browser.
+- [AppleDocument](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/): A session that parses OpenUI Lang and owns one answer’s interactive state.
+- [consume(_:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/consume(_:)/): Consumes an asynchronous sequence of decoded text chunks with cooperative cancellation.
+- [errors](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/errors/): Parser, runtime and component diagnostics for the latest render.
+- [finish()](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/finish()/): Completes parsing and publishes final diagnostics without discarding local edits.
+- [hasMap](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/hasmap/): Whether at least one valid geographic pin is available for AnswerMap.
+- [init()](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/init()/): Compiles the component library and prepares an empty stream. Throws if the schema is invalid.
+- [init(components:onAction:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/init(components:onaction:)/): Registers typed native components and opts into host events.
+- [nodes](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/nodes/): Visible leaf identifiers and component names in display order.
+- [onChange](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/onchange/): Called after a stream update, reset or local edit.
+- [pdf()](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/pdf()/): Creates a paginated, editable PDF snapshot of the current answer.
+- [prompt](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/prompt/): The built-in prompt extended with registered component names and host action permissions.
+- [push(_:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/push(_:)/): Appends decoded text and evaluates available components.
+- [reset()](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/reset()/): Discards the program, all edits and diagnostics, then notifies the view.
+- [specJSON](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/specjson/): An ordered library specification to share with your backend. Preserves positional argument order.
+- [state](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/state/): Current bindings and local fields as JSON-formatted strings keyed by variable name or field ID.
+- [Component reference](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/components/): Use these 25 signatures in your OpenUI Lang program. Arguments are positional.
+- [Explore the playground](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/examples/): Run seven examples in AppKit, then inspect their data and export the result.
+- [HostAction](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/hostaction/): An action request that the embedding app can review after a button press.
+- [HostAction.continueConversation(message:contextJSON:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/hostaction/continueconversation(message:contextjson:)/): A follow-up request with optional context serialized as JSON.
+- [HostAction.openURL(_:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/hostaction/openurl(_:)/): An HTTPS URL with a host. Check your domain allowlist before opening it.
+- [NativeComponent](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/nativecomponent/): A native view factory with ordered arguments and a typed, decodable payload.
+- [init(_:arguments:description:make:update:pdfText:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/nativecomponent/init(_:arguments:description:make:update:pdftext:)/): Creates a registration. Argument names must match the payload’s coding keys.
+- [Streaming, bindings and recovery](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/streaming/): Deliver partial answers, validate input and recover from interrupted connections.
+
+## More
+- [Full text](https://ahmedfahim21.github.io/OpenUIApple/llms-full.txt)
+- [Component prompt](https://ahmedfahim21.github.io/OpenUIApple/prompt.txt)

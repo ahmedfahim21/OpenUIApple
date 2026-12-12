@@ -1,0 +1,879 @@
+# OpenUI Apple
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/
+
+Stream OpenUI Lang into native Mac controls, interactive maps and fillable PDF documents.
+
+Overview
+
+Build a live answer from a stream of text. As the answer arrives, a person can adjust a slider or fill in a form without losing their changes.
+
+Install with Swift Package Manager
+
+In Xcode, choose File → Add Package Dependencies, paste the repository URL and select version 0.2.0. Add the OpenUIApple product to your app target. Use macOS 14 or later and Swift 6.4 with Xcode 27.
+
+```
+https://github.com/ahmedfahim21/OpenUIApple.git
+```
+
+For a package, add the following entries to the dependencies of your package and target respectively.
+
+```
+.package(url: "https://github.com/ahmedfahim21/OpenUIApple.git", from: "0.2.0")
+```
+
+```
+.product(name: "OpenUIApple", package: "OpenUIApple")
+```
+
+Try it on your Mac
+
+```
+git clone https://github.com/ahmedfahim21/OpenUIApple.git
+cd OpenUIApple
+swift run Playground
+```
+
+Choose Studio metrics and switch from Week to Month. Drag the slider and watch the gauge update. Press Replay to stream the example again. Use the inspector button to hide the source and expand the preview.
+
+The playground streams local example programs. No model key is required. Map tiles need an internet connection.
+
+Render your first answer
+
+Keep a document and a view alive together. Forward each new text chunk to push(_:), including newlines between statements. Call finish() at the end.
+
+```
+import AppKit
+import OpenUIApple
+
+@MainActor
+final class AnswerController: NSViewController {
+    private let answer = AnswerView()
+    private var document: AppleDocument?
+
+    override func loadView() { view = answer }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        do {
+            let model = try AppleDocument()
+            document = model
+            model.onChange = { [weak self, weak model] in
+                guard let self, let model else { return }
+                self.answer.display(model)
+            }
+            model.push("root = Card([title, task])\n")
+            model.push("title = Heading(\"Before you leave\")\n")
+            model.push("task = Checkbox(\"Pack charger\", false)")
+            model.finish()
+            for error in model.errors { NSLog("%@", error) }
+        } catch { NSApp.presentError(error) }
+    }
+}
+```
+
+For an asynchronous transport, pass decoded chunks to consume(_:). Use prompt to describe supported components to your model. Keep credentials on your server.
+
+Connect a backend
+
+Use the component spec with the official TypeScript prompt generator, or use the model prompt directly. Export specJSON instead when you register custom components. Keep the order of the properties intact.
+
+```
+import { readFileSync } from "node:fs";
+import { generateSystemPrompt } from "@openuidev/lang-core";
+
+const library = JSON.parse(readFileSync("openui-spec.json", "utf8"));
+const systemPrompt = generateSystemPrompt({ library });
+```
+
+Choose which actions to handle
+
+Buttons can update the local store with @Set and @Reset. To request a follow-up or open a link, register a handler. Your app decides whether to act on the request. No link opens automatically. Use an allowlist before presenting URLs. Remote tool execution is unsupported.
+
+```
+let model = try AppleDocument(components: []) { event in
+    switch event {
+    case .continueConversation(let message, _):
+        print("Review follow-up", message)
+    case .openURL(let url):
+        print("Review destination", url)
+    }
+}
+```
+
+---
+
+# AnswerMap
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answermap/
+
+A MapKit view showing all valid pins in an answer.
+
+@MainActor final class AnswerMap
+
+Overview
+
+Use an embedded map inside AnswerView or keep this view as a separate destination. Check hasMap before presenting a map tab.
+
+```
+let map = AnswerMap()
+document.push(#"root = Map([["Gion", 35.0037, 135.7788]])"#)
+document.finish()
+map.display(document)
+```
+
+Map tiles need a network connection.
+
+---
+
+# display(_:)
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answermap/display(_:)/
+
+Frames new locations and preserves the camera when the pins stay unchanged.
+
+@MainActor func display(_ document: AppleDocument)
+
+---
+
+# mapView(_:rendererFor:)
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answermap/mapview(_:rendererfor:)/
+
+Draws ordered route stops as a line, without requesting driving directions.
+
+@MainActor func mapView(_ mapView: MKMapView, rendererFor overlay: MKOverlay) -> MKOverlayRenderer
+
+---
+
+# AnswerView
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answerview/
+
+A scrollable AppKit view that reconciles streamed components in place.
+
+@MainActor final class AnswerView
+
+Overview
+
+Call display(_:) in onChange. The view preserves controls as later statements arrive.
+
+---
+
+# display(_:)
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answerview/display(_:)/
+
+Call after each change. Preserve the field editor and selection across chunks.
+
+@MainActor func display(_ document: AppleDocument)
+
+---
+
+# init()
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answerview/init()/
+
+Creates an empty view ready to install in a window or view controller.
+
+@MainActor init()
+
+---
+
+# AppleCatalog
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/applecatalog/
+
+The component signatures used by the parser and by model prompts.
+
+enum AppleCatalog
+
+Overview
+
+Send prompt to your existing model with a task description. Use the same version of the package for both the prompt and the client.
+
+---
+
+# prompt
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/applecatalog/prompt/
+
+Instructions and the complete catalog for a text-generating model.
+
+static let prompt: String
+
+---
+
+# signatures
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/applecatalog/signatures/
+
+Ordered positional signatures with short descriptions, suitable for a component browser.
+
+static let signatures: [String]
+
+---
+
+# AppleDocument
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/
+
+A session that parses OpenUI Lang and owns one answer’s interactive state.
+
+@MainActor final class AppleDocument
+
+Overview
+
+Keep this object alive while the answer is visible. Connect onChange before calling push(_:). After finish(), controls can still update bound variables.
+
+---
+
+# consume(_:)
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/consume(_:)/
+
+Consumes an asynchronous sequence of decoded text chunks with cooperative cancellation.
+
+@MainActor func consume(_ chunks: AsyncThrowingStream<String, Error>) async throws
+
+Discussion
+
+Use a fresh document for a new answer. A transport failure propagates to the caller and leaves the last partial render visible. Call reset() to discard it.
+
+---
+
+# errors
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/errors/
+
+Parser, runtime and component diagnostics for the latest render.
+
+@MainActor var errors: [String] { get }
+
+Discussion
+
+Check again after finish() for unresolved references and incomplete input.
+
+---
+
+# finish()
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/finish()/
+
+Completes parsing and publishes final diagnostics without discarding local edits.
+
+@MainActor func finish()
+
+---
+
+# hasMap
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/hasmap/
+
+Whether at least one valid geographic pin is available for AnswerMap.
+
+@MainActor var hasMap: Bool { get }
+
+---
+
+# init()
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/init()/
+
+Compiles the component library and prepares an empty stream. Throws if the schema is invalid.
+
+@MainActor convenience init() throws
+
+---
+
+# init(components:onAction:)
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/init(components:onaction:)/
+
+Registers typed native components and opts into host events.
+
+@MainActor init(components: [NativeComponent], onAction: ((HostAction) -> Void)? = nil) throws
+
+Discussion
+
+Invalid or duplicate registrations throw before any program is evaluated. Host events are disabled until the stream finishes and all fields validate.
+
+---
+
+# nodes
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/nodes/
+
+Visible leaf identifiers and component names in display order.
+
+@MainActor var nodes: [String] { get }
+
+---
+
+# onChange
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/onchange/
+
+Called after a stream update, reset or local edit.
+
+@MainActor var onChange: (() -> Void)?
+
+Discussion
+
+Capture the document weakly to avoid a retain cycle.
+
+```
+document.onChange = { [weak document, weak view] in
+    if let document { view?.display(document) }
+}
+```
+
+---
+
+# pdf()
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/pdf()/
+
+Creates a paginated, editable PDF snapshot of the current answer.
+
+@MainActor func pdf() throws -> PDFDocument
+
+Discussion
+
+Checkboxes, inputs and selections become native form fields. Tables, chart values and map coordinates print as text. Buttons are omitted. PDF edits stay in that document.
+
+```
+let pdf = try document.pdf()
+guard let data = pdf.dataRepresentation() else {
+    throw CocoaError(.fileWriteUnknown)
+}
+try data.write(to: url, options: .atomic)
+```
+
+Throws: A Cocoa error if PDFKit cannot create the document or a page.
+
+---
+
+# prompt
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/prompt/
+
+The built-in prompt extended with registered component names and host action permissions.
+
+@MainActor let prompt: String
+
+---
+
+# push(_:)
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/push(_:)/
+
+Appends decoded text and evaluates available components.
+
+@MainActor func push(_ chunk: String)
+
+chunk: Only the new text since the previous call, without transport framing.
+
+Discussion
+
+Keep line breaks between statements. A chunk can end in the middle of a string.
+
+---
+
+# reset()
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/reset()/
+
+Discards the program, all edits and diagnostics, then notifies the view.
+
+@MainActor func reset()
+
+---
+
+# specJSON
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/specjson/
+
+An ordered library specification to share with your backend. Preserves positional argument order.
+
+@MainActor let specJSON: String
+
+---
+
+# state
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/state/
+
+Current bindings and local fields as JSON-formatted strings keyed by variable name or field ID.
+
+@MainActor var state: [String : String] { get }
+
+Discussion
+
+For a checked control bound to $packed, state["$packed"] == "true".
+
+---
+
+# Component reference
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/components/
+
+Use these 25 signatures in your OpenUI Lang program. Arguments are positional.
+
+Card
+
+Vertical card.
+
+```
+Card(children: Component[])
+```
+
+Form
+
+Stack of editable controls.
+
+```
+Form(children: Component[])
+```
+
+Row
+
+Equal-width horizontal group.
+
+```
+Row(children: Component[])
+```
+
+Column
+
+Vertical group.
+
+```
+Column(children: Component[])
+```
+
+Heading
+
+Title and PDF bookmark.
+
+```
+Heading(text: string)
+```
+
+Text
+
+Selectable paragraph.
+
+```
+Text(text: string)
+```
+
+Divider
+
+Section separator.
+
+```
+Divider()
+```
+
+Badge
+
+Short status label.
+
+```
+Badge(text: string)
+```
+
+Metric
+
+A labelled value.
+
+```
+Metric(label: string, value: any)
+```
+
+List
+
+Bulleted items.
+
+```
+List(items: string[])
+```
+
+Table
+
+Searchable sortable rows matching header width.
+
+```
+Table(headers: string[], rows: any[][])
+```
+
+Checkbox
+
+Checkbox.
+
+```
+Checkbox(label: string, value: $binding<boolean>)
+```
+
+Toggle
+
+Switch.
+
+```
+Toggle(label: string, value: $binding<boolean>)
+```
+
+Input
+
+Text entry with optional validation object.
+
+```
+Input(label: string, value: $binding<string>, rules: object)
+```
+
+Select
+
+One of the options.
+
+```
+Select(label: string, options: string[], value: $binding<string>)
+```
+
+Segmented
+
+Short exclusive choices.
+
+```
+Segmented(label: string, options: string[], value: $binding<string>)
+```
+
+Slider
+
+Continuous numeric range.
+
+```
+Slider(label: string, min: number, max: number, value: $binding<number>)
+```
+
+Stepper
+
+Increment a number by one.
+
+```
+Stepper(label: string, min: number, max: number, value: $binding<number>)
+```
+
+Button
+
+Local @Set or @Reset.
+
+```
+Button(label: string, action: ActionExpression)
+```
+
+Progress
+
+Percentage from 0 to 100.
+
+```
+Progress(value: number)
+```
+
+BarChart
+
+Nonnegative bars.
+
+```
+BarChart(labels: string[], values: number[])
+```
+
+Gauge
+
+Circular percentage from 0 to 100.
+
+```
+Gauge(label: string, value: number)
+```
+
+Sparkline
+
+Ordered numeric series.
+
+```
+Sparkline(label: string, values: number[])
+```
+
+Map
+
+Points as [title, latitude, longitude].
+
+```
+Map(pins: [string,number,number][])
+```
+
+Route
+
+Connect ordered points with straight lines.
+
+```
+Route(pins: [string,number,number][])
+```
+
+Use the plain text prompt with your model or copy it from the playground.
+
+---
+
+# Explore the playground
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/examples/
+
+Run seven examples in AppKit, then inspect their data and export the result.
+
+Studio metrics
+
+Change the reporting period to update two metrics and the sparkline. Drag the slider to test the gauge.
+
+```
+$range = "Week"
+$goal = 80
+root = Column([label, title, period, stats, plots, goal, Divider(), top])
+label = Badge("STUDIO    /    PERFORMANCE")
+title = Heading("Listening room")
+period = Segmented("Reporting period", ["Week", "Month"], $range)
+stats = Row([Card([listeners]), Card([minutes])])
+listeners = Metric("Listeners", $range == "Week" ? "12,480" : "48,612")
+minutes = Metric("Listening time", $range == "Week" ? "648 h" : "2,892 h")
+plots = Row([Card([trend]), Card([meter])])
+trend = Sparkline("Daily plays", $range == "Week" ? [25, 38, 29, 52, 43, 69, 74] : [10, 27, 21, 38, 32, 49, 45, 32, 61, 57, 77, 83])
+meter = Gauge("Target reached", $goal)
+goal = Slider("Adjust target progress", 0, 100, $goal)
+top = BarChart(["Design notes", "After hours", "Field recordings"], $range == "Week" ? [428, 314, 163] : [1850, 1286, 914])
+```
+
+Travel budget
+
+Adjust the rate and number of nights. Toggle the rail pass and compare the computed cost with the individual bars.
+
+```
+$days = 4
+$rate = 120
+$rail = true
+$city = "Kyoto"
+root = Column([banner, totals, options, cost, reset])
+banner = Badge("JAPAN     /     SPRING TRIP")
+totals = Row([Card([total]), Card([nights])])
+total = Metric("Trip total · USD", ($days * $rate) + ($rail ? 85 : 0))
+nights = Metric("Nights in " + $city, $days)
+options = Card([city, rate, Divider(), Row([days, rail])])
+city = Segmented("City", ["Kyoto", "Osaka", "Nara"], $city)
+rate = Slider("Nightly rate · USD", 50, 300, $rate)
+days = Stepper("Nights", 1, 14, $days)
+rail = Toggle("Rail pass · $85", $rail)
+cost = BarChart(["Stay", "Rail"], [$days * $rate, $rail ? 85 : 0])
+reset = Button("Restore defaults", @Reset($days, $rate, $rail, $city))
+```
+
+Trip checklist
+
+Toggle a task while the later statements stream. Restore defaults returns all three fields to their declared values.
+
+```
+$tickets = true
+$hotel = false
+$bag = false
+root = Card([title, date, tickets, hotel, bag, progress, clear])
+title = Heading("A weekend in Kyoto")
+date = Text("Friday – Sunday   ·   2 nights")
+tickets = Checkbox("Book the train", $tickets)
+hotel = Checkbox("Confirm the ryokan", $hotel)
+bag = Checkbox("Pack a day bag", $bag)
+progress = Progress(($tickets ? 34 : 0) + ($hotel ? 33 : 0) + ($bag ? 33 : 0))
+clear = Button("Restore defaults", @Reset($tickets, $hotel, $bag))
+```
+
+Registration form
+
+Clear the name to trigger validation. Enter a name, choose a day and switch to PDFKit. Save and reopen the form in Preview.
+
+Download the editable PDF
+
+```
+$name = "Kai"
+$day = "Friday"
+$guest = false
+root = Form([title, name, day, guest, summary, reset])
+title = Heading("Studio visit")
+name = Input("Your name", $name, {required: true, minLength: 2})
+day = Select("Visit day", ["Friday", "Saturday"], $day)
+guest = Checkbox("Bring a guest", $guest)
+summary = Text($name + "  ·  " + $day)
+reset = Button("Start over", @Reset($name, $day, $guest))
+```
+
+Monthly budget
+
+Click a column heading to sort. Search for Food to narrow the visible rows. Search and sorting affect only the native table.
+
+```
+root = Card([title, chart, table])
+title = Heading("December spending")
+chart = BarChart(["Rent", "Food", "Transit"], [920, 380, 125])
+table = Table(["Category", "Budget", "Spent"], [["Rent", "$920", "$920"], ["Food", "$400", "$380"], ["Transit", "$150", "$125"]])
+```
+
+Walking tour
+
+Select MapKit to see the stops together. Lines connect supplied coordinates directly. They do not describe a walking route.
+
+```
+root = Card([title, places, stops])
+title = Heading("Seine stops · direct connections")
+places = Route([["Louvre", 48.8606, 2.3376], ["Pont Neuf", 48.857, 2.341], ["Notre-Dame", 48.853, 2.3499]])
+stops = List(["Start at the Louvre", "Cross Pont Neuf", "Finish at Notre-Dame"])
+```
+
+Study card
+
+Reveal the answer and inspect the Boolean state. The same button can hide the answer again.
+
+```
+$show = false
+root = Card([question, hint, reveal])
+question = Heading("What is a stable sort?")
+hint = Text($show ? "Equal elements keep their original order." : "Think about equal elements.")
+reveal = Button($show ? "Hide answer" : "Reveal answer", @Set($show, !$show))
+```
+
+---
+
+# HostAction
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/hostaction/
+
+An action request that the embedding app can review after a button press.
+
+enum HostAction
+
+Overview
+
+Attach a handler with init(components:onAction:). The renderer never opens a URL or sends a message. The host decides what is appropriate.
+
+---
+
+# HostAction.continueConversation(message:contextJSON:)
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/hostaction/continueconversation(message:contextjson:)/
+
+A follow-up request with optional context serialized as JSON.
+
+case continueConversation(message: String, contextJSON: String?)
+
+---
+
+# HostAction.openURL(_:)
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/hostaction/openurl(_:)/
+
+An HTTPS URL with a host. Check your domain allowlist before opening it.
+
+case openURL(URL)
+
+---
+
+# NativeComponent
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/nativecomponent/
+
+A native view factory with ordered arguments and a typed, decodable payload.
+
+@MainActor struct NativeComponent
+
+Overview
+
+```
+struct Score: Decodable { let points: Int }
+let score = NativeComponent("Score", arguments: ["points"], description: "Score in points",
+    make: { NSTextField(labelWithString: "") },
+    update: { (field: NSTextField, value: Score) in field.stringValue = "\(value.points) pts" },
+    pdfText: { "\($0.points) points" })
+let model = try AppleDocument(components: [score])
+model.push("root = Score(42)")
+model.finish()
+```
+
+Side effects belong in user-initiated controls. Make the update closure idempotent, because the same node may receive many updates during streaming.
+
+---
+
+# init(_:arguments:description:make:update:pdfText:)
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/nativecomponent/init(_:arguments:description:make:update:pdftext:)/
+
+Creates a registration. Argument names must match the payload’s coding keys.
+
+@MainActor init<View, Value>(_ name: String, arguments: [String], description: String, make: @escaping () -> View, update: @escaping (View, Value) -> Void, pdfText: @escaping (Value) -> String) where View : NSView, Value : Decodable
+
+name: An uppercase component identifier unique within this document.
+
+arguments: Ordered positional argument names.
+
+description: Instructions for the model prompt.
+
+make: Creates an AppKit view for a new node.
+
+update: Applies a successfully decoded payload to the existing view.
+
+pdfText: Produces the text representation included in a PDF.
+
+---
+
+# Streaming, bindings and recovery
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/streaming/
+
+Deliver partial answers, validate input and recover from interrupted connections.
+
+Stream a response
+
+Pass decoded OpenUI Lang text to consume(_:). Strip transport headers and SSE framing before yielding chunks. The document updates on the main actor.
+
+```
+import OpenUIApple
+
+@MainActor
+func render(_ chunks: AsyncThrowingStream<String, Error>, into model: AppleDocument) async throws {
+    model.reset()
+    try await model.consume(chunks)
+    for issue in model.errors { print(issue) }
+}
+```
+
+Handle cancellation
+
+Cancel the consuming task when the host closes the view. Transport errors propagate to the caller and the partial render remains visible. Reset before starting over. Never replay cumulative text into an incremental stream.
+
+Validate user input
+
+Bind an input to a declared string. The optional rules object uses OpenUILang validators. Try required, email, minLength or maxLength. Invalid input appears inline and in errors after the stream ends.
+
+```
+$email = ""
+root = Input("Email", $email, {required: true, email: true})
+```
+
+Preserve state
+
+Use the same variable in multiple controls to synchronize them. A declaration fills a pristine value while explicit edits win over later defaults. Literal inputs have local state tied to the control path. Changes to the program structure can change that path.
+
+```
+$count = 0
+root = Card([meter, add, clear])
+meter = Progress($count)
+add = Button("Add ten", @Set($count, $count < 100 ? $count + 10 : 100))
+clear = Button("Reset", @Reset($count))
+```
+
+Diagnose incomplete answers
+
+Inspect errors after the final chunk. Check unresolved references, field types and table widths. The renderer limits each tree to 512 leaf controls and 1,024 total nodes. Remote queries and mutations are unsupported. By default only local @Set and @Reset plans run. Register a host handler to receive @OpenUrl and @ToAssistant events.

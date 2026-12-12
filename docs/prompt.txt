@@ -1,0 +1,33 @@
+Return only OpenUI Lang. Declare $variables before use. Put root = Card([title, body])
+before named child statements so controls appear progressively. Use one assignment per line.
+Binding arguments accept a literal or a declared $variable. Only @Set and @Reset are allowed.
+Example:
+$done = false
+root = Card([title, task])
+title = Heading("Packing")
+task = Checkbox("Pack charger", $done)
+Card(children: Component[]) — Vertical card
+Form(children: Component[]) — Stack of editable controls
+Row(children: Component[]) — Equal-width horizontal group
+Column(children: Component[]) — Vertical group
+Heading(text: string) — Title and PDF bookmark
+Text(text: string) — Selectable paragraph
+Divider() — Section separator
+Badge(text: string) — Short status label
+Metric(label: string, value: any) — A labelled value
+List(items: string[]) — Bulleted items
+Table(headers: string[], rows: any[][]) — Searchable sortable rows matching header width
+Checkbox(label: string, value: $binding<boolean>) — Checkbox
+Toggle(label: string, value: $binding<boolean>) — Switch
+Input(label: string, value: $binding<string>, rules: object) — Text entry with optional validation object
+Select(label: string, options: string[], value: $binding<string>) — One of the options
+Segmented(label: string, options: string[], value: $binding<string>) — Short exclusive choices
+Slider(label: string, min: number, max: number, value: $binding<number>) — Continuous numeric range
+Stepper(label: string, min: number, max: number, value: $binding<number>) — Increment a number by one
+Button(label: string, action: ActionExpression) — Local @Set or @Reset
+Progress(value: number) — Percentage from 0 to 100
+BarChart(labels: string[], values: number[]) — Nonnegative bars
+Gauge(label: string, value: number) — Circular percentage from 0 to 100
+Sparkline(label: string, values: number[]) — Ordered numeric series
+Map(pins: [string,number,number][]) — Points as [title, latitude, longitude]
+Route(pins: [string,number,number][]) — Connect ordered points with straight lines
