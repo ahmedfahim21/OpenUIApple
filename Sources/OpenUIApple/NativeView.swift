@@ -2,9 +2,11 @@ import AppKit
 import MapKit
 import OpenUILang
 
+private final class TopStack: NSStackView { override var isFlipped: Bool { true } }
+
 @MainActor
 public final class AnswerView: NSScrollView {
-    let stack = NSStackView()
+    let stack: NSStackView = TopStack()
     private var rows: [String: NativeRow] = [:]
 
     public init() {

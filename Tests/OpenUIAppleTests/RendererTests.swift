@@ -1,0 +1,100 @@
+import AppKit
+import PDFKit
+import Testing
+@testable import OpenUIApple
+
+@MainActor
+@Suite(.serialized)
+struct RendererTests {
+    @Test func progressiveInputAndState() throws {
+        _ = NSApplication.shared
+        let doc = try AppleDocument()
+        let view = AnswerView()
+        doc.onChange = { view.display(doc) }
+        doc.push("""
+        $ready = false
+        $name = "Mae"
+        root = Card([flag, label, button])
+        flag = Checkbox("Ready", $ready)
+
+        """)
+        let control = try #require(view.stack.arrangedSubviews.first)
+        let check = try #require(control.subviews.compactMap { $0 as? NSButton }.first)
+        #expect(doc.state == ["$ready":"false", "$name":"\"Mae\""])
+        check.performClick(nil)
+        #expect(doc.state == ["$ready":"true", "$name":"\"Mae\""])
+        doc.push("label = Text($ready ? \"Ready 🎒\" : \"Waiting\")\n")
+        doc.push("button = Button(\"Restore\", @Reset($ready))")
+        doc.finish()
+        #expect(doc.errors.isEmpty)
+        #expect(view.stack.arrangedSubviews.first === control)
+        #expect(doc.blocks.map(\.type) == ["Checkbox", "Text", "Button"])
+        #expect(doc.blocks[1].lines == ["Ready 🎒"])
+        doc.perform(try #require(doc.blocks.last?.action))
+        #expect(doc.state == ["$ready":"false", "$name":"\"Mae\""])
+        #expect(doc.blocks[1].lines == ["Waiting"])
+        doc.reset()
+        #expect(doc.nodes.isEmpty && doc.state.isEmpty && view.stack.arrangedSubviews.isEmpty)
+    }
+
+    @Test func streamedAndBatchAgree() throws {
+        let source = """
+        $n = 1
+        root = Card([Heading("東京"), Progress($n), Button("Add", @Set($n, $n + 1))])
+        """
+        let doc = try AppleDocument()
+        for c in source { doc.push(String(c)) }
+        doc.finish()
+        let batch = try AppleDocument()
+        batch.push(source)
+        batch.finish()
+        #expect(doc.errors.isEmpty)
+        #expect(doc.nodes == batch.nodes)
+        #expect(doc.blocks.map(\.lines) == batch.blocks.map(\.lines))
+        doc.perform(try #require(doc.blocks.last?.action))
+        #expect(doc.state == ["$n":"2"])
+        #expect(doc.blocks[1].lines == ["2%"])
+    }
+
+    @Test func diagnosticsAndPins() throws {
+        let doc = try AppleDocument()
+        doc.push("root = Card([Map([[\"Kyoto\",35,135],[\"Bad\",100,2]]), Progress(105)])")
+        doc.finish()
+        #expect(doc.hasMap)
+        let pin = try #require(doc.blocks.first?.pins.first)
+        #expect(pin.name == "Kyoto" && pin.latitude == 35 && pin.longitude == 135)
+        #expect(doc.blocks.first?.pins.count == 1)
+        #expect(doc.errors.count == 2)
+        doc.reset()
+        doc.push("root = MissingControl(\"unsupported\")")
+        doc.finish()
+        #expect(!doc.errors.isEmpty)
+        doc.reset()
+        doc.push("root = Card([missing])")
+        doc.finish()
+        #expect(!doc.errors.isEmpty)
+    }
+
+    @Test func roundTrip() throws {
+        let doc = try AppleDocument()
+        let rows = (0..<90).map { "Checkbox(\"Task \($0)\", false)" }.joined(separator: ",")
+        doc.push("""
+        $person = "June"
+        root = Form([Heading("Review"), Input("Name", $person), Checkbox("Done", true), Select("Day", ["Thu","Fri"], "Fri"), \(rows)])
+        """)
+        doc.finish()
+        #expect(doc.errors.isEmpty)
+        doc.edit("$person", .string("Kai"))
+        let data = try #require(try doc.pdf().dataRepresentation())
+        let pdf = try #require(PDFDocument(data: data))
+        #expect(pdf.pageCount > 1)
+        let fields = (0..<pdf.pageCount).compactMap { pdf.page(at: $0) }.flatMap(\.annotations)
+        try #require(fields.count == 93)
+        #expect(Set(fields.compactMap(\.fieldName)).count == fields.count)
+        #expect(fields[0].widgetStringValue == "Kai")
+        #expect(fields[1].buttonWidgetState == .onState)
+        #expect(fields[2].widgetStringValue == "Fri")
+        #expect(fields.dropFirst(3).allSatisfy { $0.buttonWidgetState == .offState })
+        #expect(pdf.string?.contains("Task 89") == true)
+    }
+}
