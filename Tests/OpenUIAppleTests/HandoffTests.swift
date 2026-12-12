@@ -19,6 +19,7 @@ struct HandoffTests {
         #expect(items.map(\.name) == ["Depot", "Café"])
         #expect(items.map { $0.placemark.coordinate.latitude } == [52.5, 52.51])
         #expect(items.map { $0.placemark.coordinate.longitude } == [13.4, 13.42])
+        #expect(doc.tableHeaders == [["Trip", "Cost"]])
         let csv = try doc.tableCSV(at: 0)
         #expect(String(decoding: csv, as: UTF8.self) == "\"Trip\",\"Cost\"\r\n\"Train, return\",\"-9\"\r\n\"' =1+2\",\"3\"\r\n")
         #expect(throws: AppleDocument.ExportError.missingTable) { try doc.tableCSV(at: -1) }

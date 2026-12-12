@@ -4,7 +4,11 @@ import QuartzCore
 extension Studio: NSToolbarDelegate, NSToolbarItemValidation {
     /// Restoring a recorded example means nothing for a fresh answer.
     func validateToolbarItem(_ item: NSToolbarItem) -> Bool {
-        item.itemIdentifier.rawValue == "reset" ? source == .saved && live == nil : true
+        switch item.itemIdentifier.rawValue {
+        case "reset": return source == .saved && live == nil
+        case "destinations": return canExport
+        default: return true
+        }
     }
 
     func toolbarAllowedItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
@@ -12,11 +16,20 @@ extension Studio: NSToolbarDelegate, NSToolbarItemValidation {
     }
 
     func toolbarDefaultItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
-        [.toggleSidebar, .sidebarTrackingSeparator, .flexibleSpace, .init("destination"), .flexibleSpace, .init("source"), .init("ask"), .init("speed"), .init("play"), .init("reset"), .init("export"), .init("inspector")]
+        [.toggleSidebar, .sidebarTrackingSeparator, .flexibleSpace, .init("destination"), .flexibleSpace, .init("source"), .init("ask"), .init("speed"), .init("play"), .init("reset"), .init("destinations"), .init("inspector")]
     }
 
     func toolbar(_ toolbar: NSToolbar, itemForItemIdentifier id: NSToolbarItem.Identifier,
                  willBeInsertedIntoToolbar flag: Bool) -> NSToolbarItem? {
+        if id.rawValue == "destinations" {
+            let choices = NSMenuToolbarItem(itemIdentifier: id)
+            choices.label = "Use answer"
+            choices.toolTip = "Save a PDF, preview widgets, export tables or open places"
+            choices.image = NSImage(systemSymbolName: "square.and.arrow.up", accessibilityDescription: "Use answer")
+            choices.menu = destinationsMenu()
+            choices.showsIndicator = true
+            return choices
+        }
         let item = NSToolbarItem(itemIdentifier: id)
         switch id.rawValue {
         case "destination": item.view = targets; item.label = "Destination"
@@ -28,7 +41,6 @@ extension Studio: NSToolbarDelegate, NSToolbarItemValidation {
             item.image = NSImage(systemSymbolName: "arrow.counterclockwise", accessibilityDescription: "Reset")
             item.action = #selector(restoreSample)
             item.label = "Reset example"
-        case "export": item.view = export; item.label = "Export PDF"
         case "inspector":
             item.image = NSImage(systemSymbolName: "sidebar.right", accessibilityDescription: "Toggle inspector")
             item.action = #selector(toggleInspector)

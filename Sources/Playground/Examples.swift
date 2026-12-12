@@ -145,6 +145,26 @@ struct Example: Codable {
         submit = Button("Save quote", @Run(save))
         status = Text(save.status == "success" ? save.data : "Saved quotes stay in this session.")
         """),
+        Example(destination: .app, icon: "person.3", title: "Venue capacity",
+                request: "We have 120 seats and 96 confirmed guests. How many walk-ins can we admit?",
+                hint: "Change the walk-in count. In Use answer, preview a widget with remaining seats and attendance.",
+                source: """
+        $extra = 8
+        $crew = 4
+        used = 96 + $extra + $crew
+        free = 120 - used
+        root = Column([Heading("Rooftop screenings"), Text("Friday · 120 seats · 96 confirmed guests"), Row([Card([Metric("Seats left", free)]), Card([Metric("Attendance", used)])]), Card([Gauge("Capacity", @Round(used * 100 / 120, 0)), Stepper("Walk-ins", 0, 16, $extra), Stepper("Crew", 0, 8, $crew)]), Table(["Group", "Seats"], [["Confirmed", 96], ["Walk-ins", $extra], ["Crew", $crew]])])
+        """),
+        Example(destination: .app, icon: "shippingbox", title: "Coffee stock",
+                request: "We sell 64 cups a day at 18 grams per cup. How much coffee should I order for the weekend?",
+                hint: "Adjust demand or the number of trading days. Save the supply table as CSV for Numbers or export the daily demand as a widget.",
+                source: """
+        $cups = 64
+        $days = 3
+        beans = $cups * 18 * $days
+        bags = (beans + 999 - ((beans + 999) % 1000)) / 1000
+        root = Column([Heading("Weekend coffee order"), Text("18 g per cup · 1 kg bags · no stock on hand"), Row([Card([Metric("Bags to order", bags)]), Card([Metric("Coffee needed", beans + " g")])]), Card([Slider("Cups per day", 20, 160, $cups), Stepper("Trading days", 1, 7, $days)]), Table(["Supply", "Quantity", "Unit"], [["Coffee", bags, "kg bags"], ["Cups", $cups * $days, "each"], ["Lids", $cups * $days, "each"]])])
+        """),
         Example(destination: .pdf, icon: "doc.text", title: "Freelance invoice",
                 request: "Invoice Northwind for the website refresh: a $900 workshop, 12 design hours at $95 and a year of hosting. Add VAT.",
                 hint: "Raise the design hours to 16 and the line, subtotal and VAT update together. Turn on Payment received and a PAID stamp lands on the invoice. In PDFKit it prints with a ruled table, a totals block and the stamp.",
@@ -250,6 +270,28 @@ struct Example: Codable {
         days = Table(["Day", "Morning", "Afternoon", "Evening"], [["Friday", "Shinkansen from Tokyo", "Check in at the ryokan", "Walk through Gion"], ["Saturday", "Fushimi Inari at sunrise", "Tea in Higashiyama", "Kaiseki dinner"], ["Sunday", "Kiyomizu-dera", "Nishiki Market", "Train home"]])
         checks = Form([Checkbox("Book the Shinkansen", $train), Checkbox("Confirm the ryokan", $ryokan), Checkbox("Reserve the kaiseki dinner", $dinner)])
         notes = TextArea("Notes for the group", $notes)
+        """),
+        Example(destination: .pdf, icon: "bicycle", title: "Bike handover",
+                request: "Prepare a signed handover sheet for a rental bike with an equipment checklist.",
+                hint: "Edit the bike number and check the equipment in the PDF. Apply Changes to return the updated values to AppKit.",
+                source: """
+        $bike = "B-204"
+        $rider = "Riya"
+        $lock = true
+        $light = true
+        $helmet = false
+        $signature = []
+        root = Column([Heading("Bike handover"), Text("Riverside Cycles · return by 18:00"), Form([Input("Bike number", $bike), Input("Rider", $rider)]), Heading("Equipment issued"), Form([Checkbox("Lock and key", $lock), Checkbox("Lights", $light), Checkbox("Helmet", $helmet)]), Divider(), Signature("Rider signature", $signature), Text("Please return all checked items with the bike.")])
+        """),
+        Example(destination: .pdf, icon: "fork.knife", title: "Catering order",
+                request: "Plan lunch for 36 people including 8 vegetarian meals. Can we fit the order in $450?",
+                hint: "Adjust meal quantities in AppKit. Compare the PDF with the CSV from Use answer.",
+                source: """
+        $standard = 28
+        $veg = 8
+        total = $standard * 12 + $veg * 10
+        root = Column([Heading("Team lunch"), Text("South hall · 12:30 pickup"), Form([Stepper("Standard meals", 0, 60, $standard), Stepper("Vegetarian meals", 0, 60, $veg)]), Table(["Menu", "Count", "Price (USD)", "Total (USD)"], [["Standard", $standard, 12, $standard * 12], ["Vegetarian", $veg, 10, $veg * 10]]), Metric("Lunches", $standard + $veg), Metric("Total", "$" + total), Text(total <= 450 ? "Within budget" : "Over budget"), Input("Contact", $contact)])
+        $contact = "Events team"
         """),
         Example(destination: .map, icon: "figure.walk", title: "Walking tour",
                 request: "Walk me from the Louvre to Notre-Dame by way of Pont Neuf. How long will it take?",

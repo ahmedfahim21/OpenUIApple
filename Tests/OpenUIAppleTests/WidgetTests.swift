@@ -14,6 +14,7 @@ struct WidgetTests {
             try doc.widgetEntry(title: "Week", primary: "Count")
         }
         doc.finish()
+        #expect(doc.widgetMetricLabels == ["Hours", "Private", "Count"])
         let entry = try doc.widgetEntry(title: "Week", primary: "Count", secondary: "Hours", date: now)
         let expected = AnswerEntry(date: now, title: "Week", primary: .init(label: "Count", value: "4"),
                                    secondary: .init(label: "Hours", value: "6"))
@@ -29,6 +30,7 @@ struct WidgetTests {
             try doc.widgetEntry(title: "Week", primary: "Count", secondary: "Hours")
         }
         doc.applyPatch(#"root = Column([Metric("A", 1), Metric("A", 2)])"#)
+        #expect(doc.widgetMetricLabels.isEmpty)
         #expect(throws: AppleDocument.ExportError.ambiguousMetric("A")) {
             try doc.widgetEntry(title: "Week", primary: "A")
         }

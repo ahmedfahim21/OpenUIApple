@@ -9,6 +9,9 @@ extension Studio {
         if CommandLine.arguments.contains("--gallery") {
             try FileManager.default.createDirectory(at: output, withIntermediateDirectories: true)
             for (index, example) in Example.all.enumerated() {
+                if let start = CommandLine.arguments.firstIndex(of: "--only") {
+                    guard CommandLine.arguments.dropFirst(start + 1).contains(example.title) else { continue }
+                }
                 if CommandLine.arguments.contains("--mapkit"), example.destination != .map { continue }
                 if destination != example.destination {
                     guard let segment = Destination.allCases.firstIndex(of: example.destination) else {

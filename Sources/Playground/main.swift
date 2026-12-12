@@ -5,9 +5,13 @@ import OpenUIApple
 @MainActor
 final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuItemValidation {
     func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
-        if menuItem.action == #selector(save) { return export.isEnabled }
+        if menuItem.action == #selector(save) { return canExport }
         if menuItem.action == #selector(play) { return replay.isEnabled }
         return true
+    }
+    var canExport: Bool {
+        !streaming && liveError == nil && document.pendingTools.isEmpty && document.toolFailures.isEmpty
+            && document.errors.isEmpty && !document.nodes.isEmpty && !snapshotting
     }
     let document: AppleDocument
     let window = NSWindow(contentRect: .init(x: 0, y: 0, width: 1150, height: 776),
@@ -44,7 +48,6 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
 
     lazy var targets = NSSegmentedControl(labels: Destination.allCases.map(\.rawValue), trackingMode: .selectOne, target: self, action: #selector(switchTarget))
     lazy var replay = NSButton(title: "Replay", target: self, action: #selector(play))
-    lazy var export = NSButton(title: "Export PDF…", target: self, action: #selector(save))
     var timer: Timer?
     var remaining = Substring()
     var dirty = true
@@ -115,6 +118,7 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
             actions.addItem(withTitle: name, action: selector, keyEquivalent: key).target = self
         }
         main.addItem(withTitle: "", action: nil, keyEquivalent: "").submenu = actions
+        main.addItem(withTitle: "", action: nil, keyEquivalent: "").submenu = destinationsMenu()
         NSApp.mainMenu = main
         if CommandLine.arguments.contains("--light") { window.appearance = NSAppearance(named: .aqua) }
         if CommandLine.arguments.contains("--dark") { window.appearance = NSAppearance(named: .darkAqua) }
@@ -136,9 +140,6 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
         replay.image = NSImage(systemSymbolName: "play.fill", accessibilityDescription: nil)
         replay.imagePosition = .imageLeading
         replay.bezelStyle = .toolbar
-        export.image = NSImage(systemSymbolName: "square.and.arrow.up", accessibilityDescription: "Export PDF")
-        export.imagePosition = .imageOnly
-        export.bezelStyle = .toolbar
         targets.segmentStyle = .automatic
         configureLiveControls()
         status.font = .monospacedSystemFont(ofSize: 11, weight: .regular)
@@ -355,7 +356,7 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
         answer.display(document)
 
         updatePlayButton()
-        export.isEnabled = !streaming && document.pendingTools.isEmpty && document.toolFailures.isEmpty && document.errors.isEmpty && !document.nodes.isEmpty
+        window.toolbar?.validateVisibleItems()
         let state = document.state.sorted { $0.key < $1.key }.map { "\($0.key) = \($0.value)" }
         status.stringValue = "\(!streaming ? "Ready" : "Streaming")   ·   \(document.nodes.count) nodes   ·   \(document.errors.count) diagnostics"
         let event = lastEvent.map { ["Last host event", $0] } ?? []
@@ -475,7 +476,7 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
     }
 
     @objc func save() {
-        guard export.isEnabled else { return }
+        guard canExport else { return }
         let dialog = NSSavePanel()
         dialog.allowedContentTypes = [.pdf]
         dialog.nameFieldStringValue = "Answer.pdf"

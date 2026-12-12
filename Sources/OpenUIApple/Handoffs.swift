@@ -54,3 +54,17 @@ extension AppleDocument {
         return Data((lines.joined(separator: "\r\n") + "\r\n").utf8)
     }
 }
+
+extension AppleDocument {
+    /// Unique metric labels in display order. Ambiguous labels cannot identify an export.
+    public var widgetMetricLabels: [String] {
+        let labels = blocks.filter { $0.type == "Metric" && !$0.partial }.map(\.label)
+        let counts = Dictionary(grouping: labels, by: { $0 }).mapValues(\.count)
+        return labels.filter { !$0.isEmpty && counts[$0] == 1 }
+    }
+
+    /// Table headers in the same order as the indices passed to `tableCSV(at:)`.
+    public var tableHeaders: [[String]] {
+        blocks.filter { $0.type == "Table" }.map { $0["headers"].array.map(\.text) }
+    }
+}

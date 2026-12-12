@@ -92,8 +92,13 @@ extension Studio {
             precondition(document.errors.isEmpty, "\(example.title): \(document.errors)")
             window.contentView?.layoutSubtreeIfNeeded()
             precondition(answer.bounds.width > 450, "Missing preview width")
+            let menu = destinationsMenu()
+            menuNeedsUpdate(menu)
+            precondition(menu.items.contains { $0.action == #selector(showWidget) } == !document.widgetMetricLabels.isEmpty)
+            precondition(menu.items.filter { $0.action == #selector(saveTable(_:)) }.count == document.tableHeaders.count)
             if example.title == "Studio metrics" {
                 let entry = try document.widgetEntry(title: "Listening room", primary: "Listeners", secondary: "Downloads")
+                try JSONEncoder().encode(entry).write(to: folder.appendingPathComponent("Widget.json"), options: .atomic)
                 let view = AnswerWidgetView(entry, family: .systemMedium)
                     .padding(18).frame(width: 332, height: 150)
                     .foregroundStyle(.white).tint(.white)
