@@ -1,0 +1,7 @@
+# AppleTool.Kind
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appletool/kind/
+
+Whether an operation may run automatically or needs an explicit action.
+
+enum Kind

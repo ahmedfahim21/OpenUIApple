@@ -1,0 +1,7 @@
+# hasMap
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/hasmap/
+
+Whether at least one valid geographic pin is available for [AnswerMap](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answermap/).
+
+@MainActor var hasMap: Bool { get }

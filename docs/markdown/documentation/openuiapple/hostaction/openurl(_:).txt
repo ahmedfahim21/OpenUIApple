@@ -1,0 +1,7 @@
+# HostAction.openURL(_:)
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/hostaction/openurl(_:)/
+
+An HTTPS URL with a host. Check your domain allowlist before opening it.
+
+case openURL(URL)

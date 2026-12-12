@@ -1,0 +1,7 @@
+# toolFailures
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/toolfailures/
+
+Failures by statement identifier. A failed query stays failed until explicitly retried or its input changes.
+
+@MainActor var toolFailures: [String : String] { get }

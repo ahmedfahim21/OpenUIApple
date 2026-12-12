@@ -1,0 +1,7 @@
+# init(_:kind:description:perform:)
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appletool/init(_:kind:description:perform:)/
+
+Wraps an asynchronous host operation. The description should include its argument shape.
+
+init<Input, Output>(_ name: String, kind: [AppleTool.Kind](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appletool/kind/), description: String, perform: @escaping @MainActor (Input) async throws -> Output) where Input : Decodable, Output : Encodable

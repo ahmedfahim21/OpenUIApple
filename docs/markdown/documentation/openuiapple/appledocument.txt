@@ -1,0 +1,11 @@
+# AppleDocument
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/
+
+A session that parses OpenUI Lang and owns one answer’s interactive state.
+
+@MainActor final class AppleDocument
+
+## Overview
+
+Keep this object alive while the answer is visible. Connect [onChange](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/onchange/) before calling [push(_:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/push(_:)/). After [finish()](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/finish()/), controls can still update bound variables.

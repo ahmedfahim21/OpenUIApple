@@ -1,0 +1,7 @@
+# finish()
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/finish()/
+
+Completes parsing and publishes final diagnostics without discarding local edits.
+
+@MainActor func finish()

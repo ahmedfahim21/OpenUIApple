@@ -1,0 +1,13 @@
+# push(_:)
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/push(_:)/
+
+Appends decoded text and evaluates available components.
+
+@MainActor func push(_ chunk: String)
+
+chunk: Only the new text since the previous call, without transport framing.
+
+## Discussion
+
+Keep line breaks between statements. A chunk can end in the middle of a string.

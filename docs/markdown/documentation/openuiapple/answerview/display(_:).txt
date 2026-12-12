@@ -1,0 +1,7 @@
+# display(_:)
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answerview/display(_:)/
+
+Call after each change. Preserve the field editor and selection across chunks.
+
+@MainActor func display(_ document: [AppleDocument](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/))

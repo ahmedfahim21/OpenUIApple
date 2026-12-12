@@ -1,0 +1,7 @@
+# init(components:tools:onAction:)
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/init(components:tools:onaction:)/
+
+Creates a document with allowlisted query and mutation handlers.
+
+@MainActor init(components: [[NativeComponent](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/nativecomponent/)], tools registrations: [[AppleTool](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appletool/)], onAction: (([HostAction](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/hostaction/)) -> Void)? = nil) throws

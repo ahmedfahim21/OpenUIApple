@@ -1,0 +1,7 @@
+# makeForm()
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/makeform()/
+
+Creates a live preview. Call [apply()](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answerform/apply()/) to commit PDF edits.
+
+@MainActor func makeForm() throws -> [AnswerForm](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answerform/)

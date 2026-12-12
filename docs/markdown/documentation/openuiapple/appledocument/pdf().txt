@@ -1,0 +1,21 @@
+# pdf()
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/pdf()/
+
+Creates a paginated, editable PDF snapshot of the current answer.
+
+@MainActor func pdf() throws -> PDFDocument
+
+## Discussion
+
+Checkboxes, inputs and selections become native form fields. Tables, chart values and map coordinates print as text. Buttons are omitted. PDF edits stay in that document.
+
+```swift
+let pdf = try document.pdf()
+guard let data = pdf.dataRepresentation() else {
+    throw CocoaError(.fileWriteUnknown)
+}
+try data.write(to: url, options: .atomic)
+```
+
+Throws: A Cocoa error if PDFKit cannot create the document or a page.

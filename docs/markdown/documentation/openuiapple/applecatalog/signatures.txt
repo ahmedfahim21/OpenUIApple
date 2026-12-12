@@ -1,0 +1,7 @@
+# signatures
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/applecatalog/signatures/
+
+Ordered positional signatures with short descriptions, suitable for a component browser.
+
+static let signatures: [String]

@@ -1,0 +1,11 @@
+# consume(_:)
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/consume(_:)/
+
+Consumes an asynchronous sequence of decoded text chunks with cooperative cancellation.
+
+@MainActor func consume(_ chunks: AsyncThrowingStream<String, Error>) async throws
+
+## Discussion
+
+Use a fresh document for a new answer. A transport failure propagates to the caller and leaves the last partial render visible. Call [reset()](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/reset()/) to discard it.

@@ -1,0 +1,7 @@
+# reset()
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/reset()/
+
+Discards the program, all edits and diagnostics, then notifies the view.
+
+@MainActor func reset()

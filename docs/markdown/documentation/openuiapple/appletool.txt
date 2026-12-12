@@ -1,0 +1,21 @@
+# AppleTool
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appletool/
+
+A host-provided operation with typed JSON input and output.
+
+struct AppleTool
+
+## Overview
+
+Register reads separately from writes. A query runs automatically after parsing. A mutation needs a user pressing a button with `@Run`. Validate user permissions inside the handler and ask for confirmation before any irreversible change.
+
+```swift
+struct Request: Decodable { let quantity: Int }
+let quote = AppleTool("quote", kind: .query, description: "Cost for {quantity}") {
+    (request: Request) in request.quantity * 12
+}
+let document = try AppleDocument(components: [], tools: [quote])
+document.push("price = Query(\"quote\", {quantity: 4}, 0)\nroot = Metric(\"Cost\", price)")
+document.finish()
+```

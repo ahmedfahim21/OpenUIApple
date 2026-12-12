@@ -1,0 +1,7 @@
+# specJSON
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/specjson/
+
+An ordered library specification to share with your backend. Preserves positional argument order.
+
+@MainActor let specJSON: String

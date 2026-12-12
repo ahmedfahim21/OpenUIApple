@@ -1,0 +1,7 @@
+# retryQueries()
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/retryqueries()/
+
+Retries failed reads only. A failed write always needs another button press.
+
+@MainActor func retryQueries()

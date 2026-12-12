@@ -1,0 +1,5 @@
+# AppleTool.Kind.query
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appletool/kind/query/
+
+case query

@@ -1,0 +1,7 @@
+# prompt
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/applecatalog/prompt/
+
+Instructions and the complete catalog for a text-generating model.
+
+static let prompt: String

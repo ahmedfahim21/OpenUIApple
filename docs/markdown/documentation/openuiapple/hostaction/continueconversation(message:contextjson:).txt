@@ -1,0 +1,7 @@
+# HostAction.continueConversation(message:contextJSON:)
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/hostaction/continueconversation(message:contextjson:)/
+
+A follow-up request with optional context serialized as JSON.
+
+case continueConversation(message: String, contextJSON: String?)

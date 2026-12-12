@@ -1,0 +1,5 @@
+# AppleTool.Kind.mutation
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appletool/kind/mutation/
+
+case mutation

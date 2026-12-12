@@ -1,0 +1,19 @@
+# init(_:arguments:description:make:update:pdfText:)
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/nativecomponent/init(_:arguments:description:make:update:pdftext:)/
+
+Creates a registration. Argument names must match the payload’s coding keys.
+
+@MainActor init<View, Value>(_ name: String, arguments: [String], description: String, make: @escaping () -> View, update: @escaping (View, Value) -> Void, pdfText: @escaping (Value) -> String) where View : NSView, Value : Decodable
+
+name: An uppercase component identifier unique within this document.
+
+arguments: Ordered positional argument names.
+
+description: Instructions for the model prompt.
+
+make: Creates an AppKit view for a new node.
+
+update: Applies a successfully decoded payload to the existing view.
+
+pdfText: Produces the text representation included in a PDF.

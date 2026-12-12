@@ -1,0 +1,11 @@
+# AppleCatalog
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/applecatalog/
+
+The component signatures used by the parser and by model prompts.
+
+enum AppleCatalog
+
+## Overview
+
+Send [prompt](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/applecatalog/prompt/) to your existing model with a task description. Use the same version of the package for both the prompt and the client.

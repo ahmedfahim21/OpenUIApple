@@ -86,6 +86,10 @@ Choose Trip checklist and press Replay. Toggle a checkbox as the remaining compo
 
 ![OpenUI Apple playground](Sources/OpenUIApple/OpenUIApple.docc/Resources/Studio.png)
 
+## Use the docs with a coding agent
+
+Choose Setup for agents on a [guide page](https://ahmedfahim21.github.io/OpenUIApple/) and paste the instructions into Claude Code, Codex or Cursor. Copy Markdown copies the current article. Open sends a question and the public page link to your chosen assistant. Browse the [text index](https://ahmedfahim21.github.io/OpenUIApple/llms.txt) for all pages.
+
 ## Verify
 
 Run `bash scripts/check.sh` to build in release mode, test the renderer and type-check the guide against the locked dependencies. Run `swift test` for a shorter feedback loop. Run `swift run Playground --examples` on a Mac with a graphical session to replay every sample and regenerate the gallery in `.build/gallery`. Run `bash scripts/docs.sh` with Xcode 27 and Node 22.15+ to build the DocC site and assistant indexes.

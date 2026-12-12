@@ -1,0 +1,11 @@
+# apply()
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answerform/apply()/
+
+Validate edits and update all changed bindings together. End active PDF editing first.
+
+@MainActor func apply() throws
+
+## Discussion
+
+Throws if the answer has changed, a field is invalid or two edits conflict. A successful change refreshes dependent expressions and queries. Create a fresh preview for subsequent edits. Saved files are independent of the live answer.

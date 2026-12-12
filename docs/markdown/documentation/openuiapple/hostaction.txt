@@ -1,0 +1,11 @@
+# HostAction
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/hostaction/
+
+An action request that the embedding app can review after a button press.
+
+enum HostAction
+
+## Overview
+
+Attach a handler with [init(components:onAction:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/init(components:onaction:)/). The renderer never opens a URL or sends a message. The host decides what is appropriate.

@@ -1,0 +1,11 @@
+# errors
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/errors/
+
+Parser, runtime and component diagnostics for the latest render.
+
+@MainActor var errors: [String] { get }
+
+## Discussion
+
+Check again after [finish()](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/finish()/) for unresolved references and incomplete input.

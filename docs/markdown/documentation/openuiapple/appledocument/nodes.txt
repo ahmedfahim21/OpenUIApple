@@ -1,0 +1,7 @@
+# nodes
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/nodes/
+
+Visible leaf identifiers and component names in display order.
+
+@MainActor var nodes: [String] { get }

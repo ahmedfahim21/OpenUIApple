@@ -1,0 +1,7 @@
+# init()
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/init()/
+
+Compiles the component library and prepares an empty stream. Throws if the schema is invalid.
+
+@MainActor convenience init() throws

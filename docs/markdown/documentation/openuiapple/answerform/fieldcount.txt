@@ -1,0 +1,7 @@
+# fieldCount
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answerform/fieldcount/
+
+Number of controls that can send changes back to the answer.
+
+@MainActor var fieldCount: Int { get }

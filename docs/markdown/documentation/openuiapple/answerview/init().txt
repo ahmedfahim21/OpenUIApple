@@ -1,0 +1,7 @@
+# init()
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answerview/init()/
+
+Creates an empty view ready to install in a window or view controller.
+
+@MainActor init()

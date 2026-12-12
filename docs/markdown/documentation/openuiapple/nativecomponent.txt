@@ -1,0 +1,22 @@
+# NativeComponent
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/nativecomponent/
+
+A native view factory with ordered arguments and a typed, decodable payload.
+
+@MainActor struct NativeComponent
+
+## Overview
+
+```swift
+struct Score: Decodable { let points: Int }
+let score = NativeComponent("Score", arguments: ["points"], description: "Score in points",
+    make: { NSTextField(labelWithString: "") },
+    update: { (field: NSTextField, value: Score) in field.stringValue = "\(value.points) pts" },
+    pdfText: { "\($0.points) points" })
+let model = try AppleDocument(components: [score])
+model.push("root = Score(42)")
+model.finish()
+```
+
+Side effects belong in user-initiated controls. Make the update closure idempotent, because the same node may receive many updates during streaming.

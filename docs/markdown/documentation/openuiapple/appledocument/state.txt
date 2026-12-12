@@ -1,0 +1,11 @@
+# state
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/state/
+
+Current bindings and local fields as JSON-formatted strings keyed by variable name or field ID.
+
+@MainActor var state: [String : String] { get }
+
+## Discussion
+
+For a checked control bound to `$packed`, `state["$packed"] == "true"`.

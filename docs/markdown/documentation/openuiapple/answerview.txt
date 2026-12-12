@@ -1,0 +1,13 @@
+# AnswerView
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answerview/
+
+A scrollable AppKit view that reconciles streamed components in place.
+
+@MainActor final class AnswerView
+
+## Overview
+
+Call [display(_:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answerview/display(_:)/) in [onChange](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/onchange/). The view preserves controls as later statements arrive.
+
+See [Explore the playground](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/examples/) for a travel budget with bound controls and a live total.

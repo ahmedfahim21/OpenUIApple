@@ -22,3 +22,5 @@ jobs:
           persist-credentials: false
       - name: Build, test and type-check guide examples
         run: bash scripts/check.sh
+      - name: Validate published Markdown and assistant assets
+        run: node scripts/check-docs.mjs

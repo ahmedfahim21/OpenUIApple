@@ -1,0 +1,7 @@
+# display(_:)
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answermap/display(_:)/
+
+Frames new locations and preserves the camera when the pins stay unchanged.
+
+@MainActor func display(_ document: [AppleDocument](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/))

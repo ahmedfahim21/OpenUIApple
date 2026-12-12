@@ -1,0 +1,7 @@
+# mapView(_:rendererFor:)
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answermap/mapview(_:rendererfor:)/
+
+Draws ordered route stops as a line, without requesting driving directions.
+
+@MainActor func mapView(_ mapView: MKMapView, rendererFor overlay: MKOverlay) -> MKOverlayRenderer

@@ -1,0 +1,7 @@
+# pendingTools
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/pendingtools/
+
+Statement identifiers currently waiting for a query or mutation.
+
+@MainActor var pendingTools: Set<String> { get }

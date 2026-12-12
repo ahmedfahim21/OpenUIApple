@@ -1,0 +1,17 @@
+# onChange
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/onchange/
+
+Called after a stream update, reset or local edit.
+
+@MainActor var onChange: (() -> Void)?
+
+## Discussion
+
+Capture the document weakly to avoid a retain cycle.
+
+```swift
+document.onChange = { [weak document, weak view] in
+    if let document { view?.display(document) }
+}
+```

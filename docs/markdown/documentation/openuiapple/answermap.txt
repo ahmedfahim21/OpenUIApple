@@ -1,0 +1,20 @@
+# AnswerMap
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answermap/
+
+A MapKit view showing all valid pins in an answer.
+
+@MainActor final class AnswerMap
+
+## Overview
+
+Use an embedded map inside [AnswerView](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answerview/) or keep this view as a separate destination. Check [hasMap](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/hasmap/) before presenting a map tab.
+
+```swift
+let map = AnswerMap()
+document.push(#"root = Map([["Gion", 35.0037, 135.7788]])"#)
+document.finish()
+map.display(document)
+```
+
+Map tiles need a network connection.

@@ -1,0 +1,11 @@
+# init(components:onAction:)
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/init(components:onaction:)/
+
+Registers typed native components and opts into host events.
+
+@MainActor convenience init(components: [[NativeComponent](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/nativecomponent/)], onAction: (([HostAction](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/hostaction/)) -> Void)? = nil) throws
+
+## Discussion
+
+Invalid or duplicate registrations throw before any program is evaluated. Host events are disabled until the stream finishes and all fields validate.

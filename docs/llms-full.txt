@@ -4,21 +4,21 @@ https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/
 
 A Swift package for rendering streamed OpenUI Lang in macOS apps with AppKit, MapKit and PDFKit.
 
-Overview
+## Overview
 
 A visitor can start typing a name while the rest of a registration form streams in. They can review the form in PDFKit, apply a correction to the live summary and send a copy that someone else can edit in Preview.
 
-An AppleDocument holds the incoming OpenUI Lang program and the visitor’s edits. Your Mac app can show it in an AnswerView, draw its locations in an AnswerMap or call pdf() to create a fillable copy. Each uses the same values. You only request the answer once.
+An [AppleDocument](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/) holds the incoming OpenUI Lang program and the visitor’s edits. Your Mac app can show it in an [AnswerView](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answerview/), draw its locations in an [AnswerMap](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answermap/) or call [pdf()](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/pdf()/) to create a fillable copy. Each uses the same values. You only request the answer once.
 
-From a question to a control
+## From a question to a control
 
 “Four nights in Kyoto at $120 a night, plus an $85 rail pass. What if we stay longer?”
 
 The first answer is $565. The useful part is the next decision. A stepper lets the traveler add a night and a switch lets them drop the pass. The total and bars update locally, even if the connection closes. A request for a walking tour can use the same renderer to show a list and MapKit pins instead.
 
-See Explore the playground for the requests, runnable responses and expected results. Your model supplies the OpenUI Lang program. Your app supplies trusted data and decides which actions are available.
+See [Explore the playground](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/examples/) for the requests, runnable responses and expected results. Your model supplies the OpenUI Lang program. Your app supplies trusted data and decides which actions are available.
 
-Install with Swift Package Manager
+## Install with Swift Package Manager
 
 In Xcode, choose File → Add Package Dependencies, paste the repository URL and select the main branch. Add the OpenUIApple product to your app target. Use macOS 14 or later and Swift 6.4 with Xcode 27.
 
@@ -28,19 +28,19 @@ https://github.com/ahmedfahim21/OpenUIApple.git
 
 For a package, add the following entries to the dependencies of your package and target respectively.
 
-```
+```swift
 .package(url: "https://github.com/ahmedfahim21/OpenUIApple.git", branch: "main")
 ```
 
-```
+```swift
 .product(name: "OpenUIApple", package: "OpenUIApple")
 ```
 
-Render your first answer
+## Render your first answer
 
-Set AnswerController() as your window’s content view controller, or embed it in SwiftUI using the next example. Keep a document and a view alive together. Forward each new text chunk to push(_:), including newlines between statements. Call finish() at the end.
+Set `AnswerController()` as your window’s content view controller, or embed it in SwiftUI using the next example. Keep a document and a view alive together. Forward each new text chunk to [push(_:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/push(_:)/), including newlines between statements. Call [finish()](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/finish()/) at the end.
 
-```
+```swift
 import AppKit
 import OpenUIApple
 
@@ -70,13 +70,13 @@ final class AnswerController: NSViewController {
 }
 ```
 
-For an asynchronous transport, pass decoded chunks to consume(_:). Use prompt to describe supported components to your model. Keep credentials on your server.
+For an asynchronous transport, pass decoded chunks to [consume(_:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/consume(_:)/). Use [prompt](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/applecatalog/prompt/) to describe supported components to your model. Keep credentials on your server.
 
-Use the same answer in a SwiftUI window
+## Use the same answer in a SwiftUI window
 
-Keep your window, navigation and commands in SwiftUI. Wrap the controller above where the answer belongs, such as the detail pane of a NavigationSplitView. SwiftUI keeps the controller alive while the pane retains its identity.
+Keep your window, navigation and commands in SwiftUI. Wrap the controller above where the answer belongs, such as the detail pane of a `NavigationSplitView`. SwiftUI keeps the controller alive while the pane retains its identity.
 
-```
+```swift
 import SwiftUI
 
 struct AnswerPane: NSViewControllerRepresentable {
@@ -90,13 +90,13 @@ struct AnswerPane: NSViewControllerRepresentable {
 }
 ```
 
-Review changes in PDFKit
+## Review changes in PDFKit
 
 Open Registration form in the playground and switch to PDFKit. Change Kai to Mira and choose Apply Changes. The AppKit form and its summary now show Mira. Clear the name in the PDF and try again. Validation keeps the previous answer intact.
 
-Keep the AnswerForm alongside your PDFView. Commit active typing before calling apply(). Changed fields update together, so a dependent query sees the final values. A stale preview cannot overwrite a newer answer.
+Keep the [AnswerForm](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answerform/) alongside your `PDFView`. Commit active typing before calling [apply()](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answerform/apply()/). Changed fields update together, so a dependent query sees the final values. A stale preview cannot overwrite a newer answer.
 
-```
+```swift
 import PDFKit
 
 @MainActor
@@ -113,13 +113,13 @@ func applyChanges(_ form: AnswerForm, in view: PDFView) throws {
 }
 ```
 
-Take a form into Preview
+## Take a form into Preview
 
-In Explore the playground, try Registration form. Choose Saturday, check Bring a guest and export the PDF. Open it in Preview and change the name. The exported fields are independent of the live window.
+In [Explore the playground](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/examples/), try Registration form. Choose Saturday, check Bring a guest and export the PDF. Open it in Preview and change the name. The exported fields are independent of the live window.
 
 Call this function from your save command with the controller’s current document and the URL the person chose.
 
-```
+```swift
 import PDFKit
 
 @MainActor
@@ -129,13 +129,13 @@ func saveForm(_ document: AppleDocument, to url: URL) throws {
 }
 ```
 
-Text inputs, checkboxes and selections remain editable. Charts and tables become text, map pins become coordinates and action buttons stay in the app. Open the sample registration PDF.
+Text inputs, checkboxes and selections remain editable. Charts and tables become text, map pins become coordinates and action buttons stay in the app. [Open the sample registration PDF](https://ahmedfahim21.github.io/OpenUIApple/registration.pdf).
 
-Connect a backend
+## Connect a backend
 
-Use the component spec with the official TypeScript prompt generator, or use the model prompt directly. Export specJSON instead when you register custom components. Keep the order of the properties intact.
+Use the [component spec](https://ahmedfahim21.github.io/OpenUIApple/openui-spec.json) with the official TypeScript prompt generator, or use the [model prompt](https://ahmedfahim21.github.io/OpenUIApple/prompt.txt) directly. Export [specJSON](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/specjson/) instead when you register custom components. Keep the order of the properties intact.
 
-```
+```typescript
 import { readFileSync } from "node:fs";
 import { generateSystemPrompt } from "@openuidev/lang-core";
 
@@ -143,11 +143,11 @@ const library = JSON.parse(readFileSync("openui-spec.json", "utf8"));
 const systemPrompt = generateSystemPrompt({ library });
 ```
 
-Choose which actions to handle
+## Choose which actions to handle
 
-Buttons can update the local store with @Set and @Reset. To request a follow-up or open a link, register a handler. Your app decides whether to act on the request. No link opens automatically. Use an allowlist before presenting URLs. Only explicitly registered tools can execute.
+Buttons can update the local store with `@Set` and `@Reset`. To request a follow-up or open a link, register a handler. Your app decides whether to act on the request. No link opens automatically. Use an allowlist before presenting URLs. Only explicitly registered tools can execute.
 
-```
+```swift
 let model = try AppleDocument(components: []) { event in
     switch event {
     case .continueConversation(let message, _):
@@ -158,39 +158,39 @@ let model = try AppleDocument(components: []) { event in
 }
 ```
 
-Connect data and actions
+## Connect data and actions
 
-Register typed operations using AppleTool. A query runs after the stream finishes, then again when its inputs change. The host decides how to contact a service. The playground’s Print quote example uses in-memory handlers.
+Register typed operations using [AppleTool](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appletool/). A query runs after the stream finishes, then again when its inputs change. The host decides how to contact a service. The playground’s Print quote example uses in-memory handlers.
 
-A mutation needs an explicit button press. Use @Run with a named mutation. Later steps wait for success. The renderer never automatically retries a write. Authorize every request in the host and confirm any irreversible operation. Cancelling the document cannot undo a completed server operation.
+A mutation needs an explicit button press. Use `@Run` with a named mutation. Later steps wait for success. The renderer never automatically retries a write. Authorize every request in the host and confirm any irreversible operation. Cancelling the document cannot undo a completed server operation.
 
-Read pendingTools to show progress and toolFailures to offer retry. A document accepts up to 32 tool statements. Refresh intervals are bounded to one second through one day. Reset cancels outstanding work.
+Read [pendingTools](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/pendingtools/) to show progress and [toolFailures](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/toolfailures/) to offer retry. A document accepts up to 32 tool statements. Refresh intervals are bounded to one second through one day. Reset cancels outstanding work.
 
-Where the answer can go
+## Where the answer can go
 
 The library runs on macOS 14 and later. A file, a shared window and a companion app each let someone use an answer in a different way.
 
-Fill in a registration on iPad
+### Fill in a registration on iPad
 
-Send the Open the sample registration PDF to a visitor. They can use Preview on iPad to complete the fields and add a signature with Apple Pencil. The result is a separate file. Only edits made in your live AnswerForm can flow back through apply().
+Send the [Open the sample registration PDF](https://ahmedfahim21.github.io/OpenUIApple/registration.pdf) to a visitor. They can use [Preview on iPad](https://support.apple.com/guide/ipad/ipadee2d1363/ipados) to complete the fields and add a signature with Apple Pencil. The result is a separate file. Only edits made in your live [AnswerForm](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answerform/) can flow back through [apply()](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answerform/apply()/).
 
-Compare a budget on Apple TV
+### Compare a budget on Apple TV
 
-In Travel budget, close the inspector and share the Mac window over AirPlay. One person changes the number of nights on the Mac while everyone sees the updated total on the TV. The controls run on the Mac.
+In Travel budget, close the inspector and [share the Mac window over AirPlay](https://support.apple.com/guide/mac-help/mchld7e543a0/mac). One person changes the number of nights on the Mac while everyone sees the updated total on the TV. The controls run on the Mac.
 
-Review a dashboard on Apple Vision Pro
+### Review a dashboard on Apple Vision Pro
 
-Use Mac Virtual Display to keep Studio metrics visible beside a planning document. The Mac continues rendering the answer. A native spatial interface would require a visionOS target.
+Use [Mac Virtual Display](https://support.apple.com/118521) to keep Studio metrics visible beside a planning document. The Mac continues rendering the answer. A native spatial interface would require a visionOS target.
 
-Take one task to Apple Watch
+### Take one task to Apple Watch
 
-A companion app could show “Confirm the ryokan” from Trip checklist. Read the $hotel binding from state in the Mac app, sync that value through your own service and have your iPhone app send the task through Watch Connectivity. Your app provides the sync and watchOS view. The package includes neither a Watch target nor a device transport.
+A companion app could show “Confirm the ryokan” from Trip checklist. Read the `$hotel` binding from [state](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/state/) in the Mac app, sync that value through your own service and have your iPhone app send the task through [Watch Connectivity](https://developer.apple.com/documentation/watchconnectivity). Your app provides the sync and watchOS view. The package includes neither a Watch target nor a device transport.
 
-Optional playground
+## Optional playground
 
 The repository includes a standalone Mac app with eight examples. Only the OpenUIApple library belongs in your target.
 
-```
+```sh
 git clone https://github.com/ahmedfahim21/OpenUIApple.git
 cd OpenUIApple
 swift run Playground
@@ -220,7 +220,7 @@ Validate edits and update all changed bindings together. End active PDF editing 
 
 @MainActor func apply() throws
 
-Discussion
+## Discussion
 
 Throws if the answer has changed, a field is invalid or two edits conflict. A successful change refreshes dependent expressions and queries. Create a fresh preview for subsequent edits. Saved files are independent of the live answer.
 
@@ -254,11 +254,11 @@ A MapKit view showing all valid pins in an answer.
 
 @MainActor final class AnswerMap
 
-Overview
+## Overview
 
-Use an embedded map inside AnswerView or keep this view as a separate destination. Check hasMap before presenting a map tab.
+Use an embedded map inside [AnswerView](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answerview/) or keep this view as a separate destination. Check [hasMap](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/hasmap/) before presenting a map tab.
 
-```
+```swift
 let map = AnswerMap()
 document.push(#"root = Map([["Gion", 35.0037, 135.7788]])"#)
 document.finish()
@@ -275,7 +275,7 @@ https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answermap/d
 
 Frames new locations and preserves the camera when the pins stay unchanged.
 
-@MainActor func display(_ document: AppleDocument)
+@MainActor func display(_ document: [AppleDocument](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/))
 
 ---
 
@@ -297,11 +297,11 @@ A scrollable AppKit view that reconciles streamed components in place.
 
 @MainActor final class AnswerView
 
-Overview
+## Overview
 
-Call display(_:) in onChange. The view preserves controls as later statements arrive.
+Call [display(_:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answerview/display(_:)/) in [onChange](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/onchange/). The view preserves controls as later statements arrive.
 
-See Explore the playground for a travel budget with bound controls and a live total.
+See [Explore the playground](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/examples/) for a travel budget with bound controls and a live total.
 
 ---
 
@@ -311,7 +311,7 @@ https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answerview/
 
 Call after each change. Preserve the field editor and selection across chunks.
 
-@MainActor func display(_ document: AppleDocument)
+@MainActor func display(_ document: [AppleDocument](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/))
 
 ---
 
@@ -333,9 +333,9 @@ The component signatures used by the parser and by model prompts.
 
 enum AppleCatalog
 
-Overview
+## Overview
 
-Send prompt to your existing model with a task description. Use the same version of the package for both the prompt and the client.
+Send [prompt](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/applecatalog/prompt/) to your existing model with a task description. Use the same version of the package for both the prompt and the client.
 
 ---
 
@@ -367,9 +367,9 @@ A session that parses OpenUI Lang and owns one answer’s interactive state.
 
 @MainActor final class AppleDocument
 
-Overview
+## Overview
 
-Keep this object alive while the answer is visible. Connect onChange before calling push(_:). After finish(), controls can still update bound variables.
+Keep this object alive while the answer is visible. Connect [onChange](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/onchange/) before calling [push(_:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/push(_:)/). After [finish()](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/finish()/), controls can still update bound variables.
 
 ---
 
@@ -381,9 +381,9 @@ Consumes an asynchronous sequence of decoded text chunks with cooperative cancel
 
 @MainActor func consume(_ chunks: AsyncThrowingStream<String, Error>) async throws
 
-Discussion
+## Discussion
 
-Use a fresh document for a new answer. A transport failure propagates to the caller and leaves the last partial render visible. Call reset() to discard it.
+Use a fresh document for a new answer. A transport failure propagates to the caller and leaves the last partial render visible. Call [reset()](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/reset()/) to discard it.
 
 ---
 
@@ -395,9 +395,9 @@ Parser, runtime and component diagnostics for the latest render.
 
 @MainActor var errors: [String] { get }
 
-Discussion
+## Discussion
 
-Check again after finish() for unresolved references and incomplete input.
+Check again after [finish()](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/finish()/) for unresolved references and incomplete input.
 
 ---
 
@@ -415,7 +415,7 @@ Completes parsing and publishes final diagnostics without discarding local edits
 
 https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/hasmap/
 
-Whether at least one valid geographic pin is available for AnswerMap.
+Whether at least one valid geographic pin is available for [AnswerMap](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answermap/).
 
 @MainActor var hasMap: Bool { get }
 
@@ -437,9 +437,9 @@ https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocume
 
 Registers typed native components and opts into host events.
 
-@MainActor convenience init(components: [NativeComponent], onAction: ((HostAction) -> Void)? = nil) throws
+@MainActor convenience init(components: [[NativeComponent](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/nativecomponent/)], onAction: (([HostAction](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/hostaction/)) -> Void)? = nil) throws
 
-Discussion
+## Discussion
 
 Invalid or duplicate registrations throw before any program is evaluated. Host events are disabled until the stream finishes and all fields validate.
 
@@ -451,7 +451,7 @@ https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocume
 
 Creates a document with allowlisted query and mutation handlers.
 
-@MainActor init(components: [NativeComponent], tools registrations: [AppleTool], onAction: ((HostAction) -> Void)? = nil) throws
+@MainActor init(components: [[NativeComponent](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/nativecomponent/)], tools registrations: [[AppleTool](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appletool/)], onAction: (([HostAction](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/hostaction/)) -> Void)? = nil) throws
 
 ---
 
@@ -459,9 +459,9 @@ Creates a document with allowlisted query and mutation handlers.
 
 https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/makeform()/
 
-Creates a live preview. Call apply() to commit PDF edits.
+Creates a live preview. Call [apply()](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answerform/apply()/) to commit PDF edits.
 
-@MainActor func makeForm() throws -> AnswerForm
+@MainActor func makeForm() throws -> [AnswerForm](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answerform/)
 
 ---
 
@@ -483,11 +483,11 @@ Called after a stream update, reset or local edit.
 
 @MainActor var onChange: (() -> Void)?
 
-Discussion
+## Discussion
 
 Capture the document weakly to avoid a retain cycle.
 
-```
+```swift
 document.onChange = { [weak document, weak view] in
     if let document { view?.display(document) }
 }
@@ -503,11 +503,11 @@ Creates a paginated, editable PDF snapshot of the current answer.
 
 @MainActor func pdf() throws -> PDFDocument
 
-Discussion
+## Discussion
 
 Checkboxes, inputs and selections become native form fields. Tables, chart values and map coordinates print as text. Buttons are omitted. PDF edits stay in that document.
 
-```
+```swift
 let pdf = try document.pdf()
 guard let data = pdf.dataRepresentation() else {
     throw CocoaError(.fileWriteUnknown)
@@ -549,7 +549,7 @@ Appends decoded text and evaluates available components.
 
 chunk: Only the new text since the previous call, without transport framing.
 
-Discussion
+## Discussion
 
 Keep line breaks between statements. A chunk can end in the middle of a string.
 
@@ -593,9 +593,9 @@ Current bindings and local fields as JSON-formatted strings keyed by variable na
 
 @MainActor var state: [String : String] { get }
 
-Discussion
+## Discussion
 
-For a checked control bound to $packed, state["$packed"] == "true".
+For a checked control bound to `$packed`, `state["$packed"] == "true"`.
 
 ---
 
@@ -617,11 +617,11 @@ A host-provided operation with typed JSON input and output.
 
 struct AppleTool
 
-Overview
+## Overview
 
-Register reads separately from writes. A query runs automatically after parsing. A mutation needs a user pressing a button with @Run. Validate user permissions inside the handler and ask for confirmation before any irreversible change.
+Register reads separately from writes. A query runs automatically after parsing. A mutation needs a user pressing a button with `@Run`. Validate user permissions inside the handler and ask for confirmation before any irreversible change.
 
-```
+```swift
 struct Request: Decodable { let quantity: Int }
 let quote = AppleTool("quote", kind: .query, description: "Cost for {quantity}") {
     (request: Request) in request.quantity * 12
@@ -639,7 +639,7 @@ https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appletool/i
 
 Wraps an asynchronous host operation. The description should include its argument shape.
 
-init<Input, Output>(_ name: String, kind: AppleTool.Kind, description: String, perform: @escaping @MainActor (Input) async throws -> Output) where Input : Decodable, Output : Encodable
+init<Input, Output>(_ name: String, kind: [AppleTool.Kind](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appletool/kind/), description: String, perform: @escaping @MainActor (Input) async throws -> Output) where Input : Decodable, Output : Encodable
 
 ---
 
@@ -657,7 +657,7 @@ enum Kind
 
 https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appletool/kind/init(rawvalue:)/
 
-Inherited from RawRepresentable.init(rawValue:).
+Inherited from `RawRepresentable.init(rawValue:)`.
 
 init?(rawValue: String)
 
@@ -685,7 +685,7 @@ https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/components/
 
 Use these 29 signatures in your OpenUI Lang program. Arguments are positional.
 
-Choosing a component library
+## Choosing a component library
 
 Use the Apple catalog when generating responses. The renderer uses the official OpenUI Lang parser. Component signatures belong to the selected library.
 
@@ -700,7 +700,7 @@ body = TextContent("Prints", "large")
 actions = Buttons([Button("Add", @Set($n, $n + 1))], "row")
 ```
 
-Stack
+## Stack
 
 Native row or column with optional gap from none through 2xl.
 
@@ -708,7 +708,7 @@ Native row or column with optional gap from none through 2xl.
 Stack(children: Component[], direction: string, gap: string)
 ```
 
-Buttons
+## Buttons
 
 Button group, row by default.
 
@@ -716,7 +716,7 @@ Button group, row by default.
 Buttons(buttons: Button[], direction: string)
 ```
 
-TextContent
+## TextContent
 
 Selectable plain text with small, default or large sizing.
 
@@ -724,7 +724,7 @@ Selectable plain text with small, default or large sizing.
 TextContent(text: string, size: string)
 ```
 
-Card
+## Card
 
 Vertical card.
 
@@ -732,7 +732,7 @@ Vertical card.
 Card(children: Component[])
 ```
 
-Form
+## Form
 
 Stack of editable controls.
 
@@ -740,7 +740,7 @@ Stack of editable controls.
 Form(children: Component[])
 ```
 
-Row
+## Row
 
 Equal-width horizontal group.
 
@@ -748,7 +748,7 @@ Equal-width horizontal group.
 Row(children: Component[])
 ```
 
-Column
+## Column
 
 Vertical group.
 
@@ -756,7 +756,7 @@ Vertical group.
 Column(children: Component[])
 ```
 
-SoundHeader
+## SoundHeader
 
 Audio title and subtitle.
 
@@ -764,7 +764,7 @@ Audio title and subtitle.
 SoundHeader(text: string, label: string)
 ```
 
-Heading
+## Heading
 
 Title and PDF bookmark.
 
@@ -772,7 +772,7 @@ Title and PDF bookmark.
 Heading(text: string)
 ```
 
-Text
+## Text
 
 Selectable paragraph.
 
@@ -780,7 +780,7 @@ Selectable paragraph.
 Text(text: string)
 ```
 
-Divider
+## Divider
 
 Section separator.
 
@@ -788,7 +788,7 @@ Section separator.
 Divider()
 ```
 
-Badge
+## Badge
 
 Short status label.
 
@@ -796,7 +796,7 @@ Short status label.
 Badge(text: string)
 ```
 
-Metric
+## Metric
 
 A labelled value.
 
@@ -804,7 +804,7 @@ A labelled value.
 Metric(label: string, value: any)
 ```
 
-List
+## List
 
 Bulleted items.
 
@@ -812,7 +812,7 @@ Bulleted items.
 List(items: string[])
 ```
 
-Table
+## Table
 
 Searchable sortable rows matching header width.
 
@@ -820,7 +820,7 @@ Searchable sortable rows matching header width.
 Table(headers: string[], rows: any[][])
 ```
 
-Checkbox
+## Checkbox
 
 Checkbox.
 
@@ -828,7 +828,7 @@ Checkbox.
 Checkbox(label: string, value: $binding<boolean>)
 ```
 
-Toggle
+## Toggle
 
 Switch.
 
@@ -836,7 +836,7 @@ Switch.
 Toggle(label: string, value: $binding<boolean>)
 ```
 
-Input
+## Input
 
 Text entry with optional validation object.
 
@@ -844,7 +844,7 @@ Text entry with optional validation object.
 Input(label: string, value: $binding<string>, rules: object)
 ```
 
-Select
+## Select
 
 One of the options.
 
@@ -852,7 +852,7 @@ One of the options.
 Select(label: string, options: string[], value: $binding<string>)
 ```
 
-Segmented
+## Segmented
 
 Short exclusive choices.
 
@@ -860,7 +860,7 @@ Short exclusive choices.
 Segmented(label: string, options: string[], value: $binding<string>)
 ```
 
-Slider
+## Slider
 
 Continuous numeric range.
 
@@ -868,7 +868,7 @@ Continuous numeric range.
 Slider(label: string, min: number, max: number, value: $binding<number>)
 ```
 
-Stepper
+## Stepper
 
 Increment a number by one.
 
@@ -876,7 +876,7 @@ Increment a number by one.
 Stepper(label: string, min: number, max: number, value: $binding<number>)
 ```
 
-Button
+## Button
 
 Action permitted by the host.
 
@@ -884,7 +884,7 @@ Action permitted by the host.
 Button(label: string, action: ActionExpression)
 ```
 
-Progress
+## Progress
 
 Percentage from 0 to 100.
 
@@ -892,7 +892,7 @@ Percentage from 0 to 100.
 Progress(value: number)
 ```
 
-BarChart
+## BarChart
 
 Nonnegative bars.
 
@@ -900,7 +900,7 @@ Nonnegative bars.
 BarChart(labels: string[], values: number[])
 ```
 
-Gauge
+## Gauge
 
 Circular percentage from 0 to 100.
 
@@ -908,7 +908,7 @@ Circular percentage from 0 to 100.
 Gauge(label: string, value: number)
 ```
 
-Sparkline
+## Sparkline
 
 Ordered numeric series.
 
@@ -916,7 +916,7 @@ Ordered numeric series.
 Sparkline(label: string, values: number[])
 ```
 
-Map
+## Map
 
 Points as [title, latitude, longitude].
 
@@ -924,7 +924,7 @@ Points as [title, latitude, longitude].
 Map(pins: [string,number,number][])
 ```
 
-Route
+## Route
 
 Connect ordered points with straight lines.
 
@@ -932,7 +932,7 @@ Connect ordered points with straight lines.
 Route(pins: [string,number,number][])
 ```
 
-Use the plain text prompt with your model or copy it from the playground.
+Use the [plain text prompt](https://ahmedfahim21.github.io/OpenUIApple/prompt.txt) with your model or copy it from the playground.
 
 ---
 
@@ -940,13 +940,13 @@ Use the plain text prompt with your model or copy it from the playground.
 
 https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/examples/
 
-Each request below comes with a saved OpenUI Lang response. Run swift run Playground in the repository, select an example and press Command-I to compare the request, source and state. Press Command-R to replay the stream. These examples use local data.
+Each request below comes with a saved OpenUI Lang response. Run `swift run Playground` in the repository, select an example and press Command-I to compare the request, source and state. Press Command-R to replay the stream. These examples use local data.
 
-Overview
+## Overview
 
-In your app, give the model prompt and the request on your server, then stream the returned program to consume(_:). Give the model verified data for facts such as prices, availability and coordinates.
+In your app, give the model [prompt](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/applecatalog/prompt/) and the request on your server, then stream the returned program to [consume(_:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/consume(_:)/). Give the model verified data for facts such as prices, availability and coordinates.
 
-Studio metrics
+## Studio metrics
 
 “Compare this week’s podcast plays with the last 30 days. Which episodes lead?”
 
@@ -970,7 +970,7 @@ top = Card([Text("Top episodes"), bars])
 bars = BarChart(["Design notes", "After hours", "Field recordings"], $range == "Week" ? [428, 314, 163] : [1850, 1286, 914])
 ```
 
-Travel budget
+## Travel budget
 
 “Four nights in Kyoto at $120 a night, plus an $85 rail pass. What if we stay longer?”
 
@@ -985,17 +985,16 @@ root = Column([banner, totals, options, cost, reset])
 banner = Badge("JAPAN     /     SPRING TRIP")
 totals = Row([Card([total]), Card([nights])])
 total = Metric("Trip total · USD", ($days * $rate) + ($rail ? 85 : 0))
-nights = Metric("Nights in " + $city, $days)
-options = Card([city, rate, Divider(), Row([days, rail])])
+nights = Stepper("Nights in " + $city, 1, 14, $days)
+options = Card([city, rate, Divider(), rail])
 city = Segmented("City", ["Kyoto", "Osaka", "Nara"], $city)
 rate = Slider("Nightly rate · USD", 50, 300, $rate)
-days = Stepper("Nights", 1, 14, $days)
 rail = Toggle("Rail pass · $85", $rail)
 cost = BarChart(["Stay", "Rail"], [$days * $rate, $rail ? 85 : 0])
 reset = Button("Restore defaults", @Reset($days, $rate, $rail, $city))
 ```
 
-Trip checklist
+## Trip checklist
 
 “I booked the train for a weekend in Kyoto. Help me track the hotel and packing.”
 
@@ -1015,13 +1014,13 @@ progress = Progress(($tickets ? 34 : 0) + ($hotel ? 33 : 0) + ($bag ? 33 : 0))
 clear = Button("Restore defaults", @Reset($tickets, $hotel, $bag))
 ```
 
-Registration form
+## Registration form
 
 “Make a studio visit form for Friday or Saturday. Let each visitor bring a guest.”
 
 Choose Saturday and switch to PDFKit. Change the name to Mira and choose Apply Changes. The live summary reads Mira · Saturday. Export a copy for the visitor to complete in Preview. Edits to that file stay in the file.
 
-Download the editable PDF
+[Download the editable PDF](https://ahmedfahim21.github.io/OpenUIApple/registration.pdf)
 
 ```
 $name = "Kai"
@@ -1036,7 +1035,7 @@ summary = Text($name + "  ·  " + $day)
 reset = Button("Start over", @Reset($name, $day, $guest))
 ```
 
-Monthly budget
+## Monthly budget
 
 “Compare my December spending with the budget. How much is left for food?”
 
@@ -1049,7 +1048,7 @@ chart = BarChart(["Rent", "Food", "Transit"], [920, 380, 125])
 table = Table(["Category", "Budget", "Spent"], [["Rent", "$920", "$920"], ["Food", "$400", "$380"], ["Transit", "$150", "$125"]])
 ```
 
-Walking tour
+## Walking tour
 
 “Show me the Louvre, Pont Neuf and Notre-Dame in that order along the Seine.”
 
@@ -1062,7 +1061,7 @@ places = Route([["Louvre", 48.8606, 2.3376], ["Pont Neuf", 48.857, 2.341], ["Not
 stops = List(["Start at the Louvre", "Cross Pont Neuf", "Finish at Notre-Dame"])
 ```
 
-Study card
+## Study card
 
 “Quiz me on stable sorting. Give me a hint before revealing the answer.”
 
@@ -1076,7 +1075,7 @@ hint = Text($show ? "Equal elements keep their original order." : "Think about e
 reveal = Button($show ? "Hide answer" : "Reveal answer", @Set($show, !$show))
 ```
 
-Print quote
+## Print quote
 
 “Quote four photo prints. Let me change the quantity before I save the estimate.”
 
@@ -1104,9 +1103,9 @@ An action request that the embedding app can review after a button press.
 
 enum HostAction
 
-Overview
+## Overview
 
-Attach a handler with init(components:onAction:). The renderer never opens a URL or sends a message. The host decides what is appropriate.
+Attach a handler with [init(components:onAction:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/init(components:onaction:)/). The renderer never opens a URL or sends a message. The host decides what is appropriate.
 
 ---
 
@@ -1138,9 +1137,9 @@ A native view factory with ordered arguments and a typed, decodable payload.
 
 @MainActor struct NativeComponent
 
-Overview
+## Overview
 
-```
+```swift
 struct Score: Decodable { let points: Int }
 let score = NativeComponent("Score", arguments: ["points"], description: "Score in points",
     make: { NSTextField(labelWithString: "") },
@@ -1183,11 +1182,11 @@ https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/streaming/
 
 Deliver partial answers, validate input and recover from interrupted connections.
 
-Stream a response
+## Stream a response
 
-Pass decoded OpenUI Lang text to consume(_:). Strip transport headers and SSE framing before yielding chunks. The document updates on the main actor.
+Pass decoded OpenUI Lang text to [consume(_:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/consume(_:)/). Strip transport headers and SSE framing before yielding chunks. The document updates on the main actor.
 
-```
+```swift
 import OpenUIApple
 
 @MainActor
@@ -1198,20 +1197,20 @@ func render(_ chunks: AsyncThrowingStream<String, Error>, into model: AppleDocum
 }
 ```
 
-Handle cancellation
+## Handle cancellation
 
 Cancel the consuming task when the host closes the view. Transport errors propagate to the caller and the partial render remains visible. Reset before starting over. Never replay cumulative text into an incremental stream.
 
-Validate user input
+## Validate user input
 
-Bind an input to a declared string. The optional rules object uses OpenUILang validators. Try required, email, minLength or maxLength. Invalid input appears inline and in errors after the stream ends.
+Bind an input to a declared string. The optional rules object uses OpenUILang validators. Try required, email, minLength or maxLength. Invalid input appears inline and in [errors](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/errors/) after the stream ends.
 
 ```
 $email = ""
 root = Input("Email", $email, {required: true, email: true})
 ```
 
-Preserve state
+## Preserve state
 
 Use the same variable in multiple controls to synchronize them. A declaration fills a pristine value while explicit edits win over later defaults. Literal inputs have local state tied to the control path. Changes to the program structure can change that path.
 
@@ -1223,6 +1222,6 @@ add = Button("Add ten", @Set($count, $count < 100 ? $count + 10 : 100))
 clear = Button("Reset", @Reset($count))
 ```
 
-Diagnose incomplete answers
+## Diagnose incomplete answers
 
-Inspect errors after the final chunk. Check unresolved references, field types and table widths. The renderer limits each tree to 512 leaf controls and 1,024 total nodes. Register typed query and mutation handlers with AppleTool. Inspect pendingTools and toolFailures, and call retryQueries() to retry reads. Writes require a new press. By default only local @Set and @Reset plans run. Register a host handler to receive @OpenUrl and @ToAssistant events.
+Inspect [errors](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/errors/) after the final chunk. Check unresolved references, field types and table widths. The renderer limits each tree to 512 leaf controls and 1,024 total nodes. Register typed query and mutation handlers with [AppleTool](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appletool/). Inspect pendingTools and toolFailures, and call retryQueries() to retry reads. Writes require a new press. By default only local @Set and @Reset plans run. Register a host handler to receive @OpenUrl and @ToAssistant events.

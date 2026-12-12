@@ -11,3 +11,4 @@ xcrun docc convert Sources/OpenUIApple/OpenUIApple.docc --additional-symbol-grap
 node --experimental-strip-types scripts/site.mts
 if [ -d docs ]; then mv docs "$(mktemp -d .build/previous.XXXXXX)/docs"; fi
 mv .build/site docs
+node scripts/check-docs.mjs

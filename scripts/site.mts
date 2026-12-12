@@ -1,4 +1,4 @@
-import {readdirSync, readFileSync, writeFileSync, copyFileSync} from 'node:fs'
+import {mkdirSync, cpSync, readdirSync, readFileSync, writeFileSync, copyFileSync} from 'node:fs'
 const dir = '.build/site'
 const base = '/OpenUIApple/'
 const url = 'https://ahmedfahim21.github.io' + base
@@ -9,17 +9,25 @@ for (const file of files.filter(f => f.startsWith('data/documentation/') && f.en
     const page = JSON.parse(readFileSync(dir+'/'+file, 'utf8'))
     const path = file.slice(5,-5)
     const title = page.metadata.title
-    type Item = {text?:string,type?:string,identifier?:string,code?:string[]|string,inlineContent?:Item[],content?:Item[],tokens?:Item[],parameters?:Item[],declarations?:Item[],name?:string}
+    type Item = {level?:number,syntax?:string,text?:string,type?:string,identifier?:string,code?:string[]|string,inlineContent?:Item[],content?:Item[],tokens?:Item[],parameters?:Item[],declarations?:Item[],name?:string}
     function plain(item: Item):string {
         if (item.type === "image") return ""
-        if (item.identifier) return page.references[item.identifier]?.title || item.identifier
-        if (item.code) return Array.isArray(item.code) ? "```"+'\n'+item.code.join('\n')+'\n'+"```" : item.code
+        if (item.type === "heading") return "#".repeat(item.level || 2)+" "+item.text
+        if (item.identifier) {
+            const ref = page.references[item.identifier]
+            const href = ref?.url?.startsWith("/") ? url + ref.url.slice(1).toLowerCase() + "/" : ref?.url
+            return href ? "["+ref.title+"]("+href+")" : ref?.title || item.identifier
+        }
+        if (item.code) return Array.isArray(item.code) ? "```"+(item.syntax || "")+'\n'+item.code.join('\n')+'\n'+"```" : "`"+item.code+"`"
         if (item.text) return item.text
         if (item.inlineContent || item.tokens) return (item.inlineContent || item.tokens || []).map(plain).join('')
         return (item.name ? item.name + ': ' : '') + (item.parameters || item.content || item.declarations || []).map(plain).filter(Boolean).join('\n\n')
     }
     const summary = (page.abstract || []).map(plain).join('')
     pages[path] = ['# '+title, url+path+'/', summary, ...page.primaryContentSections.map(plain)].filter(Boolean).join('\n\n')
+    const markdown = dir+'/markdown/'+path+'.txt'
+    mkdirSync(markdown.slice(0,markdown.lastIndexOf('/')), {recursive:true})
+    writeFileSync(markdown,pages[path])
     links.push('- ['+title+']('+url+path+'/): '+summary)
 }
 writeFileSync(dir+'/llms.txt',links.join('\n')+'\n\n## More\n- [Full text]('+url+'llms-full.txt)\n- [Component prompt]('+url+'prompt.txt)\n')
@@ -28,6 +36,7 @@ writeFileSync(dir+'/context.json',JSON.stringify(pages))
 copyFileSync('.build/gallery/openui-spec.json',dir+'/openui-spec.json')
 copyFileSync('.build/gallery/prompt.txt',dir+'/prompt.txt')
 copyFileSync('Sources/OpenUIApple/OpenUIApple.docc/Resources/registration.pdf',dir+'/registration.pdf')
+cpSync('scripts/icons',dir+'/icons',{recursive:true})
 copyFileSync('scripts/assistant.js',dir+'/assistant.js')
 const extras = '<script defer src="'+base+'assistant.js"></script>'
 for (const file of files.filter(f=>f.endsWith('.html'))) {

@@ -1,0 +1,7 @@
+# prompt
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/prompt/
+
+The built-in prompt extended with registered component names and host action permissions.
+
+@MainActor let prompt: String
