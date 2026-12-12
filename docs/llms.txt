@@ -16,39 +16,61 @@
 - [prompt](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/applecatalog/prompt/): Instructions and the complete catalog for a text-generating model.
 - [signatures](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/applecatalog/signatures/): Ordered positional signatures with short descriptions, suitable for a component browser.
 - [AppleDocument](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/): A session that parses OpenUI Lang and owns one answer’s interactive state.
+- [applyPatch(_:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/applypatch(_:)/): Merges an edit from the model into the current program and keeps every edit the person made.
 - [consume(_:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/consume(_:)/): Consumes an asynchronous sequence of decoded text chunks with cooperative cancellation.
 - [errors](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/errors/): Parser, runtime and component diagnostics for the latest render.
 - [finish()](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/finish()/): Completes parsing and publishes final diagnostics without discarding local edits.
 - [hasMap](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/hasmap/): Whether at least one valid geographic pin is available for [AnswerMap](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answermap/).
 - [init()](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/init()/): Compiles the component library and prepares an empty stream. Throws if the schema is invalid.
 - [init(components:onAction:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/init(components:onaction:)/): Registers typed native components and opts into host events.
+- [init(components:tools:actions:onAction:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/init(components:tools:actions:onaction:)/): Creates a document with native components, data tools and custom host actions.
 - [init(components:tools:onAction:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/init(components:tools:onaction:)/): Creates a document with allowlisted query and mutation handlers.
+- [issues](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/issues/): Parser, runtime, tool and component problems for the latest render, with codes and statements.
 - [makeForm()](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/makeform()/): Creates a live preview. Call [apply()](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answerform/apply()/) to commit PDF edits.
 - [nodes](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/nodes/): Visible leaf identifiers and component names in display order.
 - [onChange](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/onchange/): Called after a stream update, reset or local edit.
 - [pdf()](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/pdf()/): Creates a paginated, editable PDF snapshot of the current answer.
 - [pendingTools](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/pendingtools/): Statement identifiers currently waiting for a query or mutation.
-- [prompt](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/prompt/): The built-in prompt extended with registered component names and host action permissions.
+- [prompt](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/prompt/): The built-in prompt extended with registered component names, tools and host action permissions.
 - [push(_:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/push(_:)/): Appends decoded text and evaluates available components.
 - [reset()](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/reset()/): Discards the program, all edits and diagnostics, then notifies the view.
 - [retryQueries()](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/retryqueries()/): Retries failed reads only. A failed write always needs another button press.
 - [specJSON](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/specjson/): An ordered library specification to share with your backend. Preserves positional argument order.
-- [state](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/state/): Current bindings and local fields as JSON-formatted strings keyed by variable name or field ID.
+- [state](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/state/): Current bindings and local fields as JSON-formatted strings keyed by variable name or field.
 - [toolFailures](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/toolfailures/): Failures by statement identifier. A failed query stays failed until explicitly retried or its input changes.
+- [value(_:as:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/value(_:as:)/): Decodes the current value of a `$variable` or field, or returns `nil` when it has no value.
 - [AppleTool](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appletool/): A host-provided operation with typed JSON input and output.
 - [init(_:kind:description:perform:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appletool/init(_:kind:description:perform:)/): Wraps an asynchronous host operation. The description should include its argument shape.
 - [AppleTool.Kind](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appletool/kind/): Whether an operation may run automatically or needs an explicit action.
 - [init(rawValue:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appletool/kind/init(rawvalue:)/): Decodes a tool category from an exact configuration value.
 - [AppleTool.Kind.mutation](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appletool/kind/mutation/): Changes data after an explicit action requests the operation.
 - [AppleTool.Kind.query](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appletool/kind/query/): Reads data after the answer finishes or the query inputs change.
-- [Component reference](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/components/): Use these 29 signatures in your OpenUI Lang program. Arguments are positional.
-- [Explore the playground](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/examples/): Compare 16 requests with the native interfaces they produce.
+- [Component reference](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/components/): Use these 30 signatures in your OpenUI Lang program. Arguments are positional.
+- [CustomAction](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/customaction/): A host action the model may attach to a button, such as `@CopyToClipboard(text)`.
+- [init(_:parameters:description:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/customaction/init(_:parameters:description:)/): Creates a registration. Every parameter is required. A button whose argument is null does nothing.
+- [Explore the playground](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/examples/): Try 14 everyday requests and the native interfaces they produce.
 - [Build your first answer](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/gettingstarted/): Add an interactive checklist to an existing Mac app, then reuse the same controller in SwiftUI.
-- [HostAction](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/hostaction/): An action request that the embedding app can review after a button press.
-- [HostAction.continueConversation(message:contextJSON:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/hostaction/continueconversation(message:contextjson:)/): A follow-up request with optional context serialized as JSON.
-- [HostAction.openURL(_:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/hostaction/openurl(_:)/): An HTTPS URL with a host. Check your domain allowlist before opening it.
+- [HostAction](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/hostaction/): An event the embedding app can review after a button press, in the shape the OpenUI Lang 1.0 spec gives hosts.
+- [formName](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/hostaction/formname/): The name of the nearest enclosing `Form`, or `nil` outside a named form.
+- [formStateJSON](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/hostaction/formstatejson/): The form state when the action ran, as JSON.
+- [json](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/hostaction/json/): The complete event as the spec’s host event object: `type`, `humanFriendlyMessage`, `params`, `formName` and `formState`.
+- [HostAction.Request](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/hostaction/request-swift.enum/): What the button asked the host to do.
+- [HostAction.Request.continueConversation(message:contextJSON:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/hostaction/request-swift.enum/continueconversation(message:contextjson:)/): A follow-up request with optional context serialized as JSON.
+- [HostAction.Request.custom(name:paramsJSON:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/hostaction/request-swift.enum/custom(name:paramsjson:)/): A custom action registered with [CustomAction](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/customaction/), with its arguments keyed by parameter name.
+- [HostAction.Request.openURL(_:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/hostaction/request-swift.enum/openurl(_:)/): An HTTPS URL with a host. Check your domain allowlist before opening it.
+- [request](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/hostaction/request-swift.property/): What the button asked the host to do.
+- [Issue](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/issue/): One problem found while parsing, evaluating or rendering an answer.
+- [code](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/issue/code/): An OpenUI Lang error code, or `renderer` for this package’s own checks.
+- [description](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/issue/description/): The message, prefixed by its spec code when it has one.
+- [message](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/issue/message/): Text for a developer or a model. Review it before showing it to a customer.
+- [statementId](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/issue/statementid/): The statement the problem belongs to, when known.
 - [NativeComponent](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/nativecomponent/): A native view factory with ordered arguments and a typed, decodable payload.
 - [init(_:arguments:description:make:update:pdfText:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/nativecomponent/init(_:arguments:description:make:update:pdftext:)/): Creates a registration. Argument names must match the payload’s coding keys.
+- [RegistrationError](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/registrationerror/): A registration that the document refused before evaluating any program.
+- [description](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/registrationerror/description/): Inherited from `CustomStringConvertible.description`.
+- [errorDescription](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/registrationerror/errordescription/): Inherited from `LocalizedError.errorDescription`.
+- [name](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/registrationerror/name/): The rejected component, tool or action name.
+- [reason](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/registrationerror/reason/): Why the registration was refused.
 - [Streaming, bindings and recovery](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/streaming/): Deliver partial answers, validate input and recover from interrupted connections.
 
 ## More

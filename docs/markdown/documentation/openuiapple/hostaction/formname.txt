@@ -1,0 +1,7 @@
+# formName
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/hostaction/formname/
+
+The name of the nearest enclosing `Form`, or `nil` outside a named form.
+
+let formName: String?

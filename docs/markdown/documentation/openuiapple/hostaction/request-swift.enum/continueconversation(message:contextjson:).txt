@@ -1,6 +1,6 @@
-# HostAction.continueConversation(message:contextJSON:)
+# HostAction.Request.continueConversation(message:contextJSON:)
 
-https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/hostaction/continueconversation(message:contextjson:)/
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/hostaction/request-swift.enum/continueconversation(message:contextjson:)/
 
 A follow-up request with optional context serialized as JSON.
 

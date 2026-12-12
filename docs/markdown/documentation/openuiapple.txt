@@ -24,9 +24,13 @@ The document belongs to your app. You decide where to display it, which data to 
 
 ## Choose a starting point
 
-- Explore an answer. Open [Explore the playground](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/examples/) to compare 16 requests with the programs and native controls they produce. The sample Mac app replays saved responses without credentials.
+- Explore an answer. Open [Explore the playground](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/examples/) to try 14 everyday requests, such as an invoice, an expense report or a delivery run, with the programs and native controls they produce. The sample Mac app replays saved responses without credentials.
 - Build a view. Follow [Build your first answer](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/gettingstarted/) to install the package and show an interactive checklist in AppKit or SwiftUI.
 - Connect a model. Use [Component reference](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/components/) to choose the right signatures, then follow [Streaming, bindings and recovery](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/streaming/) to deliver text and preserve edits.
+
+## Conformance
+
+The package runs the OpenUI Lang 1.0 conformance fixtures in its test suite. Programs stream through [AppleDocument](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/) and interaction cases click and type into real AppKit controls. It passes 58 of 59 program cases and all 12 interaction cases. The remaining case, a plain list of actions used as data, fails in the reference parser the package depends on and is tracked as a known issue.
 
 ## Where the answer can go
 

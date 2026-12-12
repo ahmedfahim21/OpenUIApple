@@ -1,0 +1,11 @@
+# HostAction.Request.custom(name:paramsJSON:)
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/hostaction/request-swift.enum/custom(name:paramsjson:)/
+
+A custom action registered with [CustomAction](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/customaction/), with its arguments keyed by parameter name.
+
+case custom(name: String, paramsJSON: String)
+
+## Discussion
+
+The document only emits actions you registered. Validate the parameters again before acting on them.

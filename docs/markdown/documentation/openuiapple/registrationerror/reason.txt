@@ -1,0 +1,7 @@
+# reason
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/registrationerror/reason/
+
+Why the registration was refused.
+
+let reason: String

@@ -1,0 +1,20 @@
+# init(components:tools:actions:onAction:)
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/init(components:tools:actions:onaction:)/
+
+Creates a document with native components, data tools and custom host actions.
+
+@MainActor convenience init(components: [[NativeComponent](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/nativecomponent/)], tools registrations: [[AppleTool](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appletool/)], actions: [[CustomAction](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/customaction/)], onAction: (([HostAction](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/hostaction/)) -> Void)? = nil) throws
+
+## Discussion
+
+Pass empty arrays for anything you do not need. Inspect each request before opening a destination, forwarding context or running a custom action.
+
+```swift
+let copy = CustomAction("CopyToClipboard", parameters: ["text"], description: "Copies text")
+let document = try AppleDocument(components: [], tools: [], actions: [copy]) { event in
+    print(event.json)
+}
+```
+
+Throws: [RegistrationError](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/registrationerror/) for an invalid or duplicate name, or for custom actions without a handler.

@@ -1,0 +1,17 @@
+# Issue
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/issue/
+
+One problem found while parsing, evaluating or rendering an answer.
+
+struct Issue
+
+## Overview
+
+Spec errors keep their OpenUI Lang code, such as `unknown-component` or `tool-not-found`, and the statement they came from. Use the statement to show a diagnostic where a component would have appeared. Checks this renderer adds on top of the spec, such as a Gauge outside 0 to 100, use the code `renderer`.
+
+```swift
+for issue in document.issues where issue.code == "unknown-component" {
+    print("Could not draw", issue.statementId ?? "a component")
+}
+```

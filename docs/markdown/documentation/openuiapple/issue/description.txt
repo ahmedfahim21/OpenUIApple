@@ -1,0 +1,7 @@
+# description
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/issue/description/
+
+The message, prefixed by its spec code when it has one.
+
+var description: String { get }

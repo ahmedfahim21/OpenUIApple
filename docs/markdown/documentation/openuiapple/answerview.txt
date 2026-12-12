@@ -10,4 +10,6 @@ A scrollable AppKit view that reconciles streamed components in place.
 
 Call [display(_:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answerview/display(_:)/) in [onChange](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/onchange/). The view preserves controls as later statements arrive.
 
+Each leaf view’s `identifier` is its node identifier from [nodes](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/nodes/), such as `root.0:email`, so UI tests can find a control by the statement that created it.
+
 See [Explore the playground](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/examples/) for a travel budget with bound controls and a live total.

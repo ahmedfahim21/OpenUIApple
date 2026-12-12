@@ -1,0 +1,7 @@
+# name
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/registrationerror/name/
+
+The rejected component, tool or action name.
+
+let name: String
