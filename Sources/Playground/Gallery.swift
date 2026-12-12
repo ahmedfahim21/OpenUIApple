@@ -92,6 +92,16 @@ extension Studio {
             precondition(document.errors.isEmpty, "\(example.title): \(document.errors)")
             window.contentView?.layoutSubtreeIfNeeded()
             precondition(answer.bounds.width > 450, "Missing preview width")
+            // Audit controls in the mounted view, including examples opened in a second destination.
+            func checkLabels(_ view: NSView) {
+                if view is NSSlider || view is NSStepper || view is NSSwitch || view is NSDatePicker ||
+                   (view as? NSTextField)?.isEditable == true {
+                    precondition(view.accessibilityLabel()?.isEmpty == false, "\(example.title): missing label on \(view)")
+                }
+                if view is NSControl || view is MKMapView { return }
+                view.subviews.forEach(checkLabels)
+            }
+            checkLabels(answer)
             for _ in 0..<1000 where snapshotting { try await Task.sleep(for: .milliseconds(20)) }
             let menu = destinationsMenu()
             menuNeedsUpdate(menu)

@@ -130,7 +130,6 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
         let toolbar = NSToolbar(identifier: "studio")
         toolbar.delegate = self
         toolbar.displayMode = .iconOnly
-        window.toolbar = toolbar
         window.minSize = NSSize(width: 840, height: 620)
         window.center()
         speeds.addItems(withTitles: ["Slow", "Normal", "Fast"])
@@ -145,6 +144,7 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
         replay.bezelStyle = .toolbar
         targets.segmentStyle = .automatic
         configureLiveControls()
+        window.toolbar = toolbar
         status.font = .monospacedSystemFont(ofSize: 11, weight: .regular)
         status.textColor = .secondaryLabelColor
         let code = scroll(editor)

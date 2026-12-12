@@ -497,6 +497,7 @@ private final class NativeRow: NSStackView, NSTextFieldDelegate, NSTextViewDeleg
         case "Table":
             let grid = Grid()
             grid.search.placeholderString = "Filter rows"
+            grid.search.setAccessibilityLabel("Filter rows")
             grid.search.target = grid
             grid.search.action = #selector(Grid.refresh)
             grid.search.sendsSearchStringImmediately = true
