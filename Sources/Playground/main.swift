@@ -51,7 +51,14 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
     /// Whether the maps in the current answer have been fetched as images for the PDF.
     var snapshotting = false
     let askField = NSTextField()
-    let setup = ModelSetup.from(ProcessInfo.processInfo.environment)
+    lazy var sourceControl = NSSegmentedControl(labels: ["Saved", "Live"], trackingMode: .selectOne, target: self, action: #selector(switchSource))
+    var source = AnswerSource.saved
+    var setup = ModelSetup.missing("")
+    lazy var settingsWindow = SettingsWindow(settings: .load(.standard, environment: ProcessInfo.processInfo.environment),
+                                             environment: ProcessInfo.processInfo.environment)
+    /// Fresh answers per example, kept for the session so switching back costs nothing.
+    var liveCache: [Int: String] = [:]
+    var liveRequest: (text: String, sample: Int?)?
     var live: Task<Void, Never>?
     var liveRun: UUID?
     /// Whether the editor holds a live answer rather than an example.
@@ -94,6 +101,8 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
     func applicationDidFinishLaunching(_ notification: Notification) {
         let main = NSMenu()
         let app = NSMenu()
+        app.addItem(withTitle: "Settings…", action: #selector(openSettings), keyEquivalent: ",").target = self
+        app.addItem(.separator())
         app.addItem(withTitle: "Quit Playground", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         main.addItem(withTitle: "", action: nil, keyEquivalent: "").submenu = app
         let edit = NSMenu(title: "Edit")
@@ -102,7 +111,7 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
         }
         main.addItem(withTitle: "", action: nil, keyEquivalent: "").submenu = edit
         let actions = NSMenu(title: "Playground")
-        for (name, selector, key) in [("Replay or finish", #selector(play), "r"), ("Toggle inspector", #selector(toggleInspector), "i"), ("Export PDF…", #selector(save), "s")] {
+        for (name, selector, key) in [("Replay or Generate", #selector(play), "r"), ("Toggle inspector", #selector(toggleInspector), "i"), ("Export PDF…", #selector(save), "s")] {
             actions.addItem(withTitle: name, action: selector, keyEquivalent: key).target = self
         }
         main.addItem(withTitle: "", action: nil, keyEquivalent: "").submenu = actions
@@ -131,7 +140,7 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
         export.imagePosition = .imageOnly
         export.bezelStyle = .toolbar
         targets.segmentStyle = .automatic
-        configureAskField()
+        configureLiveControls()
         status.font = .monospacedSystemFont(ofSize: 11, weight: .regular)
         status.textColor = .secondaryLabelColor
         let code = scroll(editor)
@@ -227,6 +236,9 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
                 if case .missing(let reason) = setup { FileHandle.standardError.write(Data("--ask needs a model. \(reason)\n".utf8)) }
                 exit(1)
             }
+            source = .live
+            sourceControl.selectedSegment = AnswerSource.live.rawValue
+            updateLiveControls()
             askField.stringValue = i + 1 < CommandLine.arguments.count ? CommandLine.arguments[i + 1] : ""
             ask()
         }
@@ -257,6 +269,10 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
         notice = nil
         lastEvent = nil
         window.title = Example.all[sample].title
+        if source == .live {
+            loadLiveExample()
+            return
+        }
         editor.string = drafts[sample] ?? Example.all[sample].source
         editor.scrollToBeginningOfDocument(nil)
         editor.undoManager?.removeAllActions()
@@ -284,13 +300,17 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
     func stop() {
         timer?.invalidate()
         timer = nil
-        replay.title = "Replay"
         editor.isEditable = true
+        updatePlayButton()
     }
 
     @objc func play() {
         if live != nil {
             live?.cancel()
+            return
+        }
+        if source == .live {
+            regenerate()
             return
         }
         guard !editor.string.isEmpty else { return }
@@ -302,7 +322,7 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
         }
         remaining = editor.string[...]
         editor.isEditable = false
-        replay.title = "Finish"
+        updatePlayButton()
         timer = Timer.scheduledTimer(timeInterval: 0.04, target: self, selector: #selector(tick), userInfo: nil, repeats: true)
         document.reset()
         // Skip the empty frames before the first visible component.
@@ -334,7 +354,7 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
         issue.toolTip = issue.stringValue
         answer.display(document)
 
-        replay.isEnabled = live != nil || !editor.string.isEmpty
+        updatePlayButton()
         export.isEnabled = !streaming && document.pendingTools.isEmpty && document.toolFailures.isEmpty && document.errors.isEmpty && !document.nodes.isEmpty
         let state = document.state.sorted { $0.key < $1.key }.map { "\($0.key) = \($0.value)" }
         status.stringValue = "\(!streaming ? "Ready" : "Streaming")   ·   \(document.nodes.count) nodes   ·   \(document.errors.count) diagnostics"

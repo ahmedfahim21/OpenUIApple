@@ -1,7 +1,7 @@
 import AppKit
 import OpenUIApple
 
-/// The model the playground streams from, read from environment variables at launch. Keys never live in the repository.
+/// The model the playground streams from, resolved from Settings and the environment.
 enum ModelSetup {
     case ready(Connection)
     case missing(String)
@@ -14,74 +14,138 @@ enum ModelSetup {
         /// OpenUI Cloud gets its configuration block; any other provider gets the plain prompt.
         @MainActor func system(for document: AppleDocument) -> String { usesCloud ? document.cloudPrompt : document.prompt }
     }
-
-    static let help = "Set THESYS_API_KEY for OpenUI Cloud, or OPENAI_API_KEY or OPENAI_BASE_URL for another OpenAI-compatible provider, then relaunch."
-
-    /// OpenUI Cloud wins when its key is set, as in OpenUI's own examples. Otherwise an OpenAI-compatible endpoint.
-    static func from(_ environment: [String: String]) -> ModelSetup {
-        func value(_ name: String) -> String? {
-            environment[name].map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.flatMap { $0.isEmpty ? nil : $0 }
-        }
-        if let key = value("THESYS_API_KEY") {
-            let model = value("OPENUI_MODEL") ?? "openai/gpt-5.5"
-            return .ready(Connection(client: .openUICloud(apiKey: key, model: model), usesCloud: true, label: "OpenUI Cloud · " + model))
-        }
-        let key = value("OPENAI_API_KEY"), base = value("OPENAI_BASE_URL")
-        guard key != nil || base != nil else { return .missing(help) }
-        guard let url = URL(string: base ?? "https://api.openai.com/v1"), url.scheme == "https" || url.scheme == "http", url.host() != nil else {
-            return .missing("OPENAI_BASE_URL must be an http or https URL, such as http://localhost:11434/v1.")
-        }
-        guard let model = value("OPENAI_MODEL") ?? (base == nil ? "gpt-4.1-mini" : nil) else {
-            return .missing("Set OPENAI_MODEL to the model your server at \(url.host() ?? "") runs, then relaunch.")
-        }
-        return .ready(Connection(client: ChatCompletions(baseURL: url, model: model, apiKey: key), usesCloud: false,
-                                 label: (url.host() ?? "") + " · " + model))
-    }
 }
 
+/// Saved replays the recorded answers. Live asks the model afresh for each example or request.
+enum AnswerSource: Int { case saved, live }
+
 extension Studio {
-    func configureAskField() {
+    func configureLiveControls() {
+        sourceControl.selectedSegment = AnswerSource.saved.rawValue
+        sourceControl.setToolTip("Replay the recorded answer", forSegment: 0)
+        sourceControl.setToolTip("Generate a fresh answer from your model", forSegment: 1)
         askField.bezelStyle = .roundedBezel
         askField.lineBreakMode = .byTruncatingTail
         askField.usesSingleLineMode = true
         askField.target = self
         askField.action = #selector(ask)
-        askField.widthAnchor.constraint(equalToConstant: 260).isActive = true
-        switch setup {
-        case .ready(let connection):
-            askField.placeholderString = "Ask a model, or press Return for this example"
-            askField.toolTip = "Streams from " + connection.label + ". An empty field sends the selected example’s request."
-        case .missing(let reason):
-            askField.isEnabled = false
-            askField.placeholderString = "Ask a model: set THESYS_API_KEY"
+        askField.widthAnchor.constraint(equalToConstant: 240).isActive = true
+        settingsWindow.onChange = { [weak self] in self?.modelChanged() }
+        modelChanged()
+    }
+
+    /// Settings changed: re-resolve the model, and leave Live if it can no longer run.
+    func modelChanged() {
+        setup = settingsWindow.settings.setup(environment: ProcessInfo.processInfo.environment)
+        if case .missing = setup, source == .live {
+            live?.cancel()
+            source = .saved
+            sourceControl.selectedSegment = AnswerSource.saved.rawValue
+            loadExample()
+        }
+        updateLiveControls()
+    }
+
+    func updateLiveControls() {
+        let isLive = source == .live
+        askField.isEnabled = isLive
+        switch (isLive, setup) {
+        case (true, .ready(let connection)):
+            askField.placeholderString = "Ask " + connection.label.components(separatedBy: " · ").last!
+            askField.toolTip = "Type a request for " + connection.label + "."
+        case (false, .ready):
+            askField.placeholderString = "Switch to Live to ask your model"
+            askField.toolTip = nil
+        case (_, .missing(let reason)):
+            askField.placeholderString = "Live needs a model in Settings"
             askField.toolTip = reason
+        }
+        speeds.isEnabled = !isLive
+        updatePlayButton()
+    }
+
+    func updatePlayButton() {
+        let (title, symbol): (String, String)
+        if live != nil { (title, symbol) = ("Stop", "stop.fill") }
+        else if source == .live { (title, symbol) = ("Generate", "sparkles") }
+        else if timer != nil { (title, symbol) = ("Finish", "forward.end.fill") }
+        else { (title, symbol) = ("Replay", "play.fill") }
+        replay.title = title
+        replay.image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)
+        replay.isEnabled = live != nil || (source == .live ? setupIsReady : !editor.string.isEmpty)
+        replay.toolTip = source == .live ? "Generate a fresh answer (Command-R)" : "Replay or finish the stream (Command-R)"
+    }
+
+    var setupIsReady: Bool {
+        if case .ready = setup { return true }
+        return false
+    }
+
+    @objc func switchSource() {
+        let wanted = AnswerSource(rawValue: sourceControl.selectedSegment) ?? .saved
+        guard wanted != source else { return }
+        if wanted == .live, case .missing(let reason) = setup {
+            sourceControl.selectedSegment = AnswerSource.saved.rawValue
+            settingsWindow.present(reason: reason + " Then switch to Live.")
+            return
+        }
+        live?.cancel()
+        source = wanted
+        updateLiveControls()
+        loadExample()
+    }
+
+    @objc func openSettings() { settingsWindow.present() }
+
+    /// Shows the example's last fresh answer, or generates one.
+    func loadLiveExample() {
+        liveAnswer = true
+        if let cached = liveCache[sample] {
+            hintLabel.stringValue = "Generated earlier this session. Press Generate for a new answer."
+            editor.string = cached
+            apply()
+        } else {
+            generate(Example.all[sample].request, for: sample)
         }
     }
 
-    /// Streams a live answer into the same document, so every tab shows it as it arrives.
+    /// A typed request is always fresh. An empty field regenerates what is on screen.
     @objc func ask() {
-        guard case .ready(let connection) = setup else { return }
         let typed = askField.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
-        let request = typed.isEmpty ? Example.all[sample].request : typed
+        if typed.isEmpty { regenerate() } else { generate(typed, for: nil) }
+    }
+
+    func regenerate() {
+        if let request = liveRequest, request.sample == nil { generate(request.text, for: nil) }
+        else { generate(Example.all[sample].request, for: sample) }
+    }
+
+    /// Streams a fresh answer into the same document, so every tab shows it as it arrives.
+    func generate(_ request: String, for example: Int?) {
+        guard case .ready(let connection) = setup else { return }
         live?.cancel()
         stop()
         let run = UUID()
         liveRun = run
+        liveRequest = (request, example)
         liveAnswer = true
         liveError = nil
         notice = nil
         lastEvent = nil
         requestLabel.stringValue = "“" + request + "”"
-        hintLabel.stringValue = "Live answer from " + connection.label + ". Command-R replays it at the chosen speed. Pick an example to leave it."
-        window.title = request
-        // The answer is no longer the selected example.
-        updatingSidebar = true
-        sampleList.allowsEmptySelection = true
-        sampleList.deselectAll(nil)
-        updatingSidebar = false
+        hintLabel.stringValue = "Generating with " + connection.label + "…"
+        window.title = example.map { Example.all[$0].title } ?? request
+        if example == nil {
+            // A typed request is not the selected example.
+            updatingSidebar = true
+            sampleList.allowsEmptySelection = true
+            sampleList.deselectAll(nil)
+            updatingSidebar = false
+        }
         editor.string = ""
         editor.isEditable = false
         document.reset()
+        let started = Date()
         let stream = connection.client.stream(system: connection.system(for: document), user: request)
         live = Task { [weak self] in
             var failure: Error?
@@ -97,26 +161,29 @@ extension Studio {
             let stopped = Task.isCancelled
             self.live = nil
             self.editor.isEditable = true
-            self.replay.title = "Replay"
             self.document.finish()
             if stopped {
-                self.notice = "Stopped. The partial answer stays on screen."
+                self.hintLabel.stringValue = "Stopped. The partial answer stays on screen."
             } else if let failure {
-                // A refused key or a cut-off answer is shown as is, never replaced by a sample.
+                // A refused key or a cut-off answer is shown as is, never replaced by the saved answer.
                 self.liveError = "Model: " + failure.localizedDescription
+                self.hintLabel.stringValue = "The model did not finish. Press Generate to try again."
                 FileHandle.standardError.write(Data("Live answer failed: \(failure)\n".utf8))
+            } else {
+                if let example { self.liveCache[example] = self.editor.string }
+                self.hintLabel.stringValue = String(format: "Fresh answer from %@ in %.1f s. Press Generate for another.", connection.label, Date().timeIntervalSince(started))
             }
             self.refresh()
         }
-        replay.title = "Stop"
         refresh()
     }
 
-    /// Leaves the live answer, for example when an example is picked.
+    /// Stops any generation before another answer is shown.
     func leaveLiveAnswer() {
         live?.cancel()
         live = nil
         liveRun = nil
+        liveRequest = nil
         liveAnswer = false
         liveError = nil
         sampleList.allowsEmptySelection = false
