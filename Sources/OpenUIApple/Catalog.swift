@@ -66,15 +66,27 @@ public enum AppleCatalog {
             Component("Select", "One of the options", label, strings, selection),
             Component("Segmented", "Short exclusive choices", label, strings, selection),
             Component("DatePicker", "Calendar day as YYYY-MM-DD", label, selection),
+            Component("Radio", "One of a few options, all visible", label, strings, selection),
+            Component("TextArea", "Multi-line text entry", label, selection),
+            Component("Signature", "Signature pad. Value is the drawn strokes, [] until signed", label, ("value","$binding<array>")),
             Component("Slider", "Continuous numeric range", label, min, max, amount),
             Component("Stepper", "Increment a number by one", label, min, max, amount),
             Component("Button", "Action permitted by the host", label, ("action","ActionExpression")),
             Component("Progress", "Percentage from 0 to 100", ("value","number")),
-            Component("BarChart", "Nonnegative bars", ("labels","string[]"), ("values","number[]")),
+            Component("BarChart", "Bars per label. Values are numbers, or {series: numbers} for grouped bars", ("labels","string[]"), ("values","number[]|object")),
+            Component("LineChart", "Trend across ordered labels. Values are numbers, or {series: numbers} for several lines", ("labels","string[]"), ("values","number[]|object")),
+            Component("AreaChart", "Stacked areas across ordered labels. Values are numbers or {series: numbers}", ("labels","string[]"), ("values","number[]|object")),
+            Component("PieChart", "Share of a whole as a donut", ("labels","string[]"), ("values","number[]")),
             Component("Gauge", "Circular percentage from 0 to 100", label, ("value","number")),
             Component("Sparkline", "Ordered numeric series", label, ("values","number[]")),
+            Component("Highlight", "Exact quote from the attached PDF to highlight, with a note. tone: info or warning", ("quote","string"), ("note","string"), ("tone","string")),
+            Component("Stamp", "Rubber stamp such as PAID or APPROVED. Empty text hides it. tone: positive, negative or neutral", text, ("tone","string")),
+            Component("Watermark", "Diagonal text on every printed page, such as DRAFT. Empty text hides it", text),
+            Component("PageBreak", "Start a new printed page"),
             Component("Map", "Points as [title, latitude, longitude]", pins),
-            Component("Route", "Connect ordered points with straight lines", pins)
+            Component("Route", "Ordered stops. With a path of [latitude, longitude] points, draws that path; otherwise straight lines", pins, ("path","[number,number][]")),
+            Component("Area", "Circle of a radius in meters around a point", label, ("latitude","number"), ("longitude","number"), ("meters","number")),
+            Component("LookAround", "Street-level imagery of a place", label, ("latitude","number"), ("longitude","number"))
         ]
     }()
 

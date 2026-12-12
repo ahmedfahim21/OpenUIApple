@@ -1,0 +1,20 @@
+# snapshotMaps()
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/snapshotmaps()/
+
+Renders every map in the answer as an image for [pdf()](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/pdf()/) and [makeForm()](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/makeform()/).
+
+@discardableResult @MainActor func snapshotMaps() async throws -> Int
+
+## Return Value
+
+The number of maps fetched by this call. Zero means every map was already ready.
+
+## Discussion
+
+Without this call a printed map lists its coordinates. Call it after the answer finishes and before creating the PDF. Each map is requested from Apple Maps once, and redrawn only when its places change.
+
+```swift
+try await document.snapshotMaps()
+let pdf = try document.pdf()
+```

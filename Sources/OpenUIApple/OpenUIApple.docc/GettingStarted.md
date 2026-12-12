@@ -88,7 +88,7 @@ struct AnswerPane: NSViewControllerRepresentable {
 
 ## Review changes in PDFKit
 
-Choose PDFKit in the playground and open Registration form. Change Kai to Mira and choose Apply Changes. The AppKit form and its summary now show Mira. Clear the name in the PDF and try again. Validation keeps the previous answer intact.
+Choose PDFKit in the playground and open Volunteer sign-up. Change Alex Morgan to Mira and choose Apply Changes. The AppKit form and its status line now show Mira. Clear the name in the PDF and try again. Validation keeps the previous answer intact.
 
 Keep the ``AnswerForm`` alongside your `PDFView`. Commit active typing before calling ``AnswerForm/apply()``. Changed fields update together, so a dependent query sees the final values. A stale preview cannot overwrite a newer answer.
 
@@ -111,7 +111,7 @@ func applyChanges(_ form: AnswerForm, in view: PDFView) throws {
 
 ## Take a form into Preview
 
-In <doc:Examples>, try Registration form. Choose Saturday, check Bring a guest and export the PDF. Open it in Preview and change the name. The exported fields are independent of the live window.
+In <doc:Examples>, try Volunteer sign-up. Choose a shift, sign in the pad and export the PDF. Open it in Preview: the fields stay editable and your signature is on the page. The exported file is independent of the live window.
 
 Call this function from your save command with the controller’s current document and the URL the person chose.
 
@@ -125,7 +125,50 @@ func saveForm(_ document: AppleDocument, to url: URL) throws {
 }
 ```
 
-Text inputs, checkboxes and selections remain editable. Charts and tables become text, map pins become coordinates and action buttons stay in the app. [Open the sample registration PDF](https://ahmedfahim21.github.io/OpenUIApple/registration.pdf).
+Text inputs, checkboxes, selections and radio buttons remain editable, and an unsigned Signature becomes a signature field. Charts print as vector graphics, tables as ruled rows, and Stamp and Watermark mark the page. Action buttons stay in the app. [Open the sample sign-up PDF](https://ahmedfahim21.github.io/OpenUIApple/signup.pdf).
+
+## Review a PDF someone already has
+
+A person opens a lease and asks what to watch out for. Send the lease's text to the model and ask for `Highlight(quote, note, tone)` components. Show the answer in an ``AnswerView``, then pass the original PDF to ``AppleDocument/annotate(_:)``. Each quote is highlighted where it appears, its note is added in the margin, and any quote the PDF does not contain comes back as an issue instead of silently disappearing.
+
+```swift
+import PDFKit
+
+@MainActor
+func review(_ lease: PDFDocument, with answer: AppleDocument, in view: PDFView) -> [String] {
+    let missing = answer.annotate(lease)
+    view.document = lease
+    return missing.map(\.message)
+}
+```
+
+Try Lease review in <doc:Examples>. The PDFKit tab shows the lease itself with six marked clauses.
+
+## Use real places and routes
+
+Models guess coordinates badly. Register ``AppleTool/maps()`` and the model can name places instead: the `places`, `directions` and `nearby` queries ask Apple Maps, and their results feed `Map`, `Route`, `Metric` and `Table` like any other query. A route then follows real streets, and its minutes and distance are Apple's, not the model's. Each call sends the place names to Apple Maps.
+
+```swift
+@MainActor
+func makeTripDocument() throws -> AppleDocument {
+    try AppleDocument(components: [], tools: AppleTool.maps())
+}
+```
+
+```
+walk = Query("directions", {stops: ["Louvre Museum", "Pont Neuf"], near: "Paris", mode: "walking"}, {minutes: 0, km: 0, stops: [], path: [], legs: []})
+root = Card([Metric("Walking time", walk.minutes + " min"), Route(walk.stops, walk.path)])
+```
+
+To print maps as images instead of coordinates, call ``AppleDocument/snapshotMaps()`` before creating the PDF.
+
+```swift
+@MainActor
+func printablePDF(_ document: AppleDocument) async throws -> PDFDocument {
+    try await document.snapshotMaps()
+    return try document.pdf()
+}
+```
 
 ## Connect a backend
 
@@ -168,7 +211,7 @@ Read ``AppleDocument/pendingTools`` to show progress and ``AppleDocument/toolFai
 
 ## Optional playground
 
-The repository includes a standalone Mac app with 14 examples, from a freelance invoice to a delivery run. Only the OpenUIApple library belongs in your target.
+The repository includes a standalone Mac app with 16 examples, from a freelance invoice to a lease review and a delivery run. Only the OpenUIApple library belongs in your target.
 
 @Image(source: "Studio.png", alt: "The Mac playground showing podcast metrics for the selected week.")
 
@@ -184,4 +227,4 @@ The playground streams local example programs. No model key is required. Map til
 
 ## Next steps
 
-See <doc:Streaming> to replace the local chunks with a network response, or open Freelance invoice in <doc:Examples> to test a fillable document.
+See <doc:Streaming> to replace the local chunks with a network response, or open Lease review in <doc:Examples> to see an existing PDF annotated.

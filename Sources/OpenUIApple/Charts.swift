@@ -137,16 +137,3 @@ final class SoundHeader: NSView {
         }
     }
 }
-
-final class ValueBar: NSView {
-    var proportion: Double = 0 { didSet { needsDisplay = true } }
-
-    override func draw(_ dirtyRect: NSRect) {
-        NSColor.quaternaryLabelColor.withAlphaComponent(0.10).setFill()
-        NSBezierPath(roundedRect: bounds, xRadius: 4, yRadius: 4).fill()
-        guard proportion > 0 else { return }
-        let fill = NSRect(x: 0, y: 0, width: bounds.width * proportion, height: bounds.height)
-        NSGradient(starting: .systemIndigo, ending: .systemPurple)?.draw(
-            in: NSBezierPath(roundedRect: fill, xRadius: 4, yRadius: 4), angle: 0)
-    }
-}

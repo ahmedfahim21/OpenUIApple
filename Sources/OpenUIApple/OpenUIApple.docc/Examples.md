@@ -1,12 +1,12 @@
 # Explore the playground
 
-Try 14 everyday requests and the native interfaces they produce.
+Try 16 everyday requests and the native interfaces they produce.
 
 ## Overview
 
-Each request comes with a saved OpenUI Lang response: an invoice to send, receipts to claim, a deposit to settle, a bill to split, a delivery route to drive. Run `swift run Playground` in the repository, select an example and press Command-I to see the request, the program, the live state and the last host event. Press Command-R to replay the stream.
+Each request comes with a saved OpenUI Lang response, and each shows something different: Swift Charts for a year of spending, a lease with its risky clauses highlighted, a sign-up sheet with a signature, an invoice that gets a PAID stamp, a printed trip pack with an Apple Maps image, and routes, drive times and nearby places from Apple Maps. Run `swift run Playground` in the repository, select an example and press Command-I to see the request, the program, the live state and the last host event. Press Command-R to replay the stream.
 
-The AppKit tab lists every example, because AppKit renders maps and documents too. The PDFKit tab lists the documents meant to be sent, and the MapKit tab lists the places and routes. Use `swift run Playground --pdfkit` or `swift run Playground --mapkit` to start on a tab. Requests and coordinates are local and no model key is needed. Map tiles need internet access.
+The AppKit tab lists every example, because AppKit renders maps and documents too. The PDFKit tab lists the documents meant to be sent, and the MapKit tab lists the places and routes. Use `swift run Playground --pdfkit` or `swift run Playground --mapkit` to start on a tab. Requests are local and no model key is needed. The map examples ask Apple Maps for places, directions and street views, so they need internet access.
 
 The playground acts as the host app. It registers a `CopyToClipboard` action that really copies, and shows every other event, such as a follow-up request, without acting on it.
 
@@ -66,11 +66,29 @@ cost = BarChart(["Stay", "Rail"], [$days * $rate, $rail ? 85 : 0])
 reset = Button("Restore defaults", @Reset($days, $rate, $rail, $city))
 ```
 
+### Spending trend
+
+“Am I over budget this year? Show where the money went and what trimming groceries would save.”
+
+Compare the two lines: spending crossed the $3,000 budget in February, April and June. Drag Trim groceries to 20% and the saving by December updates. The stacked areas and the donut use the same months.
+
+```
+$trim = 10
+spent = 18760
+budget = 18000
+root = Column([Heading("Spending this year"), Text("Household budget, January to June."), totals, Card([Text("Monthly spending against budget"), trend]), Card([Text("By category"), mix]), Row([Card([Text("Where it went"), share]), Card([plan])])])
+totals = Row([Card([Metric("Spent", "$" + spent)]), Card([Metric("Budget", "$" + budget)]), Card([Metric(spent > budget ? "Over budget" : "Left", "$" + (spent > budget ? spent - budget : budget - spent))])])
+trend = LineChart(["Jan", "Feb", "Mar", "Apr", "May", "Jun"], {Spent: [2840, 3120, 2950, 3410, 3060, 3380], Budget: [3000, 3000, 3000, 3000, 3000, 3000]})
+mix = AreaChart(["Jan", "Feb", "Mar", "Apr", "May", "Jun"], {Housing: [1500, 1500, 1500, 1500, 1500, 1500], Groceries: [620, 700, 650, 810, 690, 760], Travel: [180, 300, 160, 420, 220, 380], Other: [540, 620, 640, 680, 650, 740]})
+share = PieChart(["Housing", "Groceries", "Travel", "Other"], [9000, 4230, 1660, 3870])
+plan = Form([Slider("Trim groceries by %", 0, 30, $trim), Metric("Saved by December", "$" + @Round(4230 * $trim / 100, 0))])
+```
+
 ### Bill split
 
 “Split December’s rent and bills between Maya, Leo and Sam. Maya has the bigger room.”
 
-Raise the room premium to $400 and Maya’s share rises while Leo and Sam pay less. Send the split to see the event the host receives, with every amount in its context.
+Raise the room premium to $400. Maya’s slice of the donut grows while Leo and Sam pay less. Send the split to see the event the host receives, with every amount in its context.
 
 ```
 $rent = 2400
@@ -83,7 +101,7 @@ shared = ($rent - $premium + $power + $internet) / 3
 maya = @Round(shared + $premium, 2)
 each = @Round(shared, 2)
 shares = Row([Card([Metric("Maya", "$" + maya)]), Card([Metric("Leo", "$" + each)]), Card([Metric("Sam", "$" + each)])])
-chart = Card([Text("Who pays what"), BarChart(["Maya", "Leo", "Sam"], [maya, each, each])])
+chart = Card([Text("Who pays what"), PieChart(["Maya", "Leo", "Sam"], [maya, each, each])])
 send = Button("Post the split to the flat chat", @ToAssistant("Post this split to our flat chat", {maya: maya, leo: each, sam: each}))
 ```
 
@@ -149,7 +167,7 @@ status = Text(save.status == "success" ? save.data : "Saved quotes stay in this 
 
 “Invoice Northwind for the website refresh: a $900 workshop, 12 design hours at $95 and a year of hosting. Add VAT.”
 
-Raise the design hours to 16 and the line, subtotal and VAT update together. In PDFKit the same answer prints as an invoice with a ruled table and a totals block. Change the client there, apply the change and copy the summary.
+Raise the design hours to 16 and the line, subtotal and VAT update together. Turn on Payment received and a PAID stamp lands on the invoice. In PDFKit it prints with a ruled table, a totals block and the stamp.
 
 ```
 $client = "Northwind Traders"
@@ -157,9 +175,10 @@ $due = "2027-01-15"
 $hours = 12
 $rate = 95
 $vat = true
+$paid = false
 root = Column([header, details, lines, totals, actions])
-header = Card([Badge("INVOICE  ·  INV-2041"), Heading("Website refresh"), Text("Lumen Studio  ·  12 Harbour Road, Bristol")])
-details = Form([Input("Bill to", $client, {required: true}), DatePicker("Due", $due), Stepper("Design hours", 1, 40, $hours), Slider("Hourly rate · USD", 60, 160, $rate), Toggle("Add VAT at 20%", $vat)])
+header = Card([Badge("INVOICE  ·  INV-2041"), Heading("Website refresh"), Text("Lumen Studio  ·  12 Harbour Road, Bristol"), Stamp($paid ? "Paid" : "", "positive")])
+details = Form([Input("Bill to", $client, {required: true}), DatePicker("Due", $due), Stepper("Design hours", 1, 40, $hours), Slider("Hourly rate · USD", 60, 160, $rate), Toggle("Add VAT at 20%", $vat), Toggle("Payment received", $paid)])
 lines = Table(["Item", "Qty", "Rate", "Amount"], [["Discovery workshop", "1", "$900", "$900"], ["Design and build", $hours, "$" + $rate, "$" + $hours * $rate], ["Hosting, 12 months", "1", "$240", "$240"]])
 subtotal = 900 + $hours * $rate + 240
 vat = $vat ? @Round(subtotal * 0.2, 2) : 0
@@ -168,11 +187,57 @@ totals = Form([Metric("Subtotal", "$" + subtotal), Metric("VAT", "$" + vat), Met
 actions = Buttons([Button("Copy summary", @CopyToClipboard("INV-2041 · " + $client + " · $" + total + " due " + $due)), Button("Draft a payment reminder", @ToAssistant("Draft a friendly payment reminder", {invoice: "INV-2041", client: $client, total: total, due: $due}))])
 ```
 
+### Lease review
+
+“Review this lease before I sign it. Flag anything unusual and tell me what to ask.”
+
+Open PDFKit to see the lease itself with six passages highlighted and a note on each in the margin. Red marks need a change, yellow ones are worth knowing. The AppKit tab lists the same notes.
+
+```
+root = Column([Heading("Lease review"), Text("Flat 4B, 18 Elm Street · 12 months from 1 March 2027"), summary, deposit, notice, repairs, entry, renewal, water, ask])
+summary = Row([Card([Metric("Clauses flagged", 6)]), Card([Metric("Ask to change", 4)])])
+deposit = Highlight("keep the deposit to cover professional cleaning at the end of the tenancy, whatever the condition of the flat", "Deductions should match real damage. Ask to remove “whatever the condition”.", "warning")
+notice = Highlight("the tenant must give the landlord ninety days written notice", "The landlord gives only thirty days. Ask for the same period both ways.", "warning")
+repairs = Highlight("responsible for all repairs under $500, including repairs to heating and plumbing", "Heating and plumbing are usually the landlord’s duty.", "warning")
+entry = Highlight("may enter the flat at any time to inspect it", "Ask for 24 hours’ notice except in emergencies.", "warning")
+renewal = Highlight("renews automatically for another twelve months", "Note the date you would need to give notice.", "info")
+water = Highlight("Water is included in the rent", "One less bill to set up.", "info")
+ask = Button("Draft questions for the landlord", @ToAssistant("Draft polite questions about the four clauses to change", {flagged: 6, change: 4}))
+```
+
+### Volunteer sign-up
+
+“Make a sign-up sheet for the riverside cleanup with shifts, T-shirt sizes and a signature.”
+
+Pick a shift and sign in the pad. The status line confirms the signature. In PDFKit, an unsigned sheet has a real signature field and radio buttons; once signed, the PDF carries your signature as ink.
+
+[Download the sign-up PDF](https://ahmedfahim21.github.io/OpenUIApple/signup.pdf)
+
+```
+$name = "Alex Morgan"
+$shift = "Saturday morning"
+$size = "M"
+$medical = ""
+$photos = false
+$signature = []
+root = Form([title, intro, name, shift, size, medical, photos, signature, status, submit], "signup")
+title = Heading("Riverside cleanup")
+intro = Text("Meet at the boathouse. Gloves, bags and lunch provided.")
+name = Input("Full name", $name, {required: true, minLength: 2})
+shift = Radio("Shift", ["Saturday morning", "Saturday afternoon", "Sunday morning"], $shift)
+size = Select("T-shirt size", ["S", "M", "L", "XL"], $size)
+medical = TextArea("Allergies or medical notes", $medical)
+photos = Checkbox("I agree to appear in event photos", $photos)
+signature = Signature("Volunteer signature", $signature)
+status = Text(@Count($signature) > 0 ? "Signed by " + $name + " for " + $shift : "Sign above to confirm your place.")
+submit = Button("Submit sign-up", @ToAssistant("Submit this volunteer sign-up", {name: $name, shift: $shift}))
+```
+
 ### Expense report
 
 “Turn my Mumbai client-visit receipts into an expense report I can submit.”
 
-Turn off Include meals and the reimbursement drops by the two meal receipts. Check both approvals, then export the PDF: the table prints with amounts aligned on the right.
+Turn off Include meals: the reimbursement drops and the meals slice leaves the donut. Every printed page says DRAFT until Manager approved is checked, then an APPROVED stamp replaces it.
 
 ```
 $employee = "Priya Nair"
@@ -183,129 +248,95 @@ $approved = false
 expenses = [{date: "Dec 2", item: "Flight Bengaluru to Mumbai", kind: "Travel", amount: 6420}, {date: "Dec 2", item: "Taxi to client office", kind: "Travel", amount: 780}, {date: "Dec 2", item: "Team lunch", kind: "Meals", amount: 2350}, {date: "Dec 3", item: "Hotel, one night", kind: "Lodging", amount: 8900}, {date: "Dec 3", item: "Dinner with client", kind: "Meals", amount: 3100}]
 mealCost = @Sum(@Filter(expenses, "kind", "==", "Meals").amount)
 claim = @Sum(expenses.amount) - ($meals ? 0 : mealCost)
-root = Column([Heading("Expense report"), Text("Client visit · Mumbai · Project Atlas"), who, table, totals, checks, submit])
+root = Column([Heading("Expense report"), Text("Client visit · Mumbai · Project Atlas"), approval, draft, who, table, split, totals, checks, submit])
 who = Form([Input("Employee", $employee, {required: true}), DatePicker("Trip start", $from), Toggle("Include meals", $meals)])
 table = Table(["Date", "Item", "Category", "Amount"], @Each(expenses, "e", [e.date, e.item, e.kind, "₹" + e.amount]))
+split = Card([Text("By category"), PieChart(["Travel", "Lodging", "Meals"], [7200, 8900, $meals ? 5450 : 0])])
+draft = Watermark($approved ? "" : "Draft")
+approval = Stamp($approved ? "Approved" : "", "positive")
 totals = Form([Metric("Receipts", "₹" + @Sum(expenses.amount)), Metric("Meals excluded", "₹" + ($meals ? 0 : mealCost)), Metric("To reimburse", "₹" + claim)])
 checks = Form([Checkbox("Receipts attached", $receipts), Checkbox("Manager approved", $approved)])
 submit = Button("Submit for reimbursement", @ToAssistant("Submit this expense report", {employee: $employee, total: claim, approved: $approved}))
 ```
 
-### Move-out inspection
+### Kyoto trip pack
 
-“Walk me through the move-out inspection for flat 4B and work out the deposit refund.”
+“Put our Kyoto weekend into a printable pack: the route between sights, a day plan and a checklist.”
 
-Check Wall repair and uncheck All keys returned. The refund falls from $1,200 to $1,010. Export the PDF for the tenant to sign: every check and note becomes a fillable field.
+Open PDFKit: three pages with bookmarks, a printed Apple Maps image of the driving route on the first, the day plan on the second and a fillable checklist on the third. Map images need internet.
 
 ```
-$tenant = "Sam Okafor"
-$date = "2027-01-31"
-$walls = false
-$carpet = false
-$keys = true
-$kitchen = true
+$train = true
+$ryokan = false
+$dinner = false
 $notes = ""
-deductions = ($walls ? 150 : 0) + ($carpet ? 90 : 0) + ($keys ? 0 : 40) + ($kitchen ? 0 : 60)
-root = Column([Heading("Move-out inspection"), Text("Flat 4B  ·  18 Elm Street  ·  Deposit held: $1,200"), who, Heading("Condition"), rooms, totals, notes])
-who = Form([Input("Tenant", $tenant, {required: true}), DatePicker("Inspection date", $date)])
-rooms = Form([Checkbox("Wall repair needed · $150", $walls), Checkbox("Carpet cleaning needed · $90", $carpet), Checkbox("All keys returned · otherwise $40", $keys), Checkbox("Kitchen left clean · otherwise $60", $kitchen)])
-totals = Form([Metric("Deposit held", "$1200"), Metric("Deductions", "$" + deductions), Metric("Refund to tenant", "$" + (1200 - deductions))])
-notes = Form([Input("Notes for the tenant", $notes)])
-```
-
-### Registration form
-
-“Make a studio visit form for Friday or Saturday. Let each visitor bring a guest.”
-
-In PDFKit, choose Saturday. Change the name to Mira and choose Apply Changes. The live summary reads Mira · Saturday. Export a copy for the visitor to complete in Preview. Edits to that file stay in the file.
-
-[Download the editable PDF](https://ahmedfahim21.github.io/OpenUIApple/registration.pdf)
-
-```
-$name = "Kai"
-$day = "Friday"
-$guest = false
-root = Form([title, name, day, guest, summary, reset])
-title = Heading("Studio visit")
-name = Input("Your name", $name, {required: true, minLength: 2})
-day = Select("Visit day", ["Friday", "Saturday"], $day)
-guest = Checkbox("Bring a guest", $guest)
-summary = Text($name + "  ·  " + $day)
-reset = Button("Start over", @Reset($name, $day, $guest))
-```
-
-### Trip checklist
-
-“I booked the train for a weekend in Kyoto. Help me track the hotel and packing.”
-
-Toggle a task while the later statements stream. Restore defaults returns all three fields to their declared values.
-
-```
-$tickets = true
-$hotel = false
-$bag = false
-root = Card([title, date, tickets, hotel, bag, progress, clear])
-title = Heading("A weekend in Kyoto")
-date = Text("Friday – Sunday   ·   2 nights")
-tickets = Checkbox("Book the train", $tickets)
-hotel = Checkbox("Confirm the ryokan", $hotel)
-bag = Checkbox("Pack a day bag", $bag)
-progress = Progress(($tickets ? 34 : 0) + ($hotel ? 33 : 0) + ($bag ? 33 : 0))
-clear = Button("Restore defaults", @Reset($tickets, $hotel, $bag))
+drive = Query("directions", {stops: [["Kyoto Station", 34.9858, 135.7588], ["Fushimi Inari", 34.9671, 135.7727], ["Kiyomizu-dera", 34.9949, 135.785], ["Gion", 35.0037, 135.7752]], mode: "driving"}, {minutes: 0, km: 0, stops: [], path: [], legs: []})
+root = Column([Heading("Kyoto weekend"), Text("Friday to Sunday · 2 nights · Ryokan Yachiyo"), Row([Card([Metric("Driving between sights", drive.minutes + " min")]), Card([Metric("Distance", drive.km + " km")])]), Route(drive.stops, drive.path), legs, PageBreak(), Heading("Day by day"), days, PageBreak(), Heading("Before you go"), checks, Progress(($train ? 34 : 0) + ($ryokan ? 33 : 0) + ($dinner ? 33 : 0)), notes])
+legs = Table(["From", "To", "Minutes"], @Each(drive.legs, "l", [l.from, l.to, l.minutes]))
+days = Table(["Day", "Morning", "Afternoon", "Evening"], [["Friday", "Shinkansen from Tokyo", "Check in at the ryokan", "Walk through Gion"], ["Saturday", "Fushimi Inari at sunrise", "Tea in Higashiyama", "Kaiseki dinner"], ["Sunday", "Kiyomizu-dera", "Nishiki Market", "Train home"]])
+checks = Form([Checkbox("Book the Shinkansen", $train), Checkbox("Confirm the ryokan", $ryokan), Checkbox("Reserve the kaiseki dinner", $dinner)])
+notes = TextArea("Notes for the group", $notes)
 ```
 
 ## MapKit
 
 ### Walking tour
 
-“Show me the Louvre, Pont Neuf and Notre-Dame in that order along the Seine.”
+“Walk me from the Louvre to Notre-Dame by way of Pont Neuf. How long will it take?”
 
-Switch to MapKit and zoom in on Pont Neuf to see which bank each stop is on. The list and pins come from the same answer. Lines connect supplied coordinates directly. They do not describe a walking route.
-
-@Image(source: "WalkingTour.png", alt: "MapKit showing the Louvre, Pont Neuf and Notre-Dame as three pins along the Seine, with the map examples in the sidebar.")
+The model names the places and Apple Maps finds them, then plans a real walking route along the Seine. Minutes and distance come from the same directions. Needs internet.
 
 ```
-root = Card([title, places, stops])
-title = Heading("Seine stops · direct connections")
-places = Route([["Louvre", 48.8606, 2.3376], ["Pont Neuf", 48.857, 2.341], ["Notre-Dame", 48.853, 2.3499]])
-stops = List(["Start at the Louvre", "Cross Pont Neuf", "Finish at Notre-Dame"])
+walk = Query("directions", {stops: ["Louvre Museum", "Pont Neuf", "Notre-Dame de Paris"], near: "Paris", mode: "walking"}, {minutes: 0, km: 0, stops: [], path: [], legs: []})
+root = Card([Heading("Seine walk"), Row([Metric("Walking time", walk.minutes + " min"), Metric("Distance", walk.km + " km")]), Route(walk.stops, walk.path), Table(["From", "To", "Minutes"], @Each(walk.legs, "l", [l.from, l.to, l.minutes]))])
 ```
 
 ### Delivery run
 
-“Plan today’s four Berlin deliveries for van 2 and let the driver tick them off.”
+“Plan today’s four Berlin deliveries for van 2 with drive times, and let the driver tick them off.”
 
-Tick Café Rosa and Bookshop Mitte. The progress bar and parcels left update, and the next customer in the message moves on. MapKit shows the same stops in driving order.
+Driving directions give each leg its own time. Tick Café Rosa and Bookshop Mitte: progress and parcels left update, and the next customer in the message moves on. Needs internet.
 
 ```
 $rosa = false
 $books = false
 $clinic = false
 $bakery = false
+run = Query("directions", {stops: [["Depot Kreuzberg", 52.4986, 13.403], ["Café Rosa", 52.507, 13.4249], ["Bookshop Mitte", 52.5265, 13.4011], ["Clinic Prenzlauer Berg", 52.5395, 13.4246], ["Bakery Wedding", 52.5502, 13.3591]], mode: "driving"}, {minutes: 0, km: 0, stops: [], path: [], legs: []})
 done = ($rosa ? 1 : 0) + ($books ? 1 : 0) + ($clinic ? 1 : 0) + ($bakery ? 1 : 0)
 next = !$rosa ? "Café Rosa" : (!$books ? "Bookshop Mitte" : (!$clinic ? "Clinic Prenzlauer Berg" : (!$bakery ? "Bakery Wedding" : "nobody")))
-root = Column([Heading("Today’s deliveries"), Text("Van 2  ·  leaves the Kreuzberg depot at 9:00"), route, stops, status, notify])
-route = Route([["Depot Kreuzberg", 52.4986, 13.403], ["Café Rosa", 52.507, 13.4249], ["Bookshop Mitte", 52.5265, 13.4011], ["Clinic Prenzlauer Berg", 52.5395, 13.4246], ["Bakery Wedding", 52.5502, 13.3591]])
-stops = Form([Checkbox("09:20  ·  Café Rosa  ·  3 parcels", $rosa), Checkbox("09:45  ·  Bookshop Mitte  ·  1 parcel", $books), Checkbox("10:10  ·  Clinic Prenzlauer Berg  ·  6 parcels", $clinic), Checkbox("10:40  ·  Bakery Wedding  ·  2 parcels", $bakery)])
-status = Row([Card([Metric("Stops done", done + " of 4")]), Card([Metric("Parcels left", 12 - ($rosa ? 3 : 0) - ($books ? 1 : 0) - ($clinic ? 6 : 0) - ($bakery ? 2 : 0))]), Card([Progress(done * 25)])])
+root = Column([Heading("Today’s deliveries"), Text("Van 2  ·  leaves the Kreuzberg depot at 9:00"), Row([Card([Metric("Driving", run.minutes + " min")]), Card([Metric("Stops done", done + " of 4")]), Card([Progress(done * 25)])]), Route(run.stops, run.path), eta, stops, notify])
+eta = Table(["Next stop", "Drive", "km"], @Each(run.legs, "l", [l.to, l.minutes + " min", l.km]))
+stops = Form([Checkbox("Café Rosa  ·  3 parcels", $rosa), Checkbox("Bookshop Mitte  ·  1 parcel", $books), Checkbox("Clinic Prenzlauer Berg  ·  6 parcels", $clinic), Checkbox("Bakery Wedding  ·  2 parcels", $bakery)])
 notify = Button("Message the next customer", @ToAssistant("Tell " + next + " the van is on its way", {stop: next, done: done}))
+```
+
+### Pharmacy nearby
+
+“I’m at Hotel Le Marais in Paris and need a pharmacy within walking distance.”
+
+Apple Maps searches around the hotel and lists pharmacies nearest first. Switch the radius to 2 km: the shaded circle grows and the search runs again. Needs internet.
+
+```
+$radius = "1 km"
+meters = $radius == "500 m" ? 500 : ($radius == "1 km" ? 1000 : 2000)
+spots = Query("nearby", {query: "pharmacy", near: ["Hotel Le Marais", 48.8575, 2.3601], meters: meters}, {pins: [], rows: [], count: 0})
+root = Column([Heading("Pharmacy nearby"), Text("Around Hotel Le Marais, Paris"), Form([Segmented("Walking radius", ["500 m", "1 km", "2 km"], $radius), Metric("Found", spots.count)]), Map(spots.pins), Area("Walking radius", 48.8575, 2.3601, meters), Table(["Pharmacy", "Distance"], spots.rows)])
 ```
 
 ### Apartment shortlist
 
-“Compare the three Amsterdam flats I saved, with rent, size and the trip to my office near Centraal.”
+“Compare the three Amsterdam flats I saved: rent, size, the walk to Centraal and what the street looks like.”
 
-Choose Park studio and set office days to 20. Rent is lowest, but tram fares add $128 a month. Ask for a viewing to see the event the host receives.
+Choose Park studio. Look Around shows its street, the walk to Centraal is recalculated and the rent drops to $1,480. Ask for a viewing to see the event the host receives. Needs internet.
 
 ```
 $pick = "Canal flat"
-$days = 12
-root = Column([Heading("Apartment shortlist"), Text("Three saved flats near Amsterdam Centraal."), places, compare, choose, costs, viewing])
-places = Map([["Canal flat · $1,950", 52.3738, 4.883], ["Park studio · $1,480", 52.358, 4.8686], ["Harbour loft · $2,200", 52.3842, 4.9026]])
-compare = Table(["Flat", "Rent", "To the office", "Size"], [["Canal flat", "$1,950", "12 min by bike", "58 m²"], ["Park studio", "$1,480", "25 min by tram", "38 m²"], ["Harbour loft", "$2,200", "8 min on foot", "72 m²"]])
-choose = Form([Segmented("Compare", ["Canal flat", "Park studio", "Harbour loft"], $pick), Stepper("Office days a month", 0, 23, $days)])
+lat = $pick == "Canal flat" ? 52.3738 : ($pick == "Park studio" ? 52.358 : 52.3842)
+lon = $pick == "Canal flat" ? 4.883 : ($pick == "Park studio" ? 4.8686 : 4.9026)
 rent = $pick == "Canal flat" ? 1950 : ($pick == "Park studio" ? 1480 : 2200)
-fares = $pick == "Park studio" ? $days * 6.4 : 0
-costs = Row([Card([Metric("Rent", "$" + rent)]), Card([Metric("Commute", "$" + @Round(fares, 2))]), Card([Metric("Per month", "$" + @Round(rent + fares, 2))])])
+commute = Query("directions", {stops: [[$pick, lat, lon], ["Amsterdam Centraal", 52.3791, 4.9003]], mode: "walking"}, {minutes: 0, km: 0, stops: [], path: [], legs: []})
+root = Column([Heading("Apartment shortlist"), Form([Segmented("Flat", ["Canal flat", "Park studio", "Harbour loft"], $pick)]), Row([Card([Metric("Rent", "$" + rent)]), Card([Metric("Walk to Centraal", commute.minutes + " min")])]), LookAround($pick, lat, lon), Route(commute.stops, commute.path), compare, viewing])
+compare = Table(["Flat", "Rent", "Size"], [["Canal flat", "$1,950", "58 m²"], ["Park studio", "$1,480", "38 m²"], ["Harbour loft", "$2,200", "72 m²"]])
 viewing = Button("Ask the agent for a viewing", @ToAssistant("Request a viewing for the " + $pick, {flat: $pick, rent: rent}))
 ```

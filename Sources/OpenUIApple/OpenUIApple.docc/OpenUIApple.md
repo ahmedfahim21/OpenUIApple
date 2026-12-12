@@ -22,11 +22,11 @@ Your app tells the model which components it can use. The model returns a short 
 
 Keep one ``AppleDocument`` for each answer. As text arrives, it resolves the parts it understands and tells the view what changed. A traveler can adjust the number of nights before the cost chart arrives. The chart reads the updated value when it appears.
 
-The document belongs to your app. You decide where to display it, which data to provide and whether a button can request an external action. A registration form can become an editable PDF. A list of museum stops can become an interactive map.
+The document belongs to your app. You decide where to display it, which data to provide and whether a button can request an external action. A sign-up sheet can become a PDF with a signature field. A lease can come back with its risky clauses highlighted. A list of museum stops can become a walking route from Apple Maps.
 
 ## Choose a starting point
 
-- Explore an answer. Open <doc:Examples> to try 14 everyday requests, such as an invoice, an expense report or a delivery run, with the programs and native controls they produce. The sample Mac app replays saved responses without credentials.
+- Explore an answer. Open <doc:Examples> to try 16 everyday requests, such as an invoice with a PAID stamp, a lease review or a delivery run with drive times, with the programs and native controls they produce. The sample Mac app replays saved responses without credentials.
 - Build a view. Follow <doc:GettingStarted> to install the package and show an interactive checklist in AppKit or SwiftUI.
 - Connect a model. Use <doc:Components> to choose the right signatures, then follow <doc:Streaming> to deliver text and preserve edits.
 
@@ -38,9 +38,9 @@ The package runs the OpenUI Lang 1.0 conformance fixtures in its test suite. Pro
 
 The library runs on macOS 14 and later. A file, a shared window and a companion app each let someone use an answer in a different way.
 
-### Fill in a registration on iPad
+### Sign up on iPad
 
-Send the [sample form](https://ahmedfahim21.github.io/OpenUIApple/registration.pdf) to a visitor. They can use [Preview on iPad](https://support.apple.com/guide/ipad/ipadee2d1363/ipados) to complete the fields and add a signature with Apple Pencil. The result is a separate file. Only edits made in your live ``AnswerForm`` can flow back through ``AnswerForm/apply()``.
+Send the [sample sign-up](https://ahmedfahim21.github.io/OpenUIApple/signup.pdf) to a volunteer. They can use [Preview on iPad](https://support.apple.com/guide/ipad/ipadee2d1363/ipados) to complete the fields and add a signature with Apple Pencil. The result is a separate file. Only edits made in your live ``AnswerForm`` can flow back through ``AnswerForm/apply()``.
 
 ### Compare a budget on Apple TV
 
@@ -52,7 +52,7 @@ Use [Mac Virtual Display](https://support.apple.com/118521) to keep Studio metri
 
 ### Take one task to Apple Watch
 
-A companion app could show “Confirm the ryokan” from Trip checklist. Read the `$hotel` binding from ``AppleDocument/state`` in the Mac app, sync that value through your own service and have your iPhone app send the task through [Watch Connectivity](https://developer.apple.com/documentation/watchconnectivity). Your app provides the sync and watchOS view. The package includes neither a Watch target nor a device transport.
+A companion app could show the next stop from Delivery run. Read the `$rosa` binding from ``AppleDocument/state`` in the Mac app, sync that value through your own service and have your iPhone app send the task through [Watch Connectivity](https://developer.apple.com/documentation/watchconnectivity). Your app provides the sync and watchOS view. The package includes neither a Watch target nor a device transport.
 
 ## Topics
 
@@ -77,6 +77,12 @@ A companion app could show “Confirm the ryokan” from Trip checklist. Read th
 - ``HostAction``
 - ``CustomAction``
 - ``NativeComponent``
+
+### Work with Apple frameworks
+
+- ``AppleDocument/annotate(_:)``
+- ``AppleDocument/snapshotMaps()``
+- ``AppleTool/maps()``
 
 ### Diagnose problems
 
