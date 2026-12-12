@@ -6,13 +6,15 @@ let package = Package(
     platforms: [.macOS(.v14)],
     products: [
         .library(name: "OpenUIApple", targets: ["OpenUIApple"]),
+        .library(name: "OpenUIAppleWidgets", targets: ["OpenUIAppleWidgets"]),
         .executable(name: "Playground", targets: ["Playground"])
     ],
     dependencies: [.package(url: "https://github.com/thesysdev/openui.git", exact: "1.3.0")],
     targets: [
-        .target(name: "OpenUIApple", dependencies: [.product(name: "OpenUILang", package: "openui")]),
-        .executableTarget(name: "Playground", dependencies: ["OpenUIApple"], resources: [.copy("openui-apple.svg")]),
-        .testTarget(name: "OpenUIAppleTests", dependencies: ["OpenUIApple"], resources: [.copy("Fixtures")])
+        .target(name: "OpenUIAppleWidgets"),
+        .target(name: "OpenUIApple", dependencies: ["OpenUIAppleWidgets", .product(name: "OpenUILang", package: "openui")]),
+        .executableTarget(name: "Playground", dependencies: ["OpenUIApple", "OpenUIAppleWidgets"], resources: [.copy("openui-apple.svg")]),
+        .testTarget(name: "OpenUIAppleTests", dependencies: ["OpenUIApple", "OpenUIAppleWidgets"], resources: [.copy("Fixtures")])
     ],
     swiftLanguageModes: [.v5]
 )

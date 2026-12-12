@@ -1,6 +1,7 @@
 import CoreGraphics
 import Foundation
 import OpenUILang
+import OpenUIAppleWidgets
 
 enum Layout {
     case leaf(Block)
@@ -817,5 +818,31 @@ public final class AppleDocument {
         }
         blocks.append(block)
         return .leaf(block)
+    }
+}
+
+
+extension AppleDocument {
+    /// A widget requires a settled answer and uniquely identified metrics.
+    public enum WidgetError: Error, Equatable {
+        case unsettled
+        case missingMetric(String)
+        case ambiguousMetric(String)
+    }
+
+    /// Copies only the named metrics from the current answer into a WidgetKit timeline entry.
+    /// Use labels from a host-approved template. Never publish an unreviewed answer automatically.
+    public func widgetEntry(title: String, primary: String, secondary: String? = nil,
+                            date: Date = Date()) throws -> AnswerEntry {
+        guard !streaming, issues.isEmpty, pendingTools.isEmpty, toolFailures.isEmpty else {
+            throw WidgetError.unsettled
+        }
+        func metric(_ label: String) throws -> AnswerEntry.Metric {
+            let matches = blocks.filter { $0.type == "Metric" && $0.label == label && !$0.partial }
+            guard let block = matches.first else { throw WidgetError.missingMetric(label) }
+            guard matches.count == 1 else { throw WidgetError.ambiguousMetric(label) }
+            return AnswerEntry.Metric(label: label, value: block.value.text)
+        }
+        return try AnswerEntry(date: date, title: title, primary: metric(primary), secondary: secondary.map(metric))
     }
 }

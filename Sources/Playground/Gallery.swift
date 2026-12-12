@@ -1,3 +1,6 @@
+import SwiftUI
+import WidgetKit
+import OpenUIAppleWidgets
 import AppKit
 import MapKit
 import PDFKit
@@ -89,6 +92,21 @@ extension Studio {
             precondition(document.errors.isEmpty, "\(example.title): \(document.errors)")
             window.contentView?.layoutSubtreeIfNeeded()
             precondition(answer.bounds.width > 450, "Missing preview width")
+            if example.title == "Studio metrics" {
+                let entry = try document.widgetEntry(title: "Listening room", primary: "Listeners", secondary: "Downloads")
+                let view = AnswerWidgetView(entry, family: .systemMedium)
+                    .padding(18).frame(width: 332, height: 150)
+                    .foregroundStyle(.white).tint(.white)
+                    .background(LinearGradient(colors: [Color(red: 0.13, green: 0.09, blue: 0.36), .indigo], startPoint: .topLeading, endPoint: .bottomTrailing))
+                    .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+                let renderer = ImageRenderer(content: view)
+                renderer.scale = 3
+                guard let image = renderer.cgImage,
+                      let png = NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:]) else {
+                    throw CocoaError(.fileWriteUnknown)
+                }
+                try png.write(to: folder.appendingPathComponent("Widget.png"))
+            }
             if i == 0, let content = window.contentView, let capture = content.bitmapImageRepForCachingDisplay(in: content.bounds) {
                 content.cacheDisplay(in: content.bounds, to: capture)
                 guard let png = capture.representation(using: .png, properties: [:]) else { throw CocoaError(.fileWriteUnknown) }
