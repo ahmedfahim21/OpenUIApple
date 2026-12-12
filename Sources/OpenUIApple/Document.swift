@@ -824,10 +824,15 @@ public final class AppleDocument {
 extension AppleDocument {
     /// Reasons a document cannot provide a stable handoff.
     public enum ExportError: Error, Equatable {
+        /// The chosen date has no such local hour, or a meeting field is invalid.
         case invalidMeeting
+        /// The table index falls outside the current answer.
         case missingTable
+        /// Wait for parsing and queries to finish, then resolve any diagnostics before exporting.
         case unsettled
+        /// No metric in the current layout has the requested label.
         case missingMetric(String)
+        /// More than one metric uses this label. Choose distinct labels in the source.
         case ambiguousMetric(String)
     }
 

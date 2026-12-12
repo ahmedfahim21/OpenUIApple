@@ -66,5 +66,11 @@ for (const item of gallery.primaryContentSections[0].content) {
   if (item.type === 'codeListing') assert.equal(current, undefined, 'Missing capture for ' + current)
 }
 assert.equal(seen.size, 16)
-for (const file of ['SignupDevices.png', 'StudioMac.png']) assert.ok(overview.includes(file), file)
+for (const file of ['SignupDevices.png', 'StudioMac.png', 'DeliveryLive.png', 'OfficeDevices.png', 'RentalDevices.png', 'KyotoDevices.png', 'Widget.png', 'RunActivity.png']) assert.ok(overview.includes(file), file)
 console.log('Checked 16 screenshot pairs and the device guide')
+for (const name of ['signup', 'kyoto', 'expense', 'invoice', 'lease']) {
+  assert.ok(overview.includes('/' + name + '.pdf'), name)
+  assert.deepEqual(readFileSync(new URL('../docs/' + name + '.pdf', import.meta.url)),
+    readFileSync(new URL('../Sources/OpenUIApple/OpenUIApple.docc/Resources/' + name + '.pdf', import.meta.url)))
+}
+assert.ok(overview.includes('/documentation/openuiapple/#Where-the-answer-can-go'))

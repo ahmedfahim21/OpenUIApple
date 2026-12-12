@@ -1,12 +1,22 @@
 # ``OpenUIApple``
 
-A Swift package for rendering streamed OpenUI Lang in macOS apps with AppKit, MapKit and PDFKit.
+A Swift package for rendering streamed OpenUI Lang in macOS apps with AppKit, MapKit and PDFKit, plus a companion product for widgets and Live Activities.
 
 @Metadata {
     @DisplayName("OpenUI Apple")
 }
 
 ## Overview
+
+A dispatcher asks for the order of four Berlin deliveries. The Mac needs a route and drive times. At the first door the driver needs one thing, the next address. Open Delivery run in <doc:Examples> to see how a checkbox changes the remaining parcels and next customer.
+
+@Image(source: "DeliveryLive.png", alt: "An iMac frame shows the playground’s Berlin route. An iPhone simulator Lock Screen shows Bookshop Mitte as the next delivery.")
+
+The desktop map uses MapKit directions. The iPhone demo uses the same four sample stops locally. The device frames contain actual captures. Your app supplies any synchronization between them.
+
+Start with <doc:GettingStarted> for the Mac renderer, browse <doc:Examples> for all 16 programs or jump to <doc:OpenUIApple#Where-the-answer-can-go> for the iPhone demo and device gallery.
+
+## Change an answer without another request
 
 “What would an extra night in Kyoto cost?” A travel app could answer with a number. Give the traveler a stepper for nights and a switch for the rail pass, and they can try several plans while the original question is still fresh.
 
@@ -36,19 +46,82 @@ The package runs the OpenUI Lang 1.0 conformance fixtures in its test suite. Pro
 
 ## Where the answer can go
 
-### Explore the answer on Mac
+### Run a Live Activity
 
-In the playground, open Studio metrics and switch from Week to Month. The charts and totals change together. Press Command-I to inspect the program that connects them. Your macOS app can host the same controls with ``AppleDocument``.
+@Image(source: "RunActivity.png", alt: "The iPhone checklist after completing Café Rosa and the Live Activity displaying Bookshop Mitte, one of four stops complete.")
 
-@Image(source: "StudioMac.png", alt: "MacBook mockup with a native playground capture of the weekly listening dashboard.")
+1. Create an iOS 17 or later SwiftUI app and a Widget Extension in Xcode. Add the [Swift package](https://github.com/ahmedfahim21/OpenUIApple) on main and link only the OpenUIAppleWidgets product to both targets.
+2. Replace the app entry point with [Demo.swift](https://github.com/ahmedfahim21/OpenUIApple/blob/main/Examples/Delivery/Demo.swift). Replace the extension’s generated widget and bundle with [Extension.swift](https://github.com/ahmedfahim21/OpenUIApple/blob/main/Examples/Delivery/Extension.swift). Each target needs exactly one entry point.
+3. Set Supports Live Activities (NSSupportsLiveActivities) to YES in the app’s Info settings. Run on an iPhone simulator with Dynamic Island. Choose Start delivery run and then Complete Café Rosa. Lock the simulator and allow Live Activities when prompted. You should see Bookshop Mitte and 1/4. Finish all four stops or choose End early to dismiss the activity.
 
-### Share a PDF with iPhone and iPad
+Use a [Live Activity](https://developer.apple.com/documentation/activitykit) for a task with an end. The app starts and updates the activity. The extension renders AnswerLiveActivity on the Lock Screen and in Dynamic Island. Keep sensitive delivery details off public screens.
 
-Choose PDFKit, then Volunteer sign-up. The program turns the organizer’s request into a sheet with three shifts, a shirt size and space for a signature. Export the PDF and send it to a volunteer. They can open the file without installing your app.
+### Save two numbers from a dashboard
 
-@Image(source: "SignupDevices.png", alt: "iPad and iPhone simulator captures of the Riverside cleanup PDF in Safari, shown in device frames.")
+@Image(source: "StudioMac.png", alt: "The Studio metrics playground displays plays, listening goals and top episodes inside a MacBook frame.")
 
-Open the [same sign-up PDF](https://ahmedfahim21.github.io/OpenUIApple/signup.pdf) in Safari. Both simulator captures show Alex Morgan’s Saturday morning shift. The renderer runs on the Mac. The phone and tablet display the exported file, and edits to a copy stay separate from the live ``AnswerForm``.
+A producer comparing episodes needs the full chart. Between recordings, listener and download counts are enough. Change the reporting period in Studio metrics, then read the selected values from the settled document.
+
+```swift
+let entry = try document.widgetEntry(
+    title: "Listening room", primary: "Listeners", secondary: "Downloads"
+)
+let data = try JSONEncoder().encode(entry)
+```
+
+@Image(source: "Widget.png", alt: "Rendered medium widget view with 12,480 listeners and 4,286 downloads from Studio metrics.")
+
+This is a SwiftUI render of AnswerWidgetView using the actual week entry. The small layout keeps the primary metric. The medium layout adds the second. An unfinished answer, a failed query or a missing or ambiguous label throws an error. Keep the last approved entry while the next answer streams.
+
+In your Mac app, write the encoded entry atomically to your shared App Group after approval and ask WidgetCenter to reload your widget kind. Implement AnswerTimelineProvider in the extension and register AnswerWidget with that provider. The [sample provider](https://github.com/ahmedfahim21/OpenUIApple/blob/main/Examples/Delivery/Extension.swift) uses fixed example data. Replace it with your shared storage. A separate device needs your own transport.
+
+The widget product builds independently of AppKit. It targets macOS 14, iOS 17, watchOS 10 and visionOS 26 or later. The Watch configuration uses the rectangular accessory family. Apple also makes eligible small iPhone widgets available in [StandBy and CarPlay](https://developer.apple.com/documentation/widgetkit/adding-standby-and-carplay-support-to-your-widget). We checked the extension against the SDKs. Watch, Vision Pro and CarPlay presentation still need device testing.
+
+### Take the Kyoto itinerary offline
+
+@Image(source: "KyotoDevices.png", alt: "A Kyoto weekend itinerary with its route map in PDFKit on MacBook and Quick Look on iPhone.")
+
+Open [Kyoto weekend](https://ahmedfahim21.github.io/OpenUIApple/kyoto.pdf). The map travels with the file. In your app, wait for directions to finish, call ``AppleDocument/snapshotMaps()``, then create the PDF. The traveler can reopen the saved copy without another route request.
+
+### Compare apartments and review a lease
+
+@Image(source: "RentalDevices.png", alt: "A Studio Display frame shows the Amsterdam shortlist. An iPad Pro simulator shows highlighted clauses in a sample lease.")
+
+Apartment shortlist and Lease review are separate playground examples. In the [sample lease](https://ahmedfahim21.github.io/OpenUIApple/lease.pdf), the highlights stay attached to their original sentences. Freeze the reviewed PDF after the person has checked the annotations. ShareLink can send the same bytes that an App Intent returns as a file.
+
+```swift
+let file = try AnswerPDF(reviewedPDF, filename: "Lease.pdf")
+let saved = try file.write(to: selectedURL)
+let shortcutOutput = file.intentFile
+let item = saved.searchableItem(id: recordID, domain: "leases", title: "Lease")
+```
+
+Pass the saved item to Quick Look. Your app chooses whether to submit the metadata to Core Spotlight and removes the item when the record is deleted. The metadata contains the title you supply. The library never submits the lease text to Spotlight.
+
+### Check a receipt on iPad mini
+
+@Image(source: "OfficeDevices.png", alt: "Quick Look on iPad mini displays the Mumbai expense breakdown. The iPhone shows an itemized invoice.")
+
+Open the [expense report](https://ahmedfahim21.github.io/OpenUIApple/expense.pdf) or [freelance invoice](https://ahmedfahim21.github.io/OpenUIApple/invoice.pdf). When someone wants the underlying rows, use `try document.tableCSV(at: 0)` and save the data as a CSV for Numbers. Headers retain their units and quoted fields keep embedded commas.
+
+### Sign up from Safari
+
+@Image(source: "SignupDevices.png", alt: "The Riverside cleanup form open in Safari on iPad and iPhone simulators.")
+
+Open the [volunteer form](https://ahmedfahim21.github.io/OpenUIApple/signup.pdf). The sheet includes shift choices, shirt size and a signature line. Changes in a volunteer’s copy stay separate from the live ``AnswerForm``.
+
+### Offer a destination or a calendar draft
+
+Use `try document.mapItems()` to present the named stops from Delivery run. Ask the person to select a destination before opening Maps. The route geometry stays out of the list.
+
+Meeting planner exposes a London hour. Choose the meeting date in your host and use a named time zone to handle daylight saving changes. The result is an unsaved EventKit event. Your app presents the draft and manages calendar authorization.
+
+```swift
+let draft = try document.meetingDraft(
+    in: eventStore, title: "Team review", day: selectedDay,
+    timeZone: london, hourBinding: "$hour", minutes: 60
+)
+```
 
 ## Topics
 
@@ -82,6 +155,12 @@ Open the [same sign-up PDF](https://ahmedfahim21.github.io/OpenUIApple/signup.pd
 
 ### Work with Apple frameworks
 
+- ``AnswerPDF``
+- ``SavedAnswer``
+- ``AppleDocument/widgetEntry(title:primary:secondary:date:)``
+- ``AppleDocument/meetingDraft(in:title:day:timeZone:hourBinding:minutes:)``
+- ``AppleDocument/tableCSV(at:)``
+- ``AppleDocument/mapItems()``
 - ``AppleDocument/annotate(_:)``
 - ``AppleDocument/snapshotMaps()``
 - ``AppleTool/maps()``

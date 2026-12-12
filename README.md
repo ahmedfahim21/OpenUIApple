@@ -8,16 +8,21 @@ A Swift package for rendering streamed OpenUI Lang in macOS apps. Bind AppKit co
 
 “What if we stay another night in Kyoto?” A model can return a budget with a stepper for nights and a switch for the rail pass. Change either and the total updates locally. Ask for a walking tour and Apple Maps plans the real route. Ask about a lease and the PDF comes back with its risky clauses highlighted. Your app chooses which tools the model can use.
 
-## Why AppKit, PDFKit and MapKit
+![A delivery route on Mac and a Live Activity on the iPhone simulator](Sources/OpenUIApple/OpenUIApple.docc/Resources/DeliveryLive.png)
 
-OpenUI already renders in SwiftUI. This package targets the Mac frameworks those renderers leave out:
+## Choose an Apple destination
+
+The Mac renderer keeps controls, forms and routes connected to one document. A second product lets a widget extension display just the values someone chose to keep.
 
 - AppKit and Swift Charts: real `NSStackView`, `NSTableView`, `NSDatePicker`, radio groups, a signature pad and grouped form rows, plus bar, line, area and pie charts, embeddable in any AppKit window or SwiftUI view.
 - Live models: `ChatCompletions` streams from OpenUI Cloud or any OpenAI-compatible endpoint straight into `document.consume`, and `document.cloudPrompt` carries the library to OpenUI Cloud so it can check and repair answers as they stream.
 - PDFKit: the same answer becomes a fillable PDF with radio buttons, multi-line fields and a signature field, or the drawn signature as ink. Charts print as vector graphics, Stamp and Watermark mark the pages, and edits in a `PDFView` flow back with `form.apply()`. `document.annotate(pdf)` highlights quoted clauses in a PDF the person already has.
 - MapKit: `AppleTool.maps()` lets the model name places instead of guessing coordinates. Routes follow Apple Maps directions with real drive or walk times, `nearby` finds points of interest, Area shades a radius, LookAround shows the street, and `snapshotMaps()` prints the map into the PDF.
 
-One `AppleDocument` drives all three, so an edit made in the PDF updates the AppKit totals and the map.
+- WidgetKit and ActivityKit. Link `OpenUIAppleWidgets` to the extension and its host. A small widget shows one metric, a medium widget shows two and an iPhone Live Activity follows a task through completion. [Run the delivery demo](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/#Run-a-Live-Activity).
+- File and app integrations. Freeze reviewed PDF bytes for ShareLink or Shortcuts, preview the file with Quick Look and prepare optional Spotlight metadata. Export a table for Numbers, prepare an unsaved EventKit meeting or offer a selected stop to Maps.
+
+The [device gallery](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/#Where-the-answer-can-go) shows real Mac and simulator captures in device frames. The examples use local data. Your host owns permissions, persistence and device sync.
 
 ## Spec coverage
 
@@ -132,7 +137,7 @@ Choose Setup for agents on a [guide page](https://ahmedfahim21.github.io/OpenUIA
 
 ## Verify
 
-Run `bash scripts/check.sh` to build in release mode, test the renderer and the conformance fixtures, and type-check the guide against the locked dependencies. Run `swift test` for a shorter feedback loop, or `swift test --filter ConformanceTests` for the spec suite alone. Run `bash scripts/sync-fixtures.sh` after updating the OpenUI dependency to copy its fixtures. Run `swift run Playground --examples` on a Mac with a graphical session and internet to replay every sample, check every lease quote and map result, and regenerate the gallery in `.build/gallery`. For native window captures on macOS 14.4 or later, run `swift run Playground --gallery --capture .build/light --light` and repeat with `.build/dark --dark`. Keep the playground in front until it closes. Run `bash scripts/docs.sh` with Xcode 27 and Node 22.15+ to build the DocC site and assistant indexes.
+Run `bash scripts/check-extensions.sh` with the iOS, watchOS and visionOS simulator SDKs to type-check the widget product and both iPhone example targets. Run `bash scripts/check.sh` to build in release mode, test the renderer and the conformance fixtures, and type-check the guide against the locked dependencies. Run `swift test` for a shorter feedback loop, or `swift test --filter ConformanceTests` for the spec suite alone. Run `bash scripts/sync-fixtures.sh` after updating the OpenUI dependency to copy its fixtures. Run `swift run Playground --examples` on a Mac with a graphical session and internet to replay every sample, check every lease quote and map result, and regenerate the gallery in `.build/gallery`. For native window captures on macOS 14.4 or later, run `swift run Playground --gallery --capture .build/light --light` and repeat with `.build/dark --dark`. Keep the playground in front until it closes. Run `bash scripts/docs.sh` with Xcode 27 and Node 22.15+ to build the DocC site and assistant indexes.
 
 ---
 

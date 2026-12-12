@@ -20,7 +20,11 @@ for (const file of files.filter(f => f.startsWith('data/documentation/') && f.en
         if (item.type === "heading") return "#".repeat(item.level || 2)+" "+item.text
         if (item.identifier) {
             const ref = page.references[item.identifier]
-            const href = ref?.url?.startsWith("/") ? url + ref.url.slice(1).toLowerCase() + "/" : ref?.url
+            let href = ref?.url
+            if (href?.startsWith("/")) {
+                const [target, fragment] = href.slice(1).split("#", 2)
+                href = url + target.toLowerCase() + "/" + (fragment ? "#" + fragment : "")
+            }
             return href ? "["+ref.title+"]("+href+")" : ref?.title || item.identifier
         }
         if (item.code) return Array.isArray(item.code) ? "```"+(item.syntax || "")+'\n'+item.code.join('\n')+'\n'+"```" : "`"+item.code+"`"
@@ -40,7 +44,9 @@ writeFileSync(dir+'/llms-full.txt',Object.values(pages).join('\n\n---\n\n'))
 writeFileSync(dir+'/context.json',JSON.stringify(pages))
 copyFileSync('.build/gallery/openui-spec.json',dir+'/openui-spec.json')
 copyFileSync('.build/gallery/prompt.txt',dir+'/prompt.txt')
-copyFileSync('Sources/OpenUIApple/OpenUIApple.docc/Resources/signup.pdf',dir+'/signup.pdf')
+for (const name of ['signup', 'kyoto', 'expense', 'invoice', 'lease']) {
+    copyFileSync('Sources/OpenUIApple/OpenUIApple.docc/Resources/'+name+'.pdf',dir+'/'+name+'.pdf')
+}
 cpSync('scripts/icons',dir+'/icons',{recursive:true})
 copyFileSync('Sources/Playground/openui-apple.svg',dir+'/icons/openui-apple.svg')
 copyFileSync('scripts/assistant.js',dir+'/assistant.js')
