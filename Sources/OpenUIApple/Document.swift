@@ -786,7 +786,8 @@ public final class AppleDocument {
                 problem("Unsupported action. External actions require a host handler and HTTPS for URLs.")
             case "Map", "Route":
                 if block.pins.count != block["pins"].array.count { problem("Invalid map pin at \(id)") }
-                if block.type == "Route", block.pins.count < 2 { problem("Route needs at least two stops.") }
+                // No stops yet is fine: directions may still be loading. One stop cannot make a route.
+                if block.type == "Route", block.pins.count == 1 { problem("Route needs at least two stops.") }
                 if block.type == "Route", block.path.count != block["path"].array.count || block.path.count == 1 {
                     problem("Route path needs at least two [latitude, longitude] points.")
                 }

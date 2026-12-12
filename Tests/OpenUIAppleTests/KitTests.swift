@@ -235,6 +235,30 @@ struct KitTests {
         #expect(map.annotations.count == 3)
     }
 
+    @Test func mapToolsAskAppleMapsOnceForARepeatedLeg() async throws {
+        var lookup = offline
+        var asked = 0
+        let route = lookup.route
+        lookup.route = { from, to, walking in
+            asked += 1
+            return try await route(from, to, walking)
+        }
+        let tools = AppleTool.maps(using: lookup)
+        let source = """
+        t = Query("directions", {stops: ["Depot", "Bookshop"]}, {minutes: 0})
+        root = Metric("Drive", t.minutes)
+        """
+        let doc = try load(source, tools: tools)
+        try await settle(doc)
+        doc.reset()
+        doc.push(source)
+        doc.finish()
+        try await settle(doc)
+        #expect(doc.toolFailures.isEmpty)
+        #expect((doc.blocks[0].value.number ?? 0) > 0)
+        #expect(asked == 1)
+    }
+
     @Test func mapToolsReportBadInputInsteadOfGuessing() async throws {
         let doc = try load("""
         a = Query("places", {names: ["Depot", "Atlantis"]}, [])

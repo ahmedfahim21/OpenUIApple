@@ -96,8 +96,10 @@ struct InteractionTests {
         #expect(doc.errors.count == 1)
         doc.edit("$name", .string("Ana"))
         #expect(doc.errors.isEmpty)
-        let invalid = try load(#"root = Card([Gauge("G", -1), Sparkline("S", [5]), Slider("X", 2, 1, 1), Route([])])"#)
+        let invalid = try load(#"root = Card([Gauge("G", -1), Sparkline("S", [5]), Slider("X", 2, 1, 1), Route([["Only", 1, 1]])])"#)
         #expect(invalid.errors.count == 4)
+        // A Route with no stops yet is waiting for directions, not broken.
+        #expect(try load("root = Route([])").errors.isEmpty)
         let huge = try load("root = Card([" + Array(repeating: "Text(\"x\")", count: 513).joined(separator: ",") + "])")
         #expect(huge.blocks.count == 512 && !huge.errors.isEmpty)
     }

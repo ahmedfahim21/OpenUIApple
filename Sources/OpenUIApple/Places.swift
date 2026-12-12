@@ -136,6 +136,36 @@ struct MapLookup {
     )
 }
 
+/// Successful answers kept for the tools' lifetime. Apple Maps throttles apps that repeat requests,
+/// and a replayed or edited answer asks for the same places and legs again.
+@MainActor
+private final class MapMemory {
+    var places: [String: Pin] = [:]
+    var legs: [String: Leg] = [:]
+}
+
+extension MapLookup {
+    func remembering() -> MapLookup {
+        let memory = MapMemory()
+        var copy = self
+        copy.search = { name, near in
+            let key = name + "|" + (near ?? "")
+            if let known = memory.places[key] { return known }
+            let found = try await self.search(name, near)
+            memory.places[key] = found
+            return found
+        }
+        copy.route = { from, to, walking in
+            let key = "\(from.latitude),\(from.longitude)>\(to.latitude),\(to.longitude)|\(walking)"
+            if let known = memory.legs[key] { return known }
+            let leg = try await self.route(from, to, walking)
+            memory.legs[key] = leg
+            return leg
+        }
+        return copy
+    }
+}
+
 extension Pin {
     var coordinate: CLLocationCoordinate2D { CLLocationCoordinate2D(latitude: latitude, longitude: longitude) }
     var location: CLLocation { CLLocation(latitude: latitude, longitude: longitude) }
@@ -161,7 +191,8 @@ extension AppleTool {
     ///   is `[name, distance]`.
     @MainActor public static func maps() -> [AppleTool] { maps(using: .appleMaps) }
 
-    @MainActor static func maps(using lookup: MapLookup) -> [AppleTool] {
+    @MainActor static func maps(using source: MapLookup) -> [AppleTool] {
+        let lookup = source.remembering()
         func field(_ args: PropValue, _ key: String) -> PropValue {
             if case .object(let object) = args.kind { return object[key] ?? .null }
             return .null
@@ -244,9 +275,14 @@ extension AppleDocument {
     /// try await document.snapshotMaps()
     /// let pdf = try document.pdf()
     /// ```
-    public func snapshotMaps() async throws { try await snapshotMaps(using: .appleMaps) }
+    ///
+    /// - Returns: The number of maps fetched by this call. Zero means every map was already ready.
+    @discardableResult
+    public func snapshotMaps() async throws -> Int { try await snapshotMaps(using: .appleMaps) }
 
-    func snapshotMaps(using lookup: MapLookup) async throws {
+    @discardableResult
+    func snapshotMaps(using lookup: MapLookup) async throws -> Int {
+        var fetched = 0
         let size = CGSize(width: 516, height: 260)
         for block in blocks where ["Map", "Route", "Area"].contains(block.type) {
             let key = Self.mapKey(block)
@@ -263,7 +299,9 @@ extension AppleDocument {
             }
             let picture = try await lookup.snapshot(MKCoordinateRegion(center: center, span: span), size)
             mapImages[key] = Self.decorate(picture, size: size, pins: block.pins, line: line, radius: radius)
+            fetched += 1
         }
+        return fetched
     }
 
     static func mapKey(_ block: Block) -> String {

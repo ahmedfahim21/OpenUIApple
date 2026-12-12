@@ -84,6 +84,7 @@ struct AnswerChart: View {
             mark(point)
         }
         .chartLegend(several || data.type == "PieChart" ? .visible : .hidden)
+        .chartYScale(domain: .automatic(includesZero: data.type != "LineChart"))
         .accessibilityLabel(data.lines.joined(separator: ", "))
     }
 
