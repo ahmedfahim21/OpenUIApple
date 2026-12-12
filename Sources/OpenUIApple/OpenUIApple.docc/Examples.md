@@ -6,7 +6,7 @@ Try 20 everyday requests and the native interfaces they produce.
 
 Each request comes with a saved OpenUI Lang response, and each shows something different: Swift Charts for a year of spending, a lease with its risky clauses highlighted, a sign-up sheet with a signature, an invoice that gets a PAID stamp, a printed trip pack with an Apple Maps image, and routes, drive times and nearby places from Apple Maps. Run `swift run Playground` in the repository, select an example and press Command-I to see the request, the program, the live state and the last host event. Press Command-R to replay the stream.
 
-Start in AppKit to change inputs. Select WidgetKit to choose metrics, ActivityKit to preview changing status, Charts to compare numeric columns or EventKit to check local times and save a calendar file. Quick Look opens a copy of a PDF for review. Each destination filters the sidebar to compatible examples. The PDFKit tab lists the documents meant to be sent, and the MapKit tab lists the places and routes. Use `swift run Playground --pdfkit` or `swift run Playground --mapkit` to start on a tab. Requests are local and no model key is needed. The map examples ask Apple Maps for places, directions and street views, so they need internet access.
+In PDFKit, edit shaded fields and choose Apply Changes to recalculate the document in place. Switch to AppKit for live controls and hand-drawn signatures. Select WidgetKit to choose metrics, ActivityKit to preview changing status, Charts to compare numeric columns or EventKit to check local times and save a calendar file. Quick Look opens a copy for review. Choose Edit in PDFKit to change the underlying answer. Each destination filters the sidebar to compatible examples. The PDFKit tab lists the documents meant to be sent, and the MapKit tab lists the places and routes. Use `swift run Playground --pdfkit` or `swift run Playground --mapkit` to start on a tab. Requests are local and no model key is needed. The map examples ask Apple Maps for places, directions and street views, so they need internet access.
 
 The playground acts as the host app. It registers a `CopyToClipboard` action that really copies, and shows every other event, such as a follow-up request, without acting on it.
 
@@ -210,7 +210,7 @@ root = Column([Heading("Weekend coffee order"), Text("18 g per cup · 1 kg bags 
 
 “Invoice Northwind for the website refresh: a $900 workshop, 12 design hours at $95 and a year of hosting. Add VAT.”
 
-Raise the design hours to 16 and the line, subtotal and VAT update together. Turn on Payment received and a PAID stamp lands on the invoice. In PDFKit it prints with a ruled table, a totals block and the stamp.
+In PDFKit, enter 16 design hours and choose Apply Changes to update the subtotal and VAT. Turn on Payment received and a PAID stamp lands on the invoice. In PDFKit it prints with a ruled table, a totals block and the stamp.
 
 @Image(source: "Invoice.png", alt: "An invoice for Northwind with a VAT checkbox and itemized total.")
 
@@ -256,7 +256,7 @@ ask = Button("Draft questions for the landlord", @ToAssistant("Draft polite ques
 
 “Make a sign-up sheet for the riverside cleanup with shifts, T-shirt sizes and a signature.”
 
-Pick a shift and sign in the pad. The status line confirms the signature. In PDFKit, an unsigned sheet has a real signature field and radio buttons; once signed, the PDF carries your signature as ink.
+Pick a shift in PDFKit, apply the changes, then sign in the AppKit pad. The status line confirms the signature. In PDFKit, an unsigned sheet has a real signature field and radio buttons; once signed, the PDF carries your signature as ink.
 
 @Image(source: "Volunteer.png", alt: "Riverside cleanup registration with shift choices, shirt size and a signature line.")
 
@@ -335,7 +335,7 @@ notes = TextArea("Notes for the group", $notes)
 
 “The rider paid a $75 deposit. What do I refund if the helmet is missing?”
 
-Mark the helmet returned in PDFKit and apply the changes. The refund rises from $55 to $75. Reopen PDFKit to save the corrected receipt.
+Mark the helmet returned in PDFKit and apply the changes. The refund rises from $55 to $75. Save the corrected receipt with Command-S.
 
 @Image(source: "Bike.png", alt: "An unchecked helmet deducts $20 from a $75 deposit. The receipt shows a $55 refund.")
 
@@ -356,7 +356,7 @@ lines = Table(["Equipment", "Replacement (USD)", "Deduct (USD)"], [["Lock and ke
 
 “Plan lunch for 36 people including 8 vegetarian meals. Can we fit the order in $450?”
 
-Adjust meal quantities in AppKit. Compare the PDF with the CSV from Use answer.
+In PDFKit, change Standard meals from 28 to 31 and choose Apply Changes. The total rises from $416 to $452, putting lunch $2 over budget.
 
 @Image(source: "Catering.png", alt: "The lunch order separates quantities and unit costs for the two menus and calculates the remaining budget.")
 
