@@ -98,6 +98,29 @@ The same suite checks keyboard focus, selection, navigation to a late-arriving f
 
 ## Where the answer can go
 
+### Use an answer in Shortcuts
+
+A delivery app may need the whole route on the Mac and just one address on an iPhone. The [sample App Intents](https://github.com/ahmedfahim21/OpenUIApple/blob/main/Examples/Simulator/Shortcuts.swift) read an `AnswerEntry` and expose two actions. Read Saved Answer returns the title and selected metrics as text and a dialog. Get Primary Metric returns just the first value as text, ready for the next Shortcuts action.
+
+@Image(source: "IntentPair.png", alt: "The iPhone simulator shows Bookshop Mitte as the next stop. Shortcuts lists Read Saved Answer and Get Primary Metric under OpenUI Preview.")
+
+#### Read the next stop aloud
+
+1. Run `./scripts/playground.sh`, choose AppKit and open Delivery run. Mark Café Rosa complete. This example uses Apple Maps and needs internet access.
+2. Select WidgetKit. Set the title to Van 2, choose Next stop as primary and Stops done as secondary. Choose Test in Device Hub and run on an iPhone simulator.
+3. Tap OpenUI Preview shortcuts in the installed app. Read Saved Answer returns “Van 2. Next stop: Bookshop Mitte. Stops done: 1 of 4”.
+4. For a shorter announcement, create a shortcut with Get Primary Metric followed by Speak Text. Use the first action’s result as the text. The only words passed to the speech action are “Bookshop Mitte”.
+
+#### Check a quote against a budget
+
+Replay Print break-even and enter 18 posters. After the price update, select WidgetKit, set Selected quote as primary and run on the same iPhone simulator. Get Primary Metric now returns “$63”.
+
+In Shortcuts, follow Get Primary Metric with Get Numbers from Input. Add an If action that compares the number with 70. Use Show Result to display “Over budget” above 70 and “Within budget” otherwise. This recipe assumes the sample’s single whole-dollar value. For production currency comparisons, expose an amount and currency from your data model instead of parsing display text.
+
+#### Integrate with your own app
+
+Add the sample intents to your iOS app target and link OpenUIAppleWidgets. The example loads Widget.json from the bundle. Running the playground again replaces that snapshot. For live data, replace `SavedAnswer.load()` with a read from your app’s approved storage. The actions run without opening the app, so limit the returned data to what the user intends to share with Shortcuts. See Apple’s [AppShortcutsProvider](https://developer.apple.com/documentation/appintents/appshortcutsprovider) for registration.
+
 ### Run a Live Activity
 
 A silent iPhone simulator recording of the route from first stop to last. Each delivery is marked complete and the button moves to the next address.
