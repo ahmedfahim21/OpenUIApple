@@ -8,9 +8,31 @@ A native AppKit renderer for streamed OpenUI Lang. Install the Swift package in 
 
 ## Overview
 
-OpenUI Apple uses the same language core as the SwiftUI renderer. Its AppKit controls and editable PDFs share one document, so changing a quantity in the PDF updates the total on the Mac.
+“How did the podcast do this week?” A producer at their desk wants to compare episodes, check a listening goal and try a different date range. On the way to a recording, they want a glance at the latest numbers.
+
+@Image(source: "ListeningDevices.png", alt: "The Mac displays a weekly podcast dashboard. Its widget and Apple Watch snapshot show 12,480 listeners and 4,286 downloads.")
+
+The model can choose a chart, a period selector and a few metrics as it answers. The producer can change the period while the rest arrives. Your app can then select two values from the finished answer for a widget or Apple Watch. The chart, the full prompt and the rest of the conversation can stay on the Mac.
+
+### What the package adds to a Swift app
+
+Swift and SwiftUI already give you access to Apple’s frameworks. The extra work begins when the interface changes with each question. A request to compare print quotes calls for a quantity field and a break-even calculation. A request to plan deliveries calls for a map and a checklist. Writing a separate screen and export path for every combination gets expensive.
+
+OpenUI Apple shares the language core with the SwiftUI renderer. It keeps the generated controls, bindings and local edits together in one ``AppleDocument``. Your app can embed the AppKit view in SwiftUI, read a table for Charts or make a fillable PDF from the same answer. A PDF edit can flow back through the original bindings and recalculate the Mac total.
 
 @Image(source: "OpenUIAppleArchitecture.png", alt: "OpenUI Lang branches into SwiftUI and AppKit. AppleDocument connects AppKit controls to PDFs, maps, calendar drafts, charts, widgets and Live Activities.")
+
+### Choose what travels with the user
+
+| When someone asks | On the Mac | What they can take with them |
+| --- | --- | --- |
+| “Can we feed three more people for $450?” | Adjust meal counts and compare the recalculated total with the budget. | A fillable catering order to review in PDFKit and share. |
+| “Which stop comes next?” | Inspect the whole route and driving times in MapKit. | The next address and progress in an iPhone Live Activity. |
+| “When can London and New York meet?” | Try different hours and check the time zones for the chosen date. | An EventKit draft to review and save as a calendar file. |
+
+The model proposes the interface. Your app decides which actions are available, what leaves the Mac and when to refresh another device. The package supplies native views and exportable values. Your host manages permissions, storage and cross-device delivery.
+
+Start with <doc:GettingStarted>, try the saved requests in <doc:Examples> or jump to <doc:OpenUIApple#Where-the-answer-can-go> for the device examples.
 
 ### Watch the renderer
 
@@ -50,7 +72,7 @@ Your app stays in charge: where the answer shows, what data it gets, and which a
 
 ## Choose a starting point
 
-- Explore. <doc:Examples> has 30 everyday requests, from an invoice with a PAID stamp to a delivery run with drive times. The playground replays them offline, or generates them live with your model.
+- Explore. <doc:Examples> has 30 everyday requests, from an invoice with a PAID stamp to a delivery run with drive times. Replay a saved response or generate one with your model. Map requests need internet access.
 - Build. <doc:GettingStarted> installs the package and shows an interactive checklist in AppKit or SwiftUI.
 - Connect a model. Stream with ``ChatCompletions`` from OpenUI Cloud or any OpenAI-compatible endpoint. <doc:Components> lists the signatures; <doc:Streaming> covers delivery and edits.
 - Go beyond the Mac. <doc:OpenUIApple#Where-the-answer-can-go> runs a Live Activity, saves a widget snapshot for Apple Watch and shares PDFs with iPhone and iPad.

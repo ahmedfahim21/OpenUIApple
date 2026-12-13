@@ -1,59 +1,60 @@
-<img src="Sources/Playground/openui-apple.svg" width="84" alt="OpenUI Apple logo">
+<h1 align="center"><img src="Sources/Playground/openui-apple.svg" width="44" align="absmiddle" alt=""> OpenUI Apple</h1>
 
-# OpenUI Apple
+<p align="center">A Swift package that renders streaming OpenUI Lang as native Mac controls.<br>Turn a live answer into an editable PDF, a route, a widget or a Live Activity.</p>
 
-A native AppKit renderer for OpenUI Lang, distributed as a Swift package. One streamed answer drives AppKit controls, Swift Charts, fillable PDFs, Apple Maps routes and widgets.
-
-[Watch the 60-second demo](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/#Watch-the-renderer) · [Guide](https://ahmedfahim21.github.io/OpenUIApple/) · [52 components](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/components/) · [30 examples](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/examples/) · [MIT](LICENSE)
-
-![Berlin route in AppKit, a WidgetKit preview with nine parcels remaining, and the iPhone Lock Screen Live Activity showing Bookshop Mitte next](Sources/OpenUIApple/OpenUIApple.docc/Resources/DeliveryLive.png)
-
-```sh
-git clone https://github.com/ahmedfahim21/OpenUIApple.git && cd OpenUIApple && ./scripts/playground.sh
-```
-
-For the Berlin route pictured above, run `swift run DeliveryBoard` from the repository. Check Bookshop Mitte and watch the next stop and parcel count change. The route uses Apple Maps and needs internet access. The floating WidgetKit preview uses the board’s two summary metrics. The [iPhone sample](Examples/Delivery) runs the Live Activity on the Lock Screen. Each app keeps its progress locally.
-
-In the playground, edit a quote and choose WidgetKit → Test in Device Hub to run the selected metrics on an iPhone, iPad or Apple Watch simulator. ActivityKit offers the same action for iPhone. [Try the simulator walkthrough](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/gettingstarted/#Test-the-current-answer-in-Device-Hub).
-
-### Try the playground
+<p align="center">
+  <a href="#install">Install</a> ·
+  <a href="https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/#Watch-the-renderer">Watch the demo</a> ·
+  <a href="https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/components/">52 components</a> ·
+  <a href="https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/examples/">30 examples</a> ·
+  <a href="LICENSE">MIT</a>
+</p>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="Sources/OpenUIApple/OpenUIApple.docc/Resources/PressCompare~dark.png">
-  <img src="Sources/OpenUIApple/OpenUIApple.docc/Resources/PressCompare.png" alt="The Mac playground compares two print quotes. For 24 posters the press saves $12.">
+  <source media="(prefers-color-scheme: dark)" srcset="Sources/OpenUIApple/OpenUIApple.docc/Resources/ListeningDevices~dark.png">
+  <img width="100%" src="Sources/OpenUIApple/OpenUIApple.docc/Resources/ListeningDevices.png" alt="A podcast dashboard on Mac. Its widget and Apple Watch snapshot show the same 12,480 listeners and 4,286 downloads.">
 </picture>
 
-Open Print break-even. Press Command-R and type 18 while the quote streams in. A recorded price change moves the break-even point to 15 posters and preserves your edit. In PDFKit, open Catering order, change 28 standard meals to 31 and choose Apply Changes. With the inspector closed in a wide window, the AppKit total beside the PDF changes from $416 to $452.
+A producer asks “How did the podcast do this week?” On the Mac, they can compare episodes, adjust a goal and switch to monthly figures. On the way to the studio, two numbers are enough. Your app chooses which metrics to share with a widget or Apple Watch.
 
-[Watch both edits in 15 seconds](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/examples/). No key needed. The playground replays saved answers, or generates fresh ones with your model.
-
-## Why this renderer
-
-OpenUI Apple uses the same language core as the SwiftUI renderer. Its AppKit controls and editable PDFs share one document, so changing a quantity in the PDF updates the total on the Mac.
-
-![OpenUI Lang branches into SwiftUI and AppKit. AppleDocument connects AppKit controls to PDFs, maps, calendar drafts, charts, widgets and Live Activities.](Sources/OpenUIApple/OpenUIApple.docc/Resources/OpenUIAppleArchitecture.png)
-
-- AppKit and Swift Charts. Native stacks, tables, date pickers, radio groups and a signature pad, plus bar, line, area and pie charts. Embeds in any AppKit window or SwiftUI view.
-- PDFKit. Answers become fillable PDFs with signatures, stamps, watermarks and vector charts. Edits in the PDF flow back. `annotate(_:)` highlights clauses in a PDF the person already has.
-- MapKit. The model names places; Apple Maps supplies the coordinates, real walking and driving routes, nearby search and Look Around.
-- WidgetKit and ActivityKit. `OpenUIAppleWidgets` shows chosen metrics in small and medium widgets and follows a task in an iPhone Live Activity. [Run the delivery demo](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/#Run-a-Live-Activity).
-- Files and apps. Hand reviewed PDFs to ShareLink, Shortcuts, Quick Look and Spotlight. Export tables for Numbers, draft EventKit meetings, open stops in Maps.
-
-One `AppleDocument` drives the Mac views. Edit the PDF and the AppKit totals and the map update. The examples use local data; your app owns permissions, persistence and sync.
-
-## Spec coverage
-
-59 of 59 OpenUI Lang 1.0 program fixtures and 12 of 12 interaction fixtures pass, clicked and typed into real AppKit controls. Incremental edits, spec-shaped host events, custom actions and validation are supported.
+## Try the playground
 
 ```sh
-swift test --filter ConformanceTests
+git clone https://github.com/ahmedfahim21/OpenUIApple.git
+cd OpenUIApple
+./scripts/playground.sh
 ```
 
-Measure native layout with `OPENUI_BENCH=1 swift test -c release --filter StreamingTests`. [See workloads and results](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/#Measure-streaming). The fixture suite uses its own schema. The 52 components in the Apple catalog are a separate measure.
+The Mac playground includes saved answers you can replay without a key. Try these two edits.
 
-## Live models
+1. In Print break-even, press Command-R and type 18 while the quote streams in. The supplier revises its setup fee. The quote drops from $78 to $63 and your quantity stays put.
+2. In PDFKit, open Catering order. Change 28 standard meals to 31 and choose Apply Changes. The Mac row updates and the total flashes from $416 to $452.
 
-`ChatCompletions` streams from OpenUI Cloud or any OpenAI-compatible endpoint straight into `document.consume`. Send `document.cloudPrompt` to Cloud and it checks and repairs answers against this library as they stream. Failures throw `ModelError`; what arrived stays on screen.
+<a href="https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/examples/">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="Sources/OpenUIApple/OpenUIApple.docc/Resources/PressCompare~dark.png">
+    <source media="(prefers-reduced-motion: reduce)" srcset="Sources/OpenUIApple/OpenUIApple.docc/Resources/PressCompare.png">
+    <img width="100%" src="assets/readme/Edits.gif" alt="Recorded playground replay showing the typed quantity surviving a streamed update, followed by an edit to a PDF and the recalculated Mac total.">
+  </picture>
+</a>
+
+[Watch the 15-second recording with playback controls](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/examples/)
+
+## From a route to the next stop
+
+The dispatcher needs a map of Berlin. The driver needs the next address on the Lock Screen. Both can work from the same delivery plan.
+
+![Four stops in Apple Maps, a widget with nine parcels left and an iPhone Live Activity showing Bookshop Mitte next](Sources/OpenUIApple/OpenUIApple.docc/Resources/DeliveryLive.png)
+
+Run `swift run DeliveryBoard` on Mac and check Bookshop Mitte. The widget preview drops to eight parcels and the next stop changes to Clinic Prenzlauer Berg. The [iPhone sample](Examples/Delivery) runs the Live Activity. The samples keep progress locally. Apple Maps needs internet access.
+
+To try your own values, choose WidgetKit or ActivityKit in the playground, then Test in Device Hub. [Run on an iPhone, iPad or Watch simulator](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/gettingstarted/#Test-the-current-answer-in-Device-Hub).
+
+## How it fits your app
+
+OpenUI Apple shares the language core with the SwiftUI renderer. Embed `AnswerView` in AppKit or host it in SwiftUI. One `AppleDocument` holds the streamed program, local edits and follow-up patches. Your app can read that state to build a PDF, draw a route or export a snapshot without parsing the answer again.
+
+![OpenUI Lang branches into SwiftUI and AppKit. AppleDocument connects AppKit controls to PDFs, maps, calendar drafts, charts, widgets and Live Activities.](Sources/OpenUIApple/OpenUIApple.docc/Resources/OpenUIAppleArchitecture.png)
 
 ## Install
 
@@ -110,6 +111,20 @@ The [guide](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple
 - Buttons reach your app as `HostAction`, with form values and the spec’s event JSON. Register a `CustomAction` to let the model call your code.
 - `AnswerMap` shows the answer’s places. `makeForm()` shows it as an editable PDF; `form.apply()` brings edits back.
 - `pdf()` exports an independent [fillable PDF](docs/signup.pdf) that opens in Safari on iPhone and iPad. The [device gallery](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/#Where-the-answer-can-go) shows real captures.
+
+## Spec coverage
+
+59 of 59 OpenUI Lang 1.0 program fixtures and 12 of 12 interaction fixtures pass, clicked and typed into real AppKit controls. Incremental edits, spec-shaped host events, custom actions and validation are supported.
+
+```sh
+swift test --filter ConformanceTests
+```
+
+Measure native layout with `OPENUI_BENCH=1 swift test -c release --filter StreamingTests`. [See workloads and results](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/#Measure-streaming). The fixture suite uses its own schema. The 52 components in the Apple catalog are a separate measure.
+
+## Live models
+
+`ChatCompletions` streams from OpenUI Cloud or any OpenAI-compatible endpoint straight into `document.consume`. Send `document.cloudPrompt` to Cloud and it checks and repairs answers against this library as they stream. Failures throw `ModelError`; what arrived stays on screen.
 
 ## Playground
 

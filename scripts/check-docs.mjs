@@ -85,7 +85,12 @@ assert.equal(seen.size, 30)
 for (const file of ['SignupDevices.png', 'StudioMac.png', 'DeliveryLive.png', 'OfficeDevices.png', 'RentalDevices.png', 'KyotoDevices.png', 'Wrist.png', 'RunActivity.png']) assert.ok(overview.includes(file), file)
 const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8')
 assert.ok(readme.includes('./scripts/playground.sh'))
-for (const file of ['PressCompare.png', 'PressCompare~dark.png']) {
+assert.ok(readme.includes('assets/readme/Edits.gif'))
+assert.equal(readFileSync(new URL('../assets/readme/Edits.gif', import.meta.url)).toString('ascii', 0, 6), 'GIF89a')
+assert.ok(overview.includes('ListeningDevices.png'))
+const hero = JSON.parse(read('data/documentation/openuiapple.json')).references['ListeningDevices.png']
+assert.deepEqual(hero.variants.map(v => mediaFile(v.url)).sort(), ['ListeningDevices.png', 'ListeningDevices~dark.png'])
+for (const file of ['ListeningDevices.png', 'ListeningDevices~dark.png', 'PressCompare.png', 'PressCompare~dark.png']) {
   assert.ok(readme.includes('Sources/OpenUIApple/OpenUIApple.docc/Resources/' + file))
 }
 for (const page of ['gettingstarted', 'examples']) {
