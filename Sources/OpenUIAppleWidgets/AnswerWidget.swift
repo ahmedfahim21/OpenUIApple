@@ -71,7 +71,7 @@ public struct AnswerWidgetView: View {
 
     private func metric(_ item: AnswerEntry.Metric) -> some View {
         VStack(alignment: .leading, spacing: 3) {
-            Text(verbatim: item.value).font(.title.monospacedDigit())
+            Text(verbatim: item.value).font(.title.monospacedDigit()).lineLimit(2)
             Text(verbatim: item.label).font(.caption).opacity(0.86)
         }
         .frame(maxWidth: .infinity, alignment: .leading)

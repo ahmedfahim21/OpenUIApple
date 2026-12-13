@@ -1,4 +1,5 @@
 import ActivityKit
+import AppIntents
 import OpenUIAppleWidgets
 import SwiftUI
 import WidgetKit
@@ -81,13 +82,19 @@ private struct PreviewScreen: View {
                         Text("On the Home Screen, add the OpenUI Preview widget to test system appearance.")
                             .foregroundStyle(.secondary).padding()
                     }
+                    VStack(spacing: 12) {
+                        ShortcutsLink()
+                        Text("Read the saved answer or pass “\(entry.primary.label)” to another action.")
+                            .font(.callout).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                    }
+                    .padding()
                 } else if problem == nil { ProgressView() }
             }
             .padding().navigationTitle(state == nil ? "Widgets" : "Live Activity")
         }
         .task {
             do {
-                entry = try read("Widget")
+                entry = try SavedAnswer.load()
                 if Bundle.main.url(forResource: "Activity", withExtension: "json") != nil {
                     state = try read("Activity")
                     for old in Activity<AnswerActivity>.activities { await old.end(nil, dismissalPolicy: .immediate) }

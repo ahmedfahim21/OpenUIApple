@@ -46,12 +46,30 @@ else
         plutil -insert DTPlatformName -string "$sdk" "$bundle/Info.plist"
         plutil -insert DTSDKName -string "$sdk$(xcrun --sdk "$sdk" --show-sdk-version)" "$bundle/Info.plist"
     done
+    plutil -insert CFBundleIcons -json '{"CFBundlePrimaryIcon":{"CFBundleIconFiles":["AppIcon60x60"]}}' "$app/Info.plist"
+    for scale in 2 3; do
+        sips -Z "$((60 * scale))" Examples/Simulator/Icon.png --out "$app/AppIcon60x60@${scale}x.png" >/dev/null
+    done
     plutil -insert UILaunchScreen -dictionary "$app/Info.plist"
     plutil -insert NSSupportsLiveActivities -bool YES "$app/Info.plist"
     plutil -insert NSExtension -json '{"NSExtensionPointIdentifier":"com.apple.widgetkit-extension"}' "$ext/Info.plist"
     cp "$work/Widget.json" "$ext/"
     if [[ -f "$work/Activity.json" ]]; then cp "$work/Activity.json" "$app/"; fi
-    compile Examples/Simulator/Preview.swift "$work/Entry.o" -o "$app/Preview"
+    # SwiftPM doesn't build the simulator host. Extract its App Intents as Xcode does.
+    printf '%s\n' '["AppIntent","AppShortcutsProvider"]' >"$work/protocols.json"
+    printf '%s\n' "$PWD/Examples/Simulator/Shortcuts.swift" >"$work/sources.txt"
+    printf '%s\n' "$work/Preview.swiftconstvalues" >"$work/constants.txt"
+    compile -module-name Preview -whole-module-optimization -emit-const-values \
+        -const-gather-protocols-list "$work/protocols.json" \
+        -emit-const-values-path "$work/Preview.swiftconstvalues" \
+        Examples/Simulator/Preview.swift Examples/Simulator/Shortcuts.swift "$work/Entry.o" -o "$app/Preview"
+    xcrun appintentsmetadataprocessor --output "$app" --module-name Preview \
+        --toolchain-dir "$(dirname "$(dirname "$(dirname "$(xcrun --find swiftc)")")")" \
+        --sdk-root "$(xcrun --sdk "$sdk" --show-sdk-path)" --xcode-version "$(xcodebuild -version | awk '/Build version/ {print $3}')" \
+        --platform-family iOS --deployment-target "$minimum" --target-triple "$(uname -m)-apple-$target-simulator" \
+        --source-file-list "$work/sources.txt" --swift-const-vals-list "$work/constants.txt" \
+        --deployment-aware-processing
+    test -s "$app/Metadata.appintents/extract.actionsdata"
     compile -D WIDGET_EXTENSION -application-extension -Xlinker -e -Xlinker _NSExtensionMain \
         Examples/Simulator/Preview.swift "$work/Entry.o" -o "$ext/Widgets"
     codesign -f -s - "$ext"

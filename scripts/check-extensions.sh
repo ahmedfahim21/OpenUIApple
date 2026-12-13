@@ -25,3 +25,42 @@ mkdir -p "$modules/watch"
 xcrun swiftc "${watch[@]}" -application-extension -emit-module -module-name OpenUIAppleWidgets \
     Sources/OpenUIAppleWidgets/*.swift -emit-module-path "$modules/watch/OpenUIAppleWidgets.swiftmodule"
 xcrun swiftc "${watch[@]}" -I "$modules/watch" -typecheck Examples/Watch/Listening.swift
+
+# Compile the phone host with its shortcuts. Run both intent handlers against
+# a local fixture using the same App Intents API on macOS.
+xcrun swiftc "${ios[@]}" -I "$modules" -typecheck Examples/Simulator/{Preview,Shortcuts}.swift
+mkdir -p "$modules/mac"
+xcrun swiftc -parse-as-library -whole-module-optimization -emit-module -emit-object \
+    -module-name OpenUIAppleWidgets Sources/OpenUIAppleWidgets/*.swift \
+    -emit-module-path "$modules/mac/OpenUIAppleWidgets.swiftmodule" -o "$modules/mac/Widgets.o"
+cat > "$modules/mac/Verify.swift" <<'SWIFT'
+import AppIntents
+import Foundation
+import OpenUIAppleWidgets
+
+@main
+struct Verify {
+    static func main() async throws {
+        let file = Bundle.main.bundleURL.appendingPathComponent("Widget.json")
+        let fixture = #"{"date":0,"title":"Van 2","primary":{"label":"Next stop","value":"Bookshop Mitte"},"secondary":{"label":"Stops done","value":"1 of 4"}}"#
+        try Data(fixture.utf8).write(to: file)
+        let summary = try await ReadSavedAnswer().perform()
+        let primary = try await GetPrimaryMetric().perform()
+        precondition(summary.value == "Van 2. Next stop: Bookshop Mitte. Stops done: 1 of 4")
+        precondition(primary.value == "Bookshop Mitte")
+        let quote = AnswerEntry(date: .now, title: "Print", primary: .init(label: "Quote", value: "$63"))
+        try JSONEncoder().encode(quote).write(to: file)
+        let updated = try await ReadSavedAnswer().perform()
+        let cost = try await GetPrimaryMetric().perform()
+        precondition(updated.value == "Print. Quote: $63" && cost.value == "$63")
+        try Data("{}".utf8).write(to: file)
+        do {
+            _ = try await GetPrimaryMetric().perform()
+            preconditionFailure("Malformed snapshots must fail")
+        } catch DecodingError.keyNotFound { print("Verified both App Intents and malformed input") }
+    }
+}
+SWIFT
+xcrun swiftc -parse-as-library -I "$modules/mac" Examples/Simulator/Shortcuts.swift \
+    "$modules/mac/Verify.swift" "$modules/mac/Widgets.o" -o "$modules/mac/Verify"
+"$modules/mac/Verify"
