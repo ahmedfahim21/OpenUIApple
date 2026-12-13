@@ -10,7 +10,7 @@ There are two objects to keep alive. The document holds the answer and the chang
 
 ## Install with Swift Package Manager
 
-In Xcode, choose File → Add Package Dependencies, paste the repository URL and select the main branch. Add the OpenUIApple product to your app target. Use macOS 14 or later and Swift 6.4 with Xcode 27.
+In Xcode, choose File → Add Package Dependencies, paste the repository URL and choose Up to Next Major Version starting at 1.0.0. Add the OpenUIApple product to your app target. Use macOS 14 or later and Swift 6.4 with Xcode 27.
 
 ```
 https://github.com/ahmedfahim21/OpenUIApple.git
@@ -19,7 +19,7 @@ https://github.com/ahmedfahim21/OpenUIApple.git
 For a package, add the following entries to the dependencies of your package and target respectively.
 
 ```swift
-.package(url: "https://github.com/ahmedfahim21/OpenUIApple.git", branch: "main")
+.package(url: "https://github.com/ahmedfahim21/OpenUIApple.git", from: "1.0.0")
 ```
 
 ```swift
@@ -278,14 +278,24 @@ The repository includes a standalone Mac app with 30 examples, from a freelance 
 @Image(source: "Studio.png", alt: "The Mac playground showing podcast metrics for the selected week.")
 
 ```sh
-git clone https://github.com/ahmedfahim21/OpenUIApple.git
+git clone --branch 1.0.0 https://github.com/ahmedfahim21/OpenUIApple.git
 cd OpenUIApple
 ./scripts/playground.sh
 ```
 
 The launcher links the playground against the active Xcode SDK so AppKit can use the current system appearance. The macOS deployment target stays at 14.
 
-Choose Freelance invoice and raise the design hours. The line, subtotal and VAT update together. Choose Copy summary and paste it anywhere. Press Command-R to stream the example again and Command-I to inspect the source, the live state and the last host event.
+### Find and inspect a component
+
+Press Command-F and type `Input posters`. The sidebar filters the examples for the current destination. Select Print break-even. To see all the components used here, click the magnifying glass in the search field. Each count tells you how many examples use that component. Clear the field to restore the list.
+
+Option-click the Posters field or press Command-I and choose Input in the inspector. The source editor selects its named declaration. The inspector shows the native NSTextField, its binding to `$qty`, the current value and the validation rules. Choose Document overview to see the full state and the latest host event.
+
+@Image(source: "InspectField.png", alt: "The Posters input selected in the inspector. Its source, native NSTextField, $qty binding, value of 24 and input rules appear beside the quote.")
+
+Press Command-R and type 18 in the first field as the rest of the answer streams in. The inspector follows the same control through the supplier’s follow-up. Its setup fee falls from $60 to $45. The quote changes from $78 to $63 while your quantity stays at 18.
+
+To open the inspector from the terminal, run `./scripts/playground.sh --example "Print break-even" --inspect qty`. The final argument names a mounted statement in the example.
 
 The playground streams local example programs, so no model key is required. To watch a real model build the answer, choose OpenUI Cloud or an OpenAI-compatible endpoint in Settings (Command-Comma), then switch the toolbar from Saved to Live. Each example is generated afresh from its request and the facts that come with it, and the Ask field takes your own request. Keys are kept in your Keychain. Map tiles need an internet connection.
 

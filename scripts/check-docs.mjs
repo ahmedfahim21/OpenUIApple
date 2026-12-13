@@ -89,12 +89,19 @@ assert.ok(readme.indexOf('## Install') < readme.indexOf('## Examples'))
 assert.ok(readme.indexOf('import OpenUIApple') < readme.indexOf('git clone'))
 assert.ok(overview.includes('### Use an answer in Shortcuts'))
 assert.ok(overview.includes('IntentPair.png'))
-assert.ok(readme.includes('assets/readme/Edits.gif'))
+const version = '1.0.0'
+const dependency = '.package(url: "https://github.com/ahmedfahim21/OpenUIApple.git", from: "' + version + '")'
+assert.ok(readme.includes(dependency) && readme.includes('/releases/tag/' + version))
+assert.ok(pages['documentation/openuiapple/gettingstarted'].includes(dependency))
+assert.ok(index.includes('Release ' + version))
+assert.ok(read('assistant.js').includes('from version ' + version))
+assert.equal(read('assistant.js'), readFileSync(new URL('./assistant.js', import.meta.url), 'utf8'))
+assert.ok(readme.includes('OpenUIAppleWidgets') && readme.includes('⌘F') && readme.includes('Option-click'))
 assert.equal(readFileSync(new URL('../assets/readme/Edits.gif', import.meta.url)).toString('ascii', 0, 6), 'GIF89a')
 assert.ok(overview.includes('ListeningDevices.png'))
 const hero = JSON.parse(read('data/documentation/openuiapple.json')).references['ListeningDevices.png']
 assert.deepEqual(hero.variants.map(v => mediaFile(v.url)).sort(), ['ListeningDevices.png', 'ListeningDevices~dark.png'])
-for (const file of ['ListeningDevices.png', 'ListeningDevices~dark.png', 'PressCompare.png', 'PressCompare~dark.png']) {
+for (const file of ['ListeningDevices.png', 'ListeningDevices~dark.png']) {
   assert.ok(readme.includes('Sources/OpenUIApple/OpenUIApple.docc/Resources/' + file))
 }
 for (const page of ['gettingstarted', 'examples']) {
@@ -109,7 +116,7 @@ const guideContent = JSON.stringify(guide.primaryContentSections)
 for (const text of ['Choose-a-widget-layout', 'Bike return', 'Venue capacity', 'Coffee stock', 'Festival planner', 'Studio metrics', 'AnswerVisual.progress']) {
   assert.ok(guideContent.includes(text), 'Missing widget guide content: ' + text)
 }
-for (const name of ['WidgetStudio', 'LivePreview', 'Calendar', 'Plot', 'FilePreview']) {
+for (const name of ['InspectField', 'WidgetStudio', 'LivePreview', 'Calendar', 'Plot', 'FilePreview']) {
   const images = guide.references[name + '.png'].variants
   assert.deepEqual(images.map(v => mediaFile(v.url)).sort(), [name + '.png', name + '~dark.png'])
   for (const {url} of images) {
@@ -117,7 +124,7 @@ for (const name of ['WidgetStudio', 'LivePreview', 'Calendar', 'Plot', 'FilePrev
       readFileSync(new URL('../Sources/OpenUIApple/OpenUIApple.docc/Resources/' + mediaFile(url), import.meta.url)))
   }
 }
-console.log('Checked 35 screenshot pairs, README and device guide')
+console.log('Checked 36 screenshot pairs, README and device guide')
 for (const name of ['signup', 'kyoto', 'expense', 'invoice', 'lease']) {
   assert.ok(overview.includes('/' + name + '.pdf'), name)
   assert.deepEqual(readFileSync(new URL('../docs/' + name + '.pdf', import.meta.url)),
