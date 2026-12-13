@@ -84,6 +84,11 @@ extension Studio {
                 guard let input = (window.firstResponder as? NSTextView), input.isFieldEditor else {
                     preconditionFailure("Replay must focus the quantity input on the first chunk")
                 }
+                guard let field = input.delegate as? NSTextField, window.pick?(field) == true else {
+                    preconditionFailure("Could not inspect the active quantity field")
+                }
+                precondition(inspector.string.contains("NSTextField") && inspector.string.contains("$qty"))
+                precondition((editor.string as NSString).substring(with: editor.selectedRange()).hasPrefix("qty = Input"))
                 input.insertText("1", replacementRange: input.selectedRange())
                 tick()
                 input.insertText("8", replacementRange: input.selectedRange())
@@ -92,7 +97,9 @@ extension Studio {
                 precondition(input.string == "18" && document.state["$qty"] == "\"18\"")
                 let quote = try document.widgetEntry(title: "Print", primary: "Selected quote")
                 precondition(quote.primary.value == "$63", "The saved supplier edit must use the typed quantity")
+                precondition(inspector.string.contains("Value  \"18\"") && inspector.string.contains("setup = 45"))
                 window.makeFirstResponder(nil)
+                inspectorItem.isCollapsed = true
             }
             if destination == .pdf {
                 try await settle(example.title)

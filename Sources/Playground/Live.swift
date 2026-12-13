@@ -127,6 +127,7 @@ extension Studio {
         live?.cancel()
         stop()
         let run = UUID()
+        inspectedKey = nil
         liveRun = run
         liveRequest = (request, example)
         liveAnswer = true
@@ -141,7 +142,6 @@ extension Studio {
         if example == nil {
             // A typed request is not the selected example.
             updatingSidebar = true
-            sampleList.allowsEmptySelection = true
             sampleList.deselectAll(nil)
             updatingSidebar = false
         }
@@ -191,6 +191,5 @@ extension Studio {
         liveAnswer = false
         liveTyped = false
         liveError = nil
-        sampleList.allowsEmptySelection = false
     }
 }

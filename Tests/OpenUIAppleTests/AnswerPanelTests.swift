@@ -133,8 +133,20 @@ struct AnswerPanelTests {
         #expect(window.makeFirstResponder(input))
         let editor = try #require(input.currentEditor() as? NSTextView)
         editor.insertText("1", replacementRange: NSRange(location: 0, length: 2))
+        let key = try #require(view.inspectionKey(for: input))
+        let detail = try #require(view.inspect(key, reveal: true))
+        #expect(detail.component == "Input")
+        #expect(detail.statement == "qty")
+        #expect(detail.nativeClass == "NSTextField")
+        #expect(detail.field == "$qty")
+        #expect(detail.properties.contains("label = \"Posters\""))
+        #expect(detail.validation == nil)
+        #expect(!detail.partial)
+        #expect(view.inspectionKey(for: view) == nil)
         let tail = Array("$shop =" + parts[1])
         func check(_ value: String, caret: Int) {
+            #expect(view.inspect(key)?.value == doc.state["$qty"])
+            #expect(view.inspectableRows.first?.key == key)
             #expect(window.firstResponder === editor)
             #expect(input.currentEditor() === editor)
             #expect(editor.selectedRange() == NSRange(location: caret, length: 0))
@@ -158,6 +170,9 @@ struct AnswerPanelTests {
         pick.selectedSegment = 0
         #expect(pick.sendAction(pick.action, to: pick.target))
         #expect(doc.blocks.first { $0.label == "Selected quote" }?.value.text == "$72")
+        doc.reset()
+        #expect(view.inspect(key) == nil)
+        #expect(view.inspectionKey(for: input) == nil)
     }
 
     @Test func pdfChangesUpdateTheMountedRowAndTotal() throws {

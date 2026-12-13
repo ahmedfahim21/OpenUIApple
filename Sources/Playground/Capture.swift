@@ -42,7 +42,7 @@ extension Studio {
         guard let screen = window.screen else { throw CaptureFailure.missingWindow }
         let compact = destination == .app && !inspectorItem.isCollapsed
         let width = min(destination == .map ? 1200 : (inspectorItem.isCollapsed ? 1150 : 1260), screen.visibleFrame.width)
-        let height = min(destination == .map ? (width * 9 / 16).rounded() : (compact ? 640 : 820), screen.visibleFrame.height)
+        let height = min(destination == .map ? (width * 9 / 16).rounded() : (compact && inspectedKey == nil ? 640 : 820), screen.visibleFrame.height)
         window.setFrame(NSRect(x: floor(screen.visibleFrame.midX - width / 2),
                                y: floor(screen.visibleFrame.midY - height / 2),
                                width: width, height: height), display: true)

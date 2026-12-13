@@ -15,7 +15,7 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
             && document.errors.isEmpty && !document.nodes.isEmpty && !snapshotting
     }
     let document: AppleDocument
-    let window = NSWindow(contentRect: .init(x: 0, y: 0, width: 1150, height: 776),
+    let window = StudioWindow(contentRect: .init(x: 0, y: 0, width: 1150, height: 776),
                           styleMask: [.titled, .closable, .resizable, .miniaturizable], backing: .buffered, defer: false)
     var sample = 0
     var destination = Destination.app
@@ -37,13 +37,17 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
     var lastEvent: String?
     let editor = NSTextView()
     let inspector = NSTextView()
+    let componentPicker = NSPopUpButton()
+    var inspectedKey: String?
+    var inspectedKeys: [String] = []
+    var inspectedTitles: [String] = []
     let answer = AnswerView()
     let pdf = PDFView()
     private var fullWidth: [NSLayoutConstraint] = []
     private var sideBySide: [NSLayoutConstraint] = []
     private lazy var compare = NSButton(checkboxWithTitle: "Show AppKit beside PDF", target: self, action: #selector(updateComparison))
     private var patch: String?
-    private var appliedPatch: String?
+    var appliedPatch: String?
     var form: AnswerForm?
     lazy var applyButton = NSButton(title: "Apply Changes", target: self, action: #selector(applyForm))
     let map = AnswerMap()
@@ -149,6 +153,7 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
         targets.selectedSegment = 0
         editor.delegate = self
         inspector.isEditable = false
+        configureInspector()
         pdf.autoScales = true
         pdf.displayMode = .singlePageContinuous
         replay.image = NSImage(systemSymbolName: "play.fill", accessibilityDescription: nil)
@@ -169,7 +174,7 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
         hintLabel.textColor = .tertiaryLabelColor
         hintLabel.font = .systemFont(ofSize: 12)
         hintLabel.isSelectable = true
-        for view in [requestLabel, hintLabel, codeTitle, code, status, details] { left.addArrangedSubview(view) }
+        for view in [requestLabel, hintLabel, codeTitle, code, status, componentPicker, details] { left.addArrangedSubview(view) }
         left.orientation = .vertical
         left.alignment = .leading
         left.distribution = .fill
@@ -277,6 +282,7 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
             requestLabel.widthAnchor.constraint(equalTo: left.widthAnchor, constant: -32),
             hintLabel.widthAnchor.constraint(equalTo: left.widthAnchor, constant: -32),
             code.widthAnchor.constraint(equalTo: left.widthAnchor, constant: -32),
+            componentPicker.widthAnchor.constraint(equalTo: left.widthAnchor, constant: -32),
             details.widthAnchor.constraint(equalTo: left.widthAnchor, constant: -32),
             details.heightAnchor.constraint(equalTo: left.heightAnchor, multiplier: 0.28)
         ])
@@ -313,6 +319,14 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
             selectSidebarRow()
         }
         window.makeKeyAndOrderFront(nil)
+        if let i = CommandLine.arguments.firstIndex(of: "--inspect") {
+            guard i+1 < CommandLine.arguments.count,
+                  let row = answer.inspectableRows.first(where: { answer.inspect($0.key)?.statement == CommandLine.arguments[i+1] }) else {
+                FileHandle.standardError.write(Data("--inspect needs a mounted statement name\n".utf8))
+                exit(1)
+            }
+            inspect(row.key)
+        }
         if let i = CommandLine.arguments.firstIndex(of: "--ask") {
             guard case .ready = setup else {
                 if case .missing(let reason) = setup { FileHandle.standardError.write(Data("--ask needs a model. \(reason)\n".utf8)) }
@@ -345,6 +359,7 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
 
     @objc func loadExample() {
         leaveLiveAnswer()
+        inspectedKey = nil
         appliedPatch = nil
         compare.state = Example.all[sample].title == "Catering order" ? .on : .off
         selectSidebarRow()
@@ -470,12 +485,8 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
 
         updatePlayButton()
         window.toolbar?.validateVisibleItems()
-        let state = document.state.sorted { $0.key < $1.key }.map { "\($0.key) = \($0.value)" }
         status.stringValue = "\(!streaming ? "Ready" : "Streaming")   ·   \(document.nodes.count) nodes   ·   \(document.errors.count) diagnostics"
-        let event = lastEvent.map { ["Last host event", $0] } ?? []
-        let edits = appliedPatch.map { ["Applied follow-up", $0] } ?? []
-        let groups = [document.errors, edits, event, state, document.nodes].filter { !$0.isEmpty }
-        inspector.string = groups.map { $0.joined(separator: "\n") }.joined(separator: "\n\n")
+        renderInspector()
         displayTarget()
     }
 

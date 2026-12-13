@@ -85,6 +85,54 @@ public final class AnswerView: NSScrollView {
 
     required init?(coder: NSCoder) { nil }
 
+    /// Read-only diagnostics for the bundled developer tools. No view or action escapes.
+    package struct Inspection {
+        package let statement: String
+        package let component: String
+        package let nativeClass: String
+        package let field: String?
+        package let value: String?
+        package let properties: [String]
+        package let partial: Bool
+        package let validation: String?
+    }
+
+    package var inspectableRows: [(key: String, title: String)] {
+        guard let owner else { return [] }
+        return owner.blocks.map { block in
+            let label = block.label.isEmpty ? block.statement : block.label
+            let title = label == block.type ? block.id : String(label.prefix(48))
+            return (Layout.leaf(block).key, "\(block.type) · \(title)")
+        }
+    }
+
+    package func inspectionKey(for descendant: NSView) -> String? {
+        var current: NSView? = descendant
+        while let view = current, view !== self {
+            if let key = rows.first(where: { $0.value === view })?.key {
+                return owner?.blocks.contains { Layout.leaf($0).key == key } == true ? key : nil
+            }
+            current = view.superview
+        }
+        return nil
+    }
+
+    package func inspect(_ key: String, reveal: Bool = false) -> Inspection? {
+        guard let row = rows[key], let block = owner?.blocks.first(where: { Layout.leaf($0).key == key }) else { return nil }
+        if reveal { row.scrollToVisible(row.bounds) }
+        let native = (row as? NativeRow)?.inspectedControl ?? row
+        let props = block.props.entries.filter { $0.key != "value" }.map {
+            "\($0.key) = \($0.value.description)"
+        }.sorted()
+        return Inspection(statement: block.statement, component: block.type,
+                          nativeClass: String(describing: type(of: native)),
+                          field: block.bound || block["value"] != .null ? block.field : nil,
+                          value: block.value == .null ? nil : block.value.description,
+                          properties: props, partial: block.partial,
+                          validation: block.validation ?? AnswerPanel(block)?.problem)
+    }
+
+
     /// Call after each change. Preserve the field editor and selection across chunks.
     ///
     /// Reuse a single view for the answer. Replacing it on every chunk discards selection and keyboard focus.
@@ -406,6 +454,7 @@ private final class NativeRow: NSStackView, NSTextFieldDelegate, NSTextViewDeleg
     private let caption = NSTextField(wrappingLabelWithString: "")
     private var stepperValue: NSTextField?
     private var control: NSView?
+    fileprivate var inspectedControl: NSView { textView ?? control ?? caption }
     /// A view placed below the control, such as the Clear button under a signature pad.
     private var extra: NSView?
     private var textView: NSTextView?

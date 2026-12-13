@@ -85,7 +85,7 @@ extension Studio: NSSearchFieldDelegate {
             (visibleSamples.isEmpty ? "No matching examples" : "\(visibleSamples.count) matching " + (visibleSamples.count == 1 ? "example" : "examples"))
         sampleList.deselectAll(nil)
         sampleList.reloadData()
-        selectSidebarRow()
+        if !liveTyped { selectSidebarRow() }
     }
 
     func checkSearch() {
