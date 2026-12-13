@@ -50,7 +50,7 @@ Your app stays in charge: where the answer shows, what data it gets, and which a
 
 ## Choose a starting point
 
-- Explore. <doc:Examples> has 20 everyday requests, from an invoice with a PAID stamp to a delivery run with drive times. The playground replays them offline, or generates them live with your model.
+- Explore. <doc:Examples> has 30 everyday requests, from an invoice with a PAID stamp to a delivery run with drive times. The playground replays them offline, or generates them live with your model.
 - Build. <doc:GettingStarted> installs the package and shows an interactive checklist in AppKit or SwiftUI.
 - Connect a model. Stream with ``ChatCompletions`` from OpenUI Cloud or any OpenAI-compatible endpoint. <doc:Components> lists the signatures; <doc:Streaming> covers delivery and edits.
 - Go beyond the Mac. <doc:OpenUIApple#Where-the-answer-can-go> runs a Live Activity, saves a widget snapshot for Apple Watch and shares PDFs with iPhone and iPad.

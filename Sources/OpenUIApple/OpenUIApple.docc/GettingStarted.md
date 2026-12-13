@@ -273,7 +273,7 @@ Read ``AppleDocument/pendingTools`` to show progress and ``AppleDocument/toolFai
 
 ## Optional playground
 
-The repository includes a standalone Mac app with 20 examples, from a freelance invoice to a lease review and a delivery run. Only the OpenUIApple library belongs in your target.
+The repository includes a standalone Mac app with 30 examples, from a freelance invoice to a lease review and a delivery run. Only the OpenUIApple library belongs in your target.
 
 @Image(source: "Studio.png", alt: "The Mac playground showing podcast metrics for the selected week.")
 
@@ -296,6 +296,14 @@ The destination bar sits above the answer. Switching views keeps the current exa
 In Studio metrics, switch to Month. Choose WidgetKit, rename the snapshot and select Downloads as the secondary value. The smaller layout shows the primary metric. Save JSON exports just the displayed values, title and date. The playground never installs a widget on your desktop.
 
 @Image(source: "WidgetStudio.png", alt: "The playground shows small and medium widget previews with two metric selectors and a JSON export.")
+
+### Test the current answer in Device Hub
+
+Run `swift run Playground` from the checkout with Xcode selected. Open Print break-even and press Command-R. Type 18 as the quote arrives. When the supplier revises the setup fee, select WidgetKit and choose Selected quote as the primary metric. Click Test in Device Hub, pick an iPhone, iPad or Apple Watch, then click Run. Look for $63 on the selected simulator.
+
+The playground builds and installs OpenUI Preview using Xcode’s simulator tools. If [Device Hub](https://developer.apple.com/documentation/xcode/device-hub) opens on another device, select the simulator you chose. On iPhone or iPad, add OpenUI Preview from the Home Screen widget gallery to try system tinting. Apple Watch opens the snapshot in a watch app. For ActivityKit, choose Show rundown, adjust the delay in AppKit, then open ActivityKit and run on iPhone. Tap Start Live Activity and lock the simulated phone.
+
+The button requires Device Hub and the example sources. Install an iOS 17 or watchOS 10 simulator runtime or newer in Xcode. Only the title, selected metrics, timestamp and optional activity state travel with the app. Run again after an edit to replace the snapshot. Remove OpenUI Preview from the simulator to delete it.
 
 ### Follow one delivery
 

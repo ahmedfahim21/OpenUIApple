@@ -34,13 +34,15 @@ assert.deepEqual(Array.from(colors(sample), ({start, end, kind}) => [sample.slic
   ['$total', 'project-instance-variables-and-globals'], ['3.25', 'numbers'], ['// $ignored', 'comments']
 ])
 assert.ok(!isOpenUI('let model = try AppleDocument()'))
-for (const [page, count] of Object.entries({examples: 20, components: 43, streaming: 3})) {
+for (const [page, count] of Object.entries({examples: 30, components: 53, streaming: 3})) {
   const content = JSON.parse(read('data/documentation/openuiapple/' + page + '.json'))
   const blocks = content.primaryContentSections[0].content.filter(item => item.type === 'codeListing')
   assert.equal(blocks.filter(block => isOpenUI(block.code.join('\n'))).length, count, page)
 }
-console.log('Checked all 66 OpenUI code blocks')
+console.log('Checked all 86 OpenUI code blocks')
 
+const comparison = pages["documentation/openuiapple/components"]
+assert.ok(comparison.includes("| Tables | Table | Col, EditableTable |"))
 const gallery = JSON.parse(read('data/documentation/openuiapple/examples.json'))
 const seen = new Set()
 let current
@@ -65,9 +67,9 @@ for (const item of gallery.primaryContentSections[0].content) {
   }
   if (item.type === 'codeListing') assert.equal(current, undefined, 'Missing capture for ' + current)
 }
-assert.equal(seen.size, 20)
+assert.equal(seen.size, 30)
 for (const file of ['SignupDevices.png', 'StudioMac.png', 'DeliveryLive.png', 'OfficeDevices.png', 'RentalDevices.png', 'KyotoDevices.png', 'Wrist.png', 'RunActivity.png']) assert.ok(overview.includes(file), file)
-console.log('Checked 20 screenshot pairs and the device guide')
+console.log('Checked 30 screenshot pairs and the device guide')
 for (const name of ['signup', 'kyoto', 'expense', 'invoice', 'lease']) {
   assert.ok(overview.includes('/' + name + '.pdf'), name)
   assert.deepEqual(readFileSync(new URL('../docs/' + name + '.pdf', import.meta.url)),

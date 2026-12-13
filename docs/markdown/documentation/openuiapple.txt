@@ -48,7 +48,7 @@ Your app stays in charge: where the answer shows, what data it gets, and which a
 
 ## Choose a starting point
 
-- Explore. [Explore the playground](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/examples/) has 20 everyday requests, from an invoice with a PAID stamp to a delivery run with drive times. The playground replays them offline, or generates them live with your model.
+- Explore. [Explore the playground](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/examples/) has 30 everyday requests, from an invoice with a PAID stamp to a delivery run with drive times. The playground replays them offline, or generates them live with your model.
 - Build. [Build your first answer](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/gettingstarted/) installs the package and shows an interactive checklist in AppKit or SwiftUI.
 - Connect a model. Stream with [ChatCompletions](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/chatcompletions/) from OpenUI Cloud or any OpenAI-compatible endpoint. [Component reference](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/components/) lists the signatures; [Streaming, bindings and recovery](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/streaming/) covers delivery and edits.
 - Go beyond the Mac. [Where the answer can go](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/#Where-the-answer-can-go) runs a Live Activity, saves a widget snapshot for Apple Watch and shares PDFs with iPhone and iPad.
@@ -62,6 +62,11 @@ The Swift parser validates action unions more strictly than the reference fixtur
 ## Measure streaming
 
 Run `OPENUI_BENCH=1 swift test -c release --filter StreamingTests` on a Mac. The test pushes a heading followed by order updates in 64-character chunks. Each push includes parsing, view reconciliation and layout in a 760 × 600 offscreen window. The clock starts after document and window setup. It excludes model latency, transport and screen presentation.
+
+| Native rows | Bytes | First populated layout, p50 | Per chunk, p95 | Full replay, p50 |
+| --- | --- | --- | --- | --- |
+| 13 | 668 | 1.38 ms | 1.38 ms | 6.19 ms |
+| 101 | 5,511 | 1.28 ms | 10.90 ms | 343.00 ms |
 
 One Apple M4 running macOS 26.7.3, one warm-up and ten measured runs per size. The test reports nearest-rank percentiles. Peak resident memory for the entire test process reached 98 MiB after the smaller workload and 126 MiB after the larger one. Those are cumulative high-water marks. The two workloads use text rows, so measure maps and charts separately in your own app.
 

@@ -21,6 +21,7 @@
 - [write(to:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answerpdf/write(to:)/): Write to a host-selected URL. Keep the file available for the lifetime of the preview.
 - [AnswerView](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answerview/): A scrollable AppKit view that reconciles streamed components in place.
 - [display(_:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answerview/display(_:)/): Call after each change. Preserve the field editor and selection across chunks.
+- [galleryImages](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answerview/galleryimages/): Images available to ImageGallery, keyed by identifiers your app supplies to the model.
 - [init()](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answerview/init()/): Creates an empty view ready to install in a window or view controller.
 - [AppleCatalog](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/applecatalog/): The component signatures used by the parser and by model prompts.
 - [prompt](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/applecatalog/prompt/): Instructions and the complete catalog for a text-generating model.
@@ -83,10 +84,10 @@
 - [openUICloudURL](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/chatcompletions/openuicloudurl/): The OpenUI Cloud API root.
 - [session](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/chatcompletions/session/): The session that sends requests.
 - [stream(system:user:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/chatcompletions/stream(system:user:)/): Sends the prompt and request, and yields the answer’s text as it arrives.
-- [Component reference](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/components/): Use these 42 signatures in your OpenUI Lang program. Arguments are positional.
+- [Component reference](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/components/): Use these 52 signatures in your OpenUI Lang program. Arguments are positional.
 - [CustomAction](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/customaction/): A host action the model may attach to a button, such as `@CopyToClipboard(text)`.
 - [init(_:parameters:description:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/customaction/init(_:parameters:description:)/): Creates a registration. Every parameter is required. A button whose argument is null does nothing.
-- [Explore the playground](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/examples/): Try 20 everyday requests and the native interfaces they produce.
+- [Explore the playground](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/examples/): Try 30 everyday requests and the native interfaces they produce.
 - [Build your first answer](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/gettingstarted/): Add an interactive checklist to an existing Mac app, then reuse the same controller in SwiftUI.
 - [HostAction](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/hostaction/): An event the embedding app can review after a button press, in the shape the OpenUI Lang 1.0 spec gives hosts.
 - [formName](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/hostaction/formname/): The name of the nearest enclosing `Form`, or `nil` outside a named form.

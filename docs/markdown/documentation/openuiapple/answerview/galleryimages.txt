@@ -1,0 +1,11 @@
+# galleryImages
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answerview/galleryimages/
+
+Images available to ImageGallery, keyed by identifiers your app supplies to the model.
+
+@MainActor var galleryImages: [String : NSImage] { get set }
+
+## Discussion
+
+Assign before displaying the answer. Unknown identifiers show an unavailable label. No files or URLs are opened by the renderer.

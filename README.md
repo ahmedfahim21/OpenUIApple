@@ -4,7 +4,7 @@
 
 A native AppKit renderer for OpenUI Lang, distributed as a Swift package. One streamed answer drives AppKit controls, Swift Charts, fillable PDFs, Apple Maps routes and widgets.
 
-[Watch the 60-second demo](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/#Watch-the-renderer) · [Guide](https://ahmedfahim21.github.io/OpenUIApple/) · [42 components](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/components/) · [20 examples](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/examples/) · [MIT](LICENSE)
+[Watch the 60-second demo](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/#Watch-the-renderer) · [Guide](https://ahmedfahim21.github.io/OpenUIApple/) · [52 components](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/components/) · [30 examples](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/examples/) · [MIT](LICENSE)
 
 ![Berlin route in AppKit, a WidgetKit preview with nine parcels remaining, and the iPhone Lock Screen Live Activity showing Bookshop Mitte next](Sources/OpenUIApple/OpenUIApple.docc/Resources/DeliveryLive.png)
 
@@ -12,9 +12,13 @@ A native AppKit renderer for OpenUI Lang, distributed as a Swift package. One st
 git clone https://github.com/ahmedfahim21/OpenUIApple.git && cd OpenUIApple && swift run Playground
 ```
 
+Try Print break-even. Press Command-R and type 18 while the quote streams in. A recorded price change moves the break-even point to 15 posters and preserves your edit. In PDFKit, open Catering order, change 28 standard meals to 31 and choose Apply Changes. With the inspector closed in a wide window, the AppKit total beside the PDF changes from $416 to $452.
+
 No key needed. The playground replays saved answers, or generates fresh ones with your model.
 
 For the Mac window pictured above, run `swift run DeliveryBoard` from the repository. Check Bookshop Mitte and watch the next stop and parcel count change. The route uses Apple Maps and needs internet access. The floating WidgetKit preview uses the board’s two summary metrics. The [iPhone sample](Examples/Delivery) runs the Live Activity on the Lock Screen. Each app keeps its progress locally.
+
+In the playground, edit a quote and choose WidgetKit → Test in Device Hub to run the selected metrics on an iPhone, iPad or Apple Watch simulator. ActivityKit offers the same action for iPhone. [Try the simulator walkthrough](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/gettingstarted/#Test-the-current-answer-in-Device-Hub).
 
 ## Why this renderer
 
@@ -38,7 +42,7 @@ One `AppleDocument` drives the Mac views. Edit the PDF and the AppKit totals and
 swift test --filter ConformanceTests
 ```
 
-Measure native layout with `OPENUI_BENCH=1 swift test -c release --filter StreamingTests`. [See workloads and results](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/#Measure-streaming). The fixture suite uses its own schema. The 42 components in the Apple catalog are a separate measure.
+Measure native layout with `OPENUI_BENCH=1 swift test -c release --filter StreamingTests`. [See workloads and results](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/#Measure-streaming). The fixture suite uses its own schema. The 52 components in the Apple catalog are a separate measure.
 
 ## Live models
 
@@ -104,7 +108,7 @@ The [guide](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple
 
 | Tab | Shows |
 |---|---|
-| AppKit | All 20 examples. Press a button to see the host event (Command-I). |
+| AppKit | All 30 examples, including a Hubble image gallery, a ranked train shortlist and a festival calendar. Press a button to see the host event (Command-I). |
 | PDFKit | Invoice with a PAID stamp, lease with highlights, sign-up with a signature, expense report, trip pack with a printed map, bike return, catering order. |
 | MapKit | Walking tour, delivery run with drive times, pharmacy nearby, apartment shortlist with Look Around. Needs internet. |
 | WidgetKit | Small and medium layouts; saves Widget.json for the [Watch sample](Examples/Watch). |
@@ -138,5 +142,7 @@ Each [guide page](https://ahmedfahim21.github.io/OpenUIApple/) has Setup for age
 - `bash scripts/sync-fixtures.sh`: copies the spec fixtures after an OpenUI update.
 
 ---
+
+The exhibit example includes three Hubble photographs. See the [image credits](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/examples/#Exhibit-cover) for the individual sources.
 
 Built by [Ahmed Fahim](https://ahmedfahim.dev/) · [@ahmedfahim21](https://github.com/ahmedfahim21) · [MIT license](LICENSE)

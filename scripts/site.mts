@@ -9,8 +9,15 @@ for (const file of files.filter(f => f.startsWith('data/documentation/') && f.en
     const page = JSON.parse(readFileSync(dir+'/'+file, 'utf8'))
     const path = file.slice(5,-5)
     const title = page.metadata.title
-    type Item = {items?:Item[],level?:number,syntax?:string,text?:string,type?:string,identifier?:string,code?:string[]|string,inlineContent?:Item[],content?:Item[],tokens?:Item[],parameters?:Item[],declarations?:Item[],name?:string}
+    type Item = {rows?:Item[][][],items?:Item[],level?:number,syntax?:string,text?:string,type?:string,identifier?:string,code?:string[]|string,inlineContent?:Item[],content?:Item[],tokens?:Item[],parameters?:Item[],declarations?:Item[],name?:string}
     function plain(item: Item):string {
+        if (item.type === "table" && item.rows?.length) {
+            const rows = item.rows.map(row => "| " + row.map(cell =>
+                cell.map(plain).join(" ").replaceAll("|", "\\|").replaceAll("\n", " ")
+            ).join(" | ") + " |")
+            rows.splice(1, 0, "| " + item.rows[0].map(() => "---").join(" | ") + " |")
+            return rows.join("\n")
+        }
         if (item.items) return item.items.map(child => "- "+plain(child)).join("\n")
         if (item.type === "video") {
             const video = page.references[item.identifier || ""]

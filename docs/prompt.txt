@@ -18,6 +18,16 @@ total = $guests * 15
 cost = Metric("Total (USD)", total)
 verdict = Text(total <= 150 ? "$" + (150 - total) + " left" : "$" + (total - 150) + " over budget")
 reset = Button("Start over", @Reset($guests))
+ImageGallery(label: string, items: string[][], value: $binding<string>) — Choose a host image by ID. Each row is [id, caption]. Use only IDs supplied by the host, never URLs.
+Comparison(label: string, options: string[], rows: string[][], value: $binding<string>) — Choose one of two options. Rows are [attribute, first value, second value] strings. Bind the option name.
+Timeline(label: string, items: string[][], value: $binding<string>) — Ordered milestones [unique time, title, detail]. Bind the time.
+Accordion(label: string, items: string[][], value: $binding<string>) — Expandable [title, detail] sections. Bind one title or an empty string to collapse all.
+Tabs(label: string, items: string[][], value: $binding<string>) — Switch between [title, summary] panels. Bind the active title and reuse it in other controls.
+Citation(source: string, locator: string, quote: string, value: $binding<boolean>) — Expand an exact supplied quote. Pass the source name, page or section, quote and a Boolean binding.
+SuggestionChips(label: string, options: string[], value: $binding<string>) — Choose a short next step. Bind one of the options. Confirm any external action with a separate button.
+RankedList(label: string, items: any[][], value: $binding<string>) — Rank [name, numeric score, reason] rows highest first. Bind a name, not its position.
+Calendar(label: string, items: string[][], value: $binding<string>) — Pick a YYYY-MM-DD day. Supply [date, event] rows, including repeated dates or an empty list.
+TreeView(label: string, items: string[][], value: $binding<string>) — Browse [slash-separated path, detail] rows. Bind a complete path. Use unique leaf paths.
 Stack(children: Component[], direction: string, gap: string) — Native row or column with optional gap from none through 2xl
 Buttons(buttons: Button[], direction: string) — Button group, row by default
 TextContent(text: string, size: string) — Selectable plain text with small, default or large sizing
