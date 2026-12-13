@@ -295,11 +295,51 @@ The playground streams local example programs, so no model key is required. To w
 
 The destination bar sits above the answer. Switching views keeps the current example when it is compatible. Otherwise the sidebar selects the last compatible example you used. Start in Saved mode to try the following without a model key.
 
-### Keep two values in a widget
+### Choose a widget layout
 
-In Studio metrics, switch to Month. Choose WidgetKit, rename the snapshot and select Downloads as the secondary value. The smaller layout shows the primary metric. Save JSON exports just the displayed values, title and date. The playground never installs a widget on your desktop.
+A rider returning a bike wants to see how many items are still missing. The rental desk needs the refund amount. Your app can use one checklist for both. Show a progress ring on the Home Screen and expose the refund to Shortcuts as a metric.
 
-![The playground shows small and medium widget previews with two metric selectors and a JSON export.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/WidgetStudio.png?v=c98b154a0131)
+![A countdown highlights May 14, bars compare occupied seats, a ring shows two of three returns, a shopping list shows two items and one more, and a podcast dashboard shows listeners and listening time.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/WidgetLayouts.png?v=44aa828e98c0)
+
+Run `./scripts/playground.sh --widgetkit --example "Bike return"` from the checkout. Choose Edit in AppKit, check the helmet, then switch back to WidgetKit. The ring fills and the refund rises from $55 to $75. Choose Metrics to see the amounts instead.
+
+Try the first five saved answers in the sidebar. Use Small + Medium to compare sizes side by side, then switch to Large or Extra large to see which details fit.
+
+| Saved answer | Change in AppKit | What to look for in WidgetKit |
+| --- | --- | --- |
+| Bike return | Return the helmet | Progress moves from 67% to 100% as the last check clears. |
+| Venue capacity | Raise walk-ins from 8 to 12 | The bars show each group’s share of 112 occupied seats. Even the unchanged groups get shorter bars. |
+| Coffee stock | Plan for four days at 64 cups a day | The list calls for five bags of coffee, 256 cups and 256 lids. The small widget counts the hidden item. |
+| Festival planner | Move the visit from May 14 to May 15 | The countdown follows the selected date. The large widget marks the day in a strip of seven dates. |
+| Studio metrics | Switch from Week to Month | Listeners change from 12,480 to 48,612. Choose Downloads as the second metric and compare the two sizes. |
+
+![WidgetKit in the Mac playground with the five saved answers, size controls, metric selectors and Save JSON.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/WidgetStudio.png?v=e0db06e17ef9)
+
+### Build a widget snapshot
+
+Link OpenUIAppleWidgets to your app and widget extension. Decide which fields the widget may show. For a return checklist, the extension only needs the count and total to draw the ring.
+
+```swift
+import Foundation
+import OpenUIAppleWidgets
+
+func returnSnapshot(checked: [Bool], date: Date) throws -> AnswerEntry {
+    let count = checked.filter { $0 }.count
+    let visual = AnswerVisual.progress(current: count, total: checked.count)
+    try visual.validate()
+    return AnswerEntry(
+        date: date, title: "Bike return",
+        primary: .init(label: "Returned", value: "\(count) of \(checked.count)"),
+        visual: visual
+    )
+}
+```
+
+Render `AnswerWidgetView(entry, family: family)` with the widget family from SwiftUI’s environment. If your extension already draws a header, use `AnswerVisualView(entry: entry, visual: entry.visual, family: family, now: Date())` for the content underneath. Omit the visual to display the selected metrics. For a countdown, request a new timeline at the next local midnight.
+
+The [five mappings](https://github.com/ahmedfahim21/OpenUIApple/blob/main/Sources/Playground/WidgetExamples.swift) read named values and table rows from a finished answer. Live answers and edited source use the metric picker because the playground doesn’t know which fields your app wants to share.
+
+Save JSON includes the title, date, selected metrics and any chosen visual. Review the full list or comparison before sharing it. A small widget may hide rows that are still in the file. The Watch sample and Shortcuts read the metrics.
 
 ### Test the current answer in Device Hub
 
@@ -307,7 +347,7 @@ Run `./scripts/playground.sh` from the checkout with Xcode selected. Open Print 
 
 The playground builds and installs OpenUI Preview using Xcode’s simulator tools. If [Device Hub](https://developer.apple.com/documentation/xcode/device-hub) opens on another device, select the simulator you chose. On iPhone or iPad, add OpenUI Preview from the Home Screen widget gallery to try system tinting. Apple Watch opens the snapshot in a watch app. For ActivityKit, choose Show rundown, adjust the delay in AppKit, then open ActivityKit and run on iPhone. Tap Start Live Activity and lock the simulated phone.
 
-The button requires Device Hub and the example sources. Install an iOS 17 or watchOS 10 simulator runtime or newer in Xcode. Only the title, selected metrics, timestamp and optional activity state travel with the app. Run again after an edit to replace the snapshot. Remove OpenUI Preview from the simulator to delete it.
+The button requires Device Hub and the example sources. Install an iOS 17 or watchOS 10 simulator runtime or newer in Xcode. The simulator receives the title, selected metrics, timestamp and any widget layout data or activity state. Run again after an edit to replace the snapshot. Remove OpenUI Preview from the simulator to delete it.
 
 ### Follow one delivery
 

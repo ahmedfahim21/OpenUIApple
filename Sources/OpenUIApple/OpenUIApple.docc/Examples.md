@@ -4,6 +4,8 @@ Try 30 everyday requests and the native interfaces they produce.
 
 ## Overview
 
+For progress rings, comparison bars, countdowns, lists and metrics, try the five WidgetKit examples in <doc:GettingStarted#Choose-a-widget-layout>.
+
 This 15-second recording uses scripted edits with the real controls and a saved model response.
 
 @Video(source: "EditInPlace.mp4", poster: "OrderEdit.png", alt: "Typing 18 into a streaming print quote persists through a supplier update. Changing 28 meals to 31 in a PDF changes the Mac total to $452.")

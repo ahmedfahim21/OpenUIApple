@@ -96,6 +96,8 @@ let entry = try document.widgetEntry(
 let data = try JSONEncoder().encode(entry)
 ```
 
+For a checklist, pass `.progress(current: 2, total: 3)` as the `visual` argument to `AnswerEntry`. `AnswerWidgetView` draws a ring while Shortcuts can still read the selected metrics. See [how to map tables, dates and checklists to widgets](Sources/Playground/WidgetExamples.swift).
+
 ![OpenUI Lang branches into SwiftUI and AppKit. AppleDocument connects AppKit controls to PDFs, maps, calendar drafts, charts, widgets and Live Activities.](Sources/OpenUIApple/OpenUIApple.docc/Resources/OpenUIAppleArchitecture.png)
 
 ## Live models
@@ -158,7 +160,7 @@ The [App Intents example](Examples/Simulator/Shortcuts.swift) exposes two action
 | AppKit | All 30 examples, including a Hubble image gallery, a ranked train shortlist and a festival calendar. Press a button to see the host event (Command-I). |
 | PDFKit | Invoice with a PAID stamp, lease with highlights, sign-up with a signature, expense report, trip pack with a printed map, bike return, catering order. |
 | MapKit | Walking tour, delivery run with drive times, pharmacy nearby, apartment shortlist with Look Around. Needs internet. |
-| WidgetKit | Small and medium layouts; saves Widget.json for the [Watch sample](Examples/Watch). |
+| WidgetKit | [Five editable examples](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/gettingstarted/#Choose-a-widget-layout) across small, medium, large and extra large. Export Widget.json for the [Watch sample](Examples/Watch). |
 | ActivityKit | Lock Screen preview; the [iOS example](Examples/Delivery) runs a real Live Activity. |
 | EventKit | An unsaved meeting draft across four time zones, exported as .ics. |
 | Charts | Plots the numeric columns of the current table; exports CSV. |

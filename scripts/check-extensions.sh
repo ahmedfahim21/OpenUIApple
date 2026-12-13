@@ -33,6 +33,10 @@ mkdir -p "$modules/mac"
 xcrun swiftc -parse-as-library -whole-module-optimization -emit-module -emit-object \
     -module-name OpenUIAppleWidgets Sources/OpenUIAppleWidgets/*.swift \
     -emit-module-path "$modules/mac/OpenUIAppleWidgets.swiftmodule" -o "$modules/mac/Widgets.o"
+awk '/^### Build a widget snapshot$/ {section=1} section && /^```swift/ {code=1; next} code && /^```/ {exit} code' \
+    Sources/OpenUIApple/OpenUIApple.docc/GettingStarted.md > "$modules/mac/Snapshot.swift"
+test -s "$modules/mac/Snapshot.swift"
+xcrun swiftc -warnings-as-errors -I "$modules/mac" -typecheck "$modules/mac/Snapshot.swift"
 cat > "$modules/mac/Verify.swift" <<'SWIFT'
 import AppIntents
 import Foundation

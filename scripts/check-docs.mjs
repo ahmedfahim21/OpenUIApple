@@ -101,6 +101,14 @@ for (const page of ['gettingstarted', 'examples']) {
   assert.ok(pages['documentation/openuiapple/' + page].includes('./scripts/playground.sh'))
 }
 const guide = JSON.parse(read('data/documentation/openuiapple/gettingstarted.json'))
+const layouts = guide.references['WidgetLayouts.png'].variants
+assert.deepEqual(layouts.map(v => mediaFile(v.url)), ['WidgetLayouts.png'])
+assert.deepEqual(readFileSync(new URL('../docs' + layouts[0].url, import.meta.url)),
+  readFileSync(new URL('../Sources/OpenUIApple/OpenUIApple.docc/Resources/WidgetLayouts.png', import.meta.url)))
+const guideContent = JSON.stringify(guide.primaryContentSections)
+for (const text of ['Choose-a-widget-layout', 'Bike return', 'Venue capacity', 'Coffee stock', 'Festival planner', 'Studio metrics', 'AnswerVisual.progress']) {
+  assert.ok(guideContent.includes(text), 'Missing widget guide content: ' + text)
+}
 for (const name of ['WidgetStudio', 'LivePreview', 'Calendar', 'Plot', 'FilePreview']) {
   const images = guide.references[name + '.png'].variants
   assert.deepEqual(images.map(v => mediaFile(v.url)).sort(), [name + '.png', name + '~dark.png'])

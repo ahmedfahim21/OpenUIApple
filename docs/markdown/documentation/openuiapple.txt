@@ -154,6 +154,8 @@ The medium widget and the Watch app both read the same week entry. The small lay
 
 In your Mac app, write the encoded entry atomically to your shared App Group after approval and ask WidgetCenter to reload your widget kind. Implement AnswerTimelineProvider in the extension and register AnswerWidget with that provider. The [Extension.swift](https://github.com/ahmedfahim21/OpenUIApple/blob/main/Examples/Delivery/Extension.swift) uses fixed example data. Replace it with your shared storage. A separate device needs your own transport.
 
+For a checklist, pass the number of completed items and the total to a progress ring. For a seating plan, compare groups with bars. [Choose a widget layout](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/gettingstarted/#Choose-a-widget-layout) walks through five editable examples across four widget sizes.
+
 The widget product builds independently of AppKit. It targets macOS 14, iOS 17, watchOS 10 and visionOS 26 or later. The Watch configuration uses the rectangular accessory family. Apple also makes eligible small iPhone widgets available in [StandBy and CarPlay](https://developer.apple.com/documentation/widgetkit/adding-standby-and-carplay-support-to-your-widget). We checked the extension against the SDKs. The Watch app was verified in the watchOS simulator. The complication, Vision Pro and CarPlay still need device testing.
 
 ### Take a snapshot to Apple Watch
