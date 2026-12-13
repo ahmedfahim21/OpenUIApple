@@ -41,7 +41,7 @@ public struct AnswerWidgetView: View {
     public var body: some View {
         #if os(watchOS)
         VStack(alignment: .leading, spacing: 2) {
-            Text(verbatim: entry.title).font(.caption2)
+            Text(verbatim: entry.title).font(.caption2).widgetAccentable()
             Text(verbatim: entry.primary.value + " " + entry.primary.label).font(.headline)
         }
         .lineLimit(1)

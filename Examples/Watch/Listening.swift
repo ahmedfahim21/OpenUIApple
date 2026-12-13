@@ -8,7 +8,7 @@ struct Listening: App {
         WindowGroup {
             NavigationStack {
                 Snapshot()
-                    .navigationTitle("Studio")
+                    .navigationTitle("Snapshot")
             }
         }
     }
@@ -22,8 +22,8 @@ private struct Snapshot: View {
         Group {
             if let entry {
                 VStack(alignment: .leading, spacing: 10) {
-                    Label(entry.title, systemImage: "waveform")
-                        .font(.caption)
+                    Label { Text(verbatim: entry.title) } icon: { Image(systemName: "rectangle.grid.1x2") }
+                        .font(.caption).lineLimit(1).minimumScaleFactor(0.7)
                         .foregroundStyle(.mint)
                     metric(entry.primary)
                     if let secondary = entry.secondary { metric(secondary) }
@@ -33,7 +33,7 @@ private struct Snapshot: View {
                 .containerBackground(.indigo.gradient, for: .navigation)
                 .privacySensitive()
             } else if let problem {
-                ScrollView { Text(problem).font(.caption) }
+                ScrollView { Text(problem).font(.caption).lineLimit(1).minimumScaleFactor(0.7) }
             } else {
                 ProgressView()
             }

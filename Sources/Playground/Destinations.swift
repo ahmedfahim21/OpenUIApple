@@ -136,6 +136,7 @@ extension Studio: NSMenuDelegate {
 
 private struct WidgetPreview: View {
     @State var title: String
+    @State private var pickingDevice = false
     @State var primary: String
     @State var secondary: String
     let metrics: [AnswerEntry.Metric]
@@ -232,6 +233,14 @@ private struct WidgetPreview: View {
                         string:
                             "https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/#Run-a-Live-Activity"
                     )!)
+            }
+            if let entry, FileManager.default.fileExists(atPath: Simulator.script.path),
+               NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.dt.Devices") != nil {
+                Button("Test in Device Hub…") { pickingDevice = true }
+                    .disabled(title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    .sheet(isPresented: $pickingDevice) {
+                        SimulatorPicker(entry: entry, activity: activity ? state(entry) : nil)
+                    }
             }
             Button("Save JSON…", action: save).keyboardShortcut(.defaultAction)
                 .disabled(title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)

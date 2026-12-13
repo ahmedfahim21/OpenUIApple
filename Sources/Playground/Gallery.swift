@@ -16,6 +16,21 @@ extension Studio {
 
     /// Generate documentation from the same programs that ship in the playground.
     func generateExamples() async throws {
+        // Device names are user-editable. Filter by hardware type and runtime instead.
+        let inventory = Data(#"""
+        {"devices":{
+          "com.apple.CoreSimulator.SimRuntime.iOS-26-0":[
+            {"name":"Desk","udid":"00000000-0000-0000-0000-000000000001","deviceTypeIdentifier":"SimDeviceType.iPhone-17","state":"Booted"},
+            {"name":"Tablet","udid":"00000000-0000-0000-0000-000000000002","deviceTypeIdentifier":"SimDeviceType.iPad-Air","state":"Shutdown"}],
+          "com.apple.CoreSimulator.SimRuntime.watchOS-10-0":[
+            {"name":"Wrist","udid":"00000000-0000-0000-0000-000000000003","deviceTypeIdentifier":"SimDeviceType.Apple-Watch-SE","state":"Shutdown"}],
+          "com.apple.CoreSimulator.SimRuntime.iOS-16-4":[
+            {"name":"Old","udid":"00000000-0000-0000-0000-000000000004","deviceTypeIdentifier":"SimDeviceType.iPhone-14","state":"Shutdown"}]}}
+        """#.utf8)
+        let widgets = try Simulator.available(inventory, activity: false)
+        let activities = try Simulator.available(inventory, activity: true)
+        precondition(widgets.map(\.name) == ["Desk", "Tablet", "Wrist"])
+        precondition(activities == [widgets[0]] && activities[0].version == "26.0" && activities[0].booted)
         let folder = URL(fileURLWithPath: ".build/gallery", isDirectory: true)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         window.appearance = NSAppearance(named: .aqua)
@@ -63,6 +78,21 @@ extension Studio {
             sampleList.selectRowIndexes([row], byExtendingSelection: false)
             precondition(sample == i && destination == example.destination)
             precondition(targets.isEnabled(forSegment: 2))
+            if example.replayPatch != nil {
+                play()
+                guard let input = (window.firstResponder as? NSTextView), input.isFieldEditor else {
+                    preconditionFailure("Replay must focus the quantity input on the first chunk")
+                }
+                input.insertText("1", replacementRange: input.selectedRange())
+                tick()
+                input.insertText("8", replacementRange: input.selectedRange())
+                while timer != nil { tick() }
+                precondition(window.firstResponder === input && input.selectedRange() == NSRange(location: 2, length: 0))
+                precondition(input.string == "18" && document.state["$qty"] == "\"18\"")
+                let quote = try document.widgetEntry(title: "Print", primary: "Selected quote")
+                precondition(quote.primary.value == "$63", "The saved supplier edit must use the typed quantity")
+                window.makeFirstResponder(nil)
+            }
             if destination == .pdf {
                 try await settle(example.title)
                 precondition(!pdf.isHidden && visibleSamples.allSatisfy { Example.all[$0].destination == .pdf })
@@ -91,7 +121,11 @@ extension Studio {
             try await settle(example.title)
             precondition(document.errors.isEmpty, "\(example.title): \(document.errors)")
             window.contentView?.layoutSubtreeIfNeeded()
-            precondition(answer.bounds.width > 450, "Missing preview width")
+            if !pdf.isHidden && !answer.isHidden {
+                precondition(pdf.bounds.width >= 390 && answer.bounds.width >= 390, "Missing side-by-side preview")
+            } else {
+                precondition(answer.bounds.width > 450, "Missing preview width")
+            }
             // Audit controls in the mounted view, including examples opened in a second destination.
             func checkLabels(_ view: NSView) {
                 if view is NSSlider || view is NSStepper || view is NSSwitch || view is NSDatePicker ||
@@ -133,6 +167,15 @@ extension Studio {
                 guard pdf.write(to: folder.appendingPathComponent("signup.pdf")) else {
                     throw CocoaError(.fileWriteUnknown)
                 }
+            }
+            if example.title == "Catering order" {
+                guard let field = form?.pdf.page(at: 0)?.annotations.first(where: { $0.widgetStringValue == "28" })
+                    else { throw CocoaError(.fileReadCorruptFile) }
+                field.widgetStringValue = "31"
+                applyForm()
+                let total = try document.widgetEntry(title: "Order", primary: "Total")
+                let row = try document.tableRows(at: 0).first
+                precondition(row == ["Standard", "31", "12", "372"] && total.primary.value == "$452")
             }
             // Capture the AppKit representation of the same answer for local inspection.
             if destination == .pdf {
