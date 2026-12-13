@@ -13,6 +13,14 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-666666" alt="MIT license"></a>
 </p>
 
+<p align="center">
+  <img src="https://img.shields.io/badge/AppKit-macOS%2014%2B-007AFF" alt="AppKit renderer for macOS 14 or later">
+  <img src="https://img.shields.io/badge/WidgetKit-macOS%2014%2B-5856D6" alt="Widgets for macOS 14 or later">
+  <img src="https://img.shields.io/badge/WidgetKit-iOS%20%26%20iPadOS%2017%2B-5856D6" alt="Widgets for iOS and iPadOS 17 or later">
+  <img src="https://img.shields.io/badge/WidgetKit-watchOS%2010%2B-5856D6" alt="Widgets for watchOS 10 or later">
+  <img src="https://img.shields.io/badge/WidgetKit-visionOS%2026%2B-5856D6" alt="Widgets for visionOS 26 or later">
+</p>
+
 ## Preview
 
 <picture>
@@ -37,7 +45,7 @@ Link the product your target needs.
 | Product | Platforms | Use it for |
 | --- | --- | --- |
 | `OpenUIApple` | macOS 14+ | AppKit controls, SwiftUI hosting, PDF forms, maps and streaming |
-| `OpenUIAppleWidgets` | macOS 14+, iOS 17+, watchOS 10+, visionOS 26+ | Widget snapshots and iPhone Live Activities |
+| `OpenUIAppleWidgets` | macOS 14+, iOS 17+, iPadOS 17+, watchOS 10+, visionOS 26+ | Widget snapshots and iPhone Live Activities |
 
 ```swift
 .product(name: "OpenUIApple", package: "OpenUIApple")

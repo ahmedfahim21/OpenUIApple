@@ -87,6 +87,10 @@ const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8')
 assert.ok(readme.includes('./scripts/playground.sh'))
 assert.ok(readme.indexOf('## Install') < readme.indexOf('## Examples'))
 assert.ok(readme.indexOf('import OpenUIApple') < readme.indexOf('git clone'))
+const badges = [...readme.matchAll(/src="https:\/\/img\.shields\.io\/badge\/([^"]+)"/g)].map(m => decodeURIComponent(m[1]))
+for (const badge of ['AppKit-macOS 14+', 'WidgetKit-macOS 14+', 'WidgetKit-iOS & iPadOS 17+', 'WidgetKit-watchOS 10+', 'WidgetKit-visionOS 26+']) {
+  assert.ok(badges.some(name => name.startsWith(badge + '-')), 'Missing compatibility badge: ' + badge)
+}
 assert.ok(overview.includes('### Use an answer in Shortcuts'))
 assert.ok(overview.includes('IntentPair.png'))
 const version = '1.0.0'
