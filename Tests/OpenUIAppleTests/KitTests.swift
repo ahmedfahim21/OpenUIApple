@@ -89,7 +89,11 @@ struct KitTests {
         let doc = try load(#"root = Card([Heading("Spending"), LineChart(["January", "February"], [310, 280]), PieChart(["Rent", "Groceries"], [1200, 400])])"#)
         let view = shown(doc)
         let hosts = views(ChartHost.self, in: view)
-        #expect(hosts.count == 2)
+        try #require(hosts.count == 2)
+        for host in hosts {
+            #expect(host.constraints.contains { $0.isActive && $0.firstAttribute == .height && $0.constant == host.rootView.height })
+            #expect(host.accessibilityLabel() == host.rootView.data.lines.joined(separator: ", "))
+        }
         #expect(hosts[0].rootView.data.labels == ["January", "February"])
         let text = try #require(doc.pdf().page(at: 0)?.string)
         // The chart is drawn, not rasterized: its axis labels and legend are real text in the PDF.

@@ -128,8 +128,10 @@ final class ChartHost: NSHostingView<AnswerChart> {
     private var fitted: NSLayoutConstraint?
 
     func update(_ data: ChartData) {
-        guard rootView.data != data else { return }
-        rootView = AnswerChart(data: data)
+        // The host starts with the first chunk already installed. Size and label it on that pass too.
+        if rootView.data != data {
+            rootView = AnswerChart(data: data)
+        } else if fitted != nil { return }
         setAccessibilityLabel(data.lines.joined(separator: ", "))
         if let fitted { fitted.constant = rootView.height } else {
             fitted = heightAnchor.constraint(equalToConstant: rootView.height)
