@@ -19,6 +19,9 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
                           styleMask: [.titled, .closable, .resizable, .miniaturizable], backing: .buffered, defer: false)
     var sample = 0
     var destination = Destination.app
+    let search = NSSearchField()
+    let index: ComponentSearch
+    var availableSamples = Destination.app.samples
     var visibleSamples = Destination.app.samples
     var selections: [Destination: Int] = [:]
     var updatingSidebar = false
@@ -85,6 +88,7 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
             document = try AppleDocument(components: [], tools: PrintQuotes().tools + AppleTool.maps(), actions: [copy]) { [relay] event in
                 relay.handle?(event)
             }
+            index = try ComponentSearch(spec: document.specJSON)
         } catch { fatalError("Cannot initialize the component schema: \(error)") }
         super.init()
         relay.handle = { [weak self] event in self?.received(event) }
@@ -123,6 +127,7 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
             edit.addItem(withTitle: title, action: NSSelectorFromString(title == "Select All" ? "selectAll:" : title.lowercased() + ":"), keyEquivalent: key)
         }
         main.addItem(withTitle: "", action: nil, keyEquivalent: "").submenu = edit
+        edit.addItem(withTitle: "Find Example or Component…", action: #selector(focusSearch), keyEquivalent: "f").target = self
         let actions = NSMenu(title: "Playground")
         for (name, selector, key) in [("Replay or Generate", #selector(play), "r"), ("Toggle inspector", #selector(toggleInspector), "i"), ("Export PDF…", #selector(save), "s")] {
             actions.addItem(withTitle: name, action: selector, keyEquivalent: key).target = self
@@ -278,6 +283,7 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
         document.onChange = { [weak self] in self?.refresh() }
         loadExample()
         if CommandLine.arguments.contains("--examples") {
+            checkSearch()
             Task {
                 do { try await generateExamples() }
                 catch { fatalError("Example verification failed: \(error)") }
@@ -484,12 +490,15 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
         let next = Destination.allCases[targets.selectedSegment]
         selections[destination] = sample
         destination = next
+        search.stringValue = ""
         sectionLabel.stringValue = next.section
         visibleSamples = next.samples
         // A custom map entered in the source inspector can be opened directly.
         if ((next == .map && document.hasMap) || (next == .widget && !document.widgetMetricLabels.isEmpty)) && !visibleSamples.contains(sample) {
             visibleSamples.append(sample)
         }
+        availableSamples = visibleSamples
+        updateSearchMenu()
         updatingSidebar = true
         sampleList.reloadData()
         updatingSidebar = false

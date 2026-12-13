@@ -24,6 +24,7 @@ extension Studio: NSTableViewDelegate, NSTableViewDataSource {
         let title = NSStackView(views: [mark, label])
         title.alignment = .centerY
         title.spacing = 8
+        configureSearch()
         let group = sectionLabel
         group.textColor = .secondaryLabelColor
         group.font = .systemFont(ofSize: 12)
@@ -34,7 +35,7 @@ extension Studio: NSTableViewDelegate, NSTableViewDataSource {
         sampleList.headerView = nil
         sampleList.backgroundColor = .clear
         sampleList.rowHeight = 36
-        sampleList.allowsEmptySelection = false
+        sampleList.allowsEmptySelection = true
         sampleList.delegate = self
         sampleList.dataSource = self
         sampleList.autoresizingMask = [.width]
@@ -45,7 +46,7 @@ extension Studio: NSTableViewDelegate, NSTableViewDataSource {
         copy.imagePosition = .imageLeading
         copy.isBordered = false
         copy.contentTintColor = .secondaryLabelColor
-        for view in [title, group, scroll, copy] {
+        for view in [title, search, group, scroll, copy] {
             sidebar.addSubview(view)
             view.translatesAutoresizingMaskIntoConstraints = false
         }
@@ -54,7 +55,10 @@ extension Studio: NSTableViewDelegate, NSTableViewDataSource {
             mark.heightAnchor.constraint(equalTo: mark.widthAnchor),
             title.topAnchor.constraint(equalTo: sidebar.safeAreaLayoutGuide.topAnchor, constant: 16),
             title.leadingAnchor.constraint(equalTo: sidebar.leadingAnchor, constant: 20),
-            group.topAnchor.constraint(equalTo: title.bottomAnchor, constant: 20),
+            search.topAnchor.constraint(equalTo: title.bottomAnchor, constant: 14),
+            search.leadingAnchor.constraint(equalTo: sidebar.leadingAnchor, constant: 14),
+            search.trailingAnchor.constraint(equalTo: sidebar.trailingAnchor, constant: -14),
+            group.topAnchor.constraint(equalTo: search.bottomAnchor, constant: 14),
             group.leadingAnchor.constraint(equalTo: title.leadingAnchor),
             scroll.leadingAnchor.constraint(equalTo: sidebar.leadingAnchor, constant: 4),
             scroll.trailingAnchor.constraint(equalTo: sidebar.trailingAnchor, constant: -4),
