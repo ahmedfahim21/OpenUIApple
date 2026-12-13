@@ -8,13 +8,13 @@ A native AppKit renderer for streamed OpenUI Lang. Install the Swift package in 
 
 OpenUI Apple uses the same language core as the SwiftUI renderer. Its AppKit controls and editable PDFs share one document, so changing a quantity in the PDF updates the total on the Mac.
 
-![OpenUI Lang branches into SwiftUI and AppKit. AppleDocument connects AppKit controls to PDFs, maps, calendar drafts, charts, widgets and Live Activities.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/OpenUIAppleArchitecture.png)
+![OpenUI Lang branches into SwiftUI and AppKit. AppleDocument connects AppKit controls to PDFs, maps, calendar drafts, charts, widgets and Live Activities.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/OpenUIAppleArchitecture.png?v=8f658a135dbd)
 
 ### Watch the renderer
 
 In this one-minute recording, a saved answer streams into AppKit, a widget picks up two metrics, and a PDF edit changes the original order. The playground drives the controls with a script so you can follow the values. The examples run locally without a model key.
 
-[Podcast metrics appear as the answer streams. Changing lunch quantities in PDFKit updates the AppKit total. A Kyoto budget shows the Lang source and controls together.](https://ahmedfahim21.github.io/OpenUIApple/videos/com.ahmedfahim.OpenUIApple/Renderer.mp4)
+[Podcast metrics appear as the answer streams. Changing lunch quantities in PDFKit updates the AppKit total. A Kyoto budget shows the Lang source and controls together.](https://ahmedfahim21.github.io/OpenUIApple/videos/com.ahmedfahim.OpenUIApple/Renderer.mp4?v=94edf0534794)
 
 Run `./scripts/playground.sh` in the repository, choose Studio metrics and press Command-R to replay it. Switch Week to Month. The listener count should change from 12,480 to 48,612.
 
@@ -22,7 +22,7 @@ Run `./scripts/playground.sh` in the repository, choose Studio metrics and press
 
 A dispatcher asks for the order of four Berlin deliveries. The Mac shows the route and drive times. At the first door, the driver needs only the next address.
 
-![The Mac shows the route. A WidgetKit preview shows nine parcels remaining. The iPhone Lock Screen shows Bookshop Mitte with one quarter of the progress ring filled.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/DeliveryLive.png)
+![The Mac shows the route. A WidgetKit preview shows nine parcels remaining. The iPhone Lock Screen shows Bookshop Mitte with one quarter of the progress ring filled.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/DeliveryLive.png?v=9998fffca3ba)
 
 Run `swift run DeliveryBoard` in the repository to open the [Mac example](https://github.com/ahmedfahim21/OpenUIApple/tree/main/Examples/Delivery/Mac). Check Bookshop Mitte. The van now has eight parcels left, and Clinic Prenzlauer Berg is next. The checklist and the map use separate documents so checking a stop leaves the driving route in place. Apple Maps needs internet access.
 
@@ -32,7 +32,7 @@ The floating card is a medium WidgetKit preview rendered from the board’s Stop
 
 Ask “What would an extra night in Kyoto cost?” and get more than a number: a stepper for nights, a switch for the rail pass, and a total that updates as you try plans.
 
-![A $565 Kyoto estimate in the optional playground. The inspector shows the request, the program and the values behind the controls.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/Travel.png)
+![A $565 Kyoto estimate in the optional playground. The inspector shows the request, the program and the values behind the controls.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/Travel.png?v=77a827f40523)
 
 Four nights at $120 plus an $85 pass is $565. Five nights is $685. Drop the pass and it’s $600. Every edit updates the chart and total on the Mac, with no new model request.
 
@@ -40,7 +40,7 @@ Four nights at $120 plus an $85 pass is $565. Five nights is $685. Drop the pass
 
 Your app tells the model which components it can use. The model streams back a short OpenUI Lang program: the controls, their values and how they relate.
 
-![AppleDocument receives OpenUI Lang and combines it with local edits for AppKit controls, MapKit locations and PDFKit forms.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/AnswerFlow.svg)
+![AppleDocument receives OpenUI Lang and combines it with local edits for AppKit controls, MapKit locations and PDFKit forms.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/AnswerFlow.svg?v=0d6d715427c4)
 
 Keep one [AppleDocument](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/) per answer. It renders each part as it arrives and keeps the person’s edits, so a traveler can change the nights before the chart appears.
 
@@ -78,9 +78,9 @@ The same suite checks keyboard focus, selection, navigation to a late-arriving f
 
 A silent iPhone simulator recording of the route from first stop to last. Each delivery is marked complete and the button moves to the next address.
 
-[The driver starts the route and completes all four deliveries in order.](https://ahmedfahim21.github.io/OpenUIApple/videos/com.ahmedfahim.OpenUIApple/Delivery.mp4)
+[The driver starts the route and completes all four deliveries in order.](https://ahmedfahim21.github.io/OpenUIApple/videos/com.ahmedfahim.OpenUIApple/Delivery.mp4?v=d28104fbfcda)
 
-![The iPhone checklist after completing Café Rosa and the Live Activity displaying Bookshop Mitte, one of four stops complete.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/RunActivity.png)
+![The iPhone checklist after completing Café Rosa and the Live Activity displaying Bookshop Mitte, one of four stops complete.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/RunActivity.png?v=2c859cc58bb4)
 
 - Create an iOS 17 or later SwiftUI app and a Widget Extension in Xcode. Add the [Swift package](https://github.com/ahmedfahim21/OpenUIApple) on main and link only the OpenUIAppleWidgets product to both targets.
 - Replace the app entry point with [Demo.swift](https://github.com/ahmedfahim21/OpenUIApple/blob/main/Examples/Delivery/Demo.swift). Replace the extension’s generated widget and bundle with [Extension.swift](https://github.com/ahmedfahim21/OpenUIApple/blob/main/Examples/Delivery/Extension.swift). Each target needs exactly one entry point.
@@ -92,7 +92,7 @@ Use a [Live Activity](https://developer.apple.com/documentation/activitykit) for
 
 ### Save two numbers from a dashboard
 
-![The Studio metrics playground displays plays, listening goals and top episodes inside a MacBook frame.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/StudioMac.png)
+![The Studio metrics playground displays plays, listening goals and top episodes inside a MacBook frame.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/StudioMac.png?v=98c08dc9122e)
 
 A producer comparing episodes needs the full chart. Between recordings, two counts are enough. Change the period in Studio metrics, then read the chosen values from the settled document.
 
@@ -103,7 +103,7 @@ let entry = try document.widgetEntry(
 let data = try JSONEncoder().encode(entry)
 ```
 
-![The widget view and Apple Watch simulator both show 12,480 listeners and 4,286 downloads.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/Wrist.png)
+![The widget view and Apple Watch simulator both show 12,480 listeners and 4,286 downloads.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/Wrist.png?v=3d92b7c696d5)
 
 The medium widget and the Watch app both read the same week entry. The small layout keeps the primary metric. The medium layout adds the second. An unfinished answer, a failed query or a missing or ambiguous label throws an error. Keep the last approved entry while the next answer streams.
 
@@ -119,13 +119,13 @@ The widget product builds independently of AppKit. It targets macOS 14, iOS 17, 
 
 ### Take the Kyoto itinerary offline
 
-![A Kyoto weekend itinerary with its route map in PDFKit on MacBook and Quick Look on iPhone.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/KyotoDevices.png)
+![A Kyoto weekend itinerary with its route map in PDFKit on MacBook and Quick Look on iPhone.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/KyotoDevices.png?v=d204368c4ba7)
 
 Open [Kyoto weekend](https://ahmedfahim21.github.io/OpenUIApple/kyoto.pdf). The map travels with the file. Wait for directions, call [snapshotMaps()](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/snapshotmaps()/), then create the PDF. The saved copy reopens with no new route request.
 
 ### Compare apartments and review a lease
 
-![A Studio Display frame shows the Amsterdam shortlist. An iPad Pro simulator shows highlighted clauses in a sample lease.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/RentalDevices.png)
+![A Studio Display frame shows the Amsterdam shortlist. An iPad Pro simulator shows highlighted clauses in a sample lease.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/RentalDevices.png?v=c56959314f27)
 
 Apartment shortlist and Lease review are separate playground examples. In the [sample lease](https://ahmedfahim21.github.io/OpenUIApple/lease.pdf), the highlights stay attached to their original sentences. Freeze the reviewed PDF after the person has checked the annotations. ShareLink can send the same bytes that an App Intent returns as a file.
 
@@ -140,13 +140,13 @@ Pass the saved item to Quick Look. Your app chooses whether to submit the metada
 
 ### Check a receipt on iPad mini
 
-![Quick Look on iPad mini displays the Mumbai expense breakdown. The iPhone shows an itemized invoice.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/OfficeDevices.png)
+![Quick Look on iPad mini displays the Mumbai expense breakdown. The iPhone shows an itemized invoice.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/OfficeDevices.png?v=faa4a703bdbd)
 
 Open the [expense report](https://ahmedfahim21.github.io/OpenUIApple/expense.pdf) or [freelance invoice](https://ahmedfahim21.github.io/OpenUIApple/invoice.pdf). When someone wants the underlying rows, use `try document.tableCSV(at: 0)` and save the data as a CSV for Numbers. Headers retain their units and quoted fields keep embedded commas.
 
 ### Sign up from Safari
 
-![The Riverside cleanup form open in Safari on iPad and iPhone simulators.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/SignupDevices.png)
+![The Riverside cleanup form open in Safari on iPad and iPhone simulators.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/SignupDevices.png?v=f9e3929a5370)
 
 Open the [volunteer form](https://ahmedfahim21.github.io/OpenUIApple/signup.pdf): shift choices, shirt size and a signature line, in Safari with no app. A volunteer’s copy stays separate from the live [AnswerForm](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answerform/).
 
@@ -1972,7 +1972,7 @@ Try 30 everyday requests and the native interfaces they produce.
 
 This 15-second recording uses scripted edits with the real controls and a saved model response.
 
-[Typing 18 into a streaming print quote persists through a supplier update. Changing 28 meals to 31 in a PDF changes the Mac total to $452.](https://ahmedfahim21.github.io/OpenUIApple/videos/com.ahmedfahim.OpenUIApple/EditInPlace.mp4)
+[Typing 18 into a streaming print quote persists through a supplier update. Changing 28 meals to 31 in a PDF changes the Mac total to $452.](https://ahmedfahim21.github.io/OpenUIApple/videos/com.ahmedfahim.OpenUIApple/EditInPlace.mp4?v=a29ddbf2fd26)
 
 Open Print break-even and press Command-R. Start typing 18 while the suppliers arrive. The saved patch changes the setup fee to $45. The press quote falls from $78 to $63. Digital stays at $72. Command-I shows the patch separately from the recorded answer. In Catering order, widen the window and close the inspector to see the PDF and AppKit together. Change 28 to 31 and choose Apply Changes. The Mac row updates to 31 meals at $12 each. The total changes from $416 to $452 and the highlight fades.
 
@@ -1994,7 +1994,7 @@ With it: Last 7 days: 12,480 listeners, 648 hours listened, 4,286 downloads. Dai
 
 Change the reporting period to update all three metrics, the sparkline and the episode rankings. Drag the slider to test the gauge.
 
-![The week view shows 12,480 listeners, listening trends and a goal slider.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/Studio.png)
+![The week view shows 12,480 listeners, listening trends and a goal slider.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/Studio.png?v=d1cc1ff51117)
 
 ```
 $range = "Week"
@@ -2022,7 +2022,7 @@ With it: Staying at a ryokan in Kyoto. Osaka and Nara are options too. Rates run
 
 The renderer turns the assumptions into controls. Increase Nights from four to five and the total moves from $565 to $685. Turn off the rail pass and it drops to $600. The bars and total use the same bindings, so neither edit needs another model call.
 
-![The request and OpenUI Lang source beside a $565 travel estimate with editable nights and rail pass.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/Travel.png)
+![The request and OpenUI Lang source beside a $565 travel estimate with editable nights and rail pass.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/Travel.png?v=77a827f40523)
 
 ```
 $days = 4
@@ -2050,7 +2050,7 @@ With it: Digital costs $4 per poster. Press costs $60 setup plus $1 per poster. 
 
 Press Replay and type 18 into Posters. The saved follow-up lowers setup from $60 to $45 without resetting your quantity. Select a supplier to inspect the quote.
 
-![Digital and press quotes for 24 posters, with a quantity field and break-even point.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/PressCompare.png)
+![Digital and press quotes for 24 posters, with a quantity field and break-even point.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/PressCompare.png?v=1cfb00ed184f)
 
 ```
 $qty = "24"
@@ -2077,7 +2077,7 @@ With it: Use ImageGallery with these local IDs. m51 is the face-on Whirlpool Gal
 
 Pick a thumbnail to change the exhibit question and the credit. Copy the caption for the selected photograph. All three photos are bundled for offline use.
 
-![Three Hubble thumbnails and a question about the selected Whirlpool Galaxy.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/Exhibit.png)
+![Three Hubble thumbnails and a question about the selected Whirlpool Galaxy.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/Exhibit.png?v=332e8bc93bc7)
 
 Hubble photographs · [M51](https://science.nasa.gov/image-detail/hubble_m51/) by NASA, ESA, S. Beckwith (STScI) and the Hubble Heritage Team (STScI/AURA). [M104](https://science.nasa.gov/image-detail/sombrero-galaxy-hubble/) by NASA and the Hubble Heritage Team (STScI/AURA). [M16](https://science.nasa.gov/image-detail/hubble-eaglenebula-browse/) by NASA, ESA, STScI and Jeff Hester (Arizona State University).
 
@@ -2100,7 +2100,7 @@ With it: Doors 18:00, opener 18:30, headliner 19:00. The show ends at 20:45 with
 
 Increase the delay to 22 minutes. Drop the encore to get back inside curfew. Pick a milestone to see the stage manager’s cue.
 
-![Milestone controls and the time remaining before curfew.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/Rundown.png)
+![Milestone controls and the time remaining before curfew.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/Rundown.png?v=fd418f27908f)
 
 ```
 $cue = "18:30"
@@ -2122,7 +2122,7 @@ With it: Order L42. Pickup is free and needs a photo, serial number and original
 
 Expand a different method. The required items and return cost change together. Collapse the section to clear the choice.
 
-![An expanded collection policy with a checklist for returning the lamp.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/Returns.png)
+![An expanded collection policy with a checklist for returning the lamp.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/Returns.png?v=bb4937a5b224)
 
 ```
 $method = "Pickup"
@@ -2140,7 +2140,7 @@ With it: 12 people, up to 24. The dry plan is a picnic at $14 per guest plus $40
 
 Switch to Rain and add one guest. Check the budget, then switch back. Both plans use the same headcount.
 
-![Rain and sun tabs share one headcount and a pair of cost bars.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/RainPlan.png)
+![Rain and sun tabs share one headcount and a pair of cost bars.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/RainPlan.png?v=cbaf04c30c9b)
 
 ```
 $weather = "Rain"
@@ -2164,7 +2164,7 @@ With it: Illustrative venue agreement, page 3, section 4. Exact text: Cancellati
 
 Move from 12 to 14 days and check the refund. Expand the citation to inspect the supplied clause. It stays in the PDF even when collapsed.
 
-![The refund and the quoted cancellation clause on page three.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/VenueTerms.png)
+![The refund and the quoted cancellation clause on page three.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/VenueTerms.png?v=4206ee44c6d7)
 
 ```
 $days = 12
@@ -2185,7 +2185,7 @@ With it: Topics: Trees, Graphs and Sorting. I have 5 to 30 minutes. Start with 1
 
 Choose Trees and change the time. Review the exercise request with your model configured, or inspect the event offline with Command-I.
 
-![Topic suggestions and a timed practice prompt.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/Sprint.png)
+![Topic suggestions and a timed practice prompt.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/Sprint.png?v=e0f2cc40a67b)
 
 ```
 $topic = "Graphs"
@@ -2206,7 +2206,7 @@ With it: Express $70 in 80 minutes, Regional $40 in 120 minutes, Local $25 in 16
 
 Turn the time penalty down to zero. Local moves up and Regional stays selected. Choose another service to copy its departure brief.
 
-![Train scores, travel times and the chosen fare.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/Trains.png)
+![Train scores, travel times and the chosen fare.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/Trains.png?v=4c6d5a80ae8f)
 
 ```
 $train = "Regional"
@@ -2227,7 +2227,7 @@ With it: 14 May 2027 has a 10:00 workshop and 16:30 screening ending at 18:00. O
 
 Choose May 15 to see why the return train is too early. Choose an unlisted date to see the empty agenda.
 
-![May calendar and a two-event agenda beside it.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/Festival.png)
+![May calendar and a two-event agenda beside it.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/Festival.png?v=dabe69904571)
 
 ```
 $day = "2027-05-14"
@@ -2245,7 +2245,7 @@ With it: Mac/Build/Signing belongs to Noor, verify the signature. Mac/Build/Arch
 
 Collapse Mac, choose Web → Docs and copy the request. These are task paths from the notes. The app never reads your filesystem.
 
-![Grouped Mac and web tasks with the selected owner.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/ReleaseTree.png)
+![Grouped Mac and web tasks with the selected owner.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/ReleaseTree.png?v=1968ff45f14d)
 
 ```
 $task = "Mac/Build/Signing"
@@ -2264,7 +2264,7 @@ With it: Monthly budget $3,000. Spending Jan to Jun: $2,840, $3,120, $2,950, $3,
 
 Compare the two lines: spending crossed the $3,000 budget in February, April, May and June. Drag Trim groceries to 20% and the saving by December updates. The stacked areas and the donut use the same months.
 
-![A line chart compares spending to the monthly budget above a breakdown by category.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/Spending.png)
+![A line chart compares spending to the monthly budget above a breakdown by category.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/Spending.png?v=cec40488bd7c)
 
 ```
 $trim = 10
@@ -2286,7 +2286,7 @@ With it: Rent $2,400, electricity $140, internet $60. Maya pays a $300 premium f
 
 Raise the room premium to $400. Maya’s slice of the donut grows while Leo and Sam pay less. Choose Draft a message to review the amounts before asking your model for a reply.
 
-![Rent and bills split between three roommates with a slider for the larger room.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/Split.png)
+![Rent and bills split between three roommates with a slider for the larger room.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/Split.png?v=fe973243e6e5)
 
 ```
 $rent = 2400
@@ -2311,7 +2311,7 @@ With it: Music $10.99, video $15.49, cloud storage $2.99 and gym $39 monthly. I 
 
 Turn off Gym. The remaining services cost $29.47 a month and save $468 a year. Try a different cap or ask for another combination that keeps the gym.
 
-![A $50 monthly cap, four subscription switches and a plan that updates with each choice.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/Subscriptions.png)
+![A $50 monthly cap, four subscription switches and a plan that updates with each choice.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/Subscriptions.png?v=14d07e31fcd5)
 
 ```
 $cap = 50
@@ -2344,7 +2344,7 @@ With it: Working hours are 9:00 to 17:00 local time. Berlin is one hour ahead of
 
 At 15:00 in London everyone is working. Step to 16:00 and Berlin reaches 17:00, outside working hours, so the verdict changes. Draft the invite to see the times the host receives.
 
-![Three local times for the same call and a summary of working hours.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/Meeting.png)
+![Three local times for the same call and a summary of working hours.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/Meeting.png?v=51d8af0cd532)
 
 ```
 $hour = 15
@@ -2366,7 +2366,7 @@ With it: Your app prices prints through the price query and saves estimates with
 
 Change four prints to six. The registered price handler supplies the new $7.50 total. Save quote is a separate action that stores the estimate in memory. The host owns the price calculation and no order is placed.
 
-![Four copies cost $5.00. The inspector shows the quantity behind the stepper.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/Print.png)
+![Four copies cost $5.00. The inspector shows the quantity behind the stepper.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/Print.png?v=ecb26e04cb60)
 
 ```
 $copies = 4
@@ -2388,7 +2388,7 @@ With it: Rooftop screening at 19:00. Crew of 4 also take seats. Walk-ins can ran
 
 Change the walk-in count. In Use answer, preview a widget with remaining seats and attendance.
 
-![Seats left and attendance change with walk-ins and crew. A gauge shows the share of the room in use.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/Venue.png)
+![Seats left and attendance change with walk-ins and crew. A gauge shows the share of the room in use.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/Venue.png?v=8c1c7700e752)
 
 ```
 $hour = 19
@@ -2407,7 +2407,7 @@ With it: Coffee comes in 1 kg bags and there’s no stock on hand. The weekend i
 
 Adjust demand or the number of trading days. Save the supply table as CSV for Numbers or export the daily demand as a widget.
 
-![Three days at 64 cups per day require four whole bags and 192 cups.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/Coffee.png)
+![Three days at 64 cups per day require four whole bags and 192 cups.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/Coffee.png?v=2b548cd67ec3)
 
 ```
 $cups = 64
@@ -2427,7 +2427,7 @@ With it: From Lumen Studio, 12 Harbour Road, Bristol, invoice INV-2041. Bill Nor
 
 In PDFKit, enter 16 design hours and choose Apply Changes to update the subtotal and VAT. Turn on Payment received and a PAID stamp lands on the invoice. In PDFKit it prints with a ruled table, a totals block and the stamp.
 
-![An invoice for Northwind with a VAT checkbox and itemized total.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/Invoice.png)
+![An invoice for Northwind with a VAT checkbox and itemized total.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/Invoice.png?v=00872287a1f6)
 
 ```
 $client = "Northwind Traders"
@@ -2455,7 +2455,7 @@ With it: The lease is attached: Flat 4B, 18 Elm Street, Harbour Lettings to Sam 
 
 Open PDFKit to see the lease itself with six passages highlighted and a note on each in the margin. Red marks need a change, yellow ones are worth knowing. The AppKit tab lists the same notes.
 
-![The lease with highlighted clauses and notes in the margin.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/Lease.png)
+![The lease with highlighted clauses and notes in the margin.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/Lease.png?v=bca74a22e251)
 
 ```
 root = Column([Heading("Lease review"), Text("Flat 4B, 18 Elm Street · 12 months from 1 March 2027"), summary, deposit, notice, repairs, entry, renewal, water, ask])
@@ -2477,7 +2477,7 @@ With it: Shifts: Saturday morning, Saturday afternoon, Sunday morning. Sizes S t
 
 Pick a shift in PDFKit, apply the changes, then sign in the AppKit pad. The status line confirms the signature. In PDFKit, an unsigned sheet has a real signature field and radio buttons; once signed, the PDF carries your signature as ink.
 
-![Riverside cleanup registration with shift choices, shirt size and a signature line.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/Volunteer.png)
+![Riverside cleanup registration with shift choices, shirt size and a signature line.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/Volunteer.png?v=0b6a10e82852)
 
 [Download the sign-up PDF](https://ahmedfahim21.github.io/OpenUIApple/signup.pdf)
 
@@ -2509,7 +2509,7 @@ With it: Employee Priya Nair, Project Atlas, trip from 2 December 2026. Receipts
 
 Turn off Include meals: the reimbursement drops and the meals slice leaves the donut. Every printed page says DRAFT until Manager approved is checked, then an APPROVED stamp replaces it.
 
-![The Mumbai expense form with receipts and a breakdown by category.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/Expense.png)
+![The Mumbai expense form with receipts and a breakdown by category.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/Expense.png?v=834736388f49)
 
 ```
 $employee = "Priya Nair"
@@ -2539,7 +2539,7 @@ With it: Friday to Sunday, two nights at Ryokan Yachiyo. Sights: Kyoto Station (
 
 Open PDFKit: three pages with bookmarks, a printed Apple Maps image of the driving route on the first, the day plan on the second and a fillable checklist on the third. Map images need internet.
 
-![A PDF itinerary with an Apple Maps snapshot, travel times and checklist.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/Kyoto.png)
+![A PDF itinerary with an Apple Maps snapshot, travel times and checklist.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/Kyoto.png?v=eb76748634a0)
 
 ```
 $train = true
@@ -2562,7 +2562,7 @@ With it: Riverside Cycles, bike B-204. Replacement costs: lock and key $30, ligh
 
 Mark the helmet returned in PDFKit and apply the changes. The refund rises from $55 to $75. Save the corrected receipt with Command-S.
 
-![An unchecked helmet deducts $20 from a $75 deposit. The receipt shows a $55 refund.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/Bike.png)
+![An unchecked helmet deducts $20 from a $75 deposit. The receipt shows a $55 refund.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/Bike.png?v=e432d479c25d)
 
 ```
 $lock = true
@@ -2585,7 +2585,7 @@ With it: Standard meals are $12 and vegetarian meals $10. Pickup at 12:30 from t
 
 In PDFKit, change Standard meals from 28 to 31 and choose Apply Changes. The total rises from $416 to $452, putting lunch $2 over budget.
 
-![The fillable lunch order and AppKit controls show the same quantities and remaining budget.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/Catering.png)
+![The fillable lunch order and AppKit controls show the same quantities and remaining budget.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/Catering.png?v=d65581cf2442)
 
 ```
 $standard = 28
@@ -2605,7 +2605,7 @@ With it: Show the route on a map with the time and distance of each leg.
 
 The model names the places and Apple Maps finds them, then plans a real walking route along the Seine. Minutes and distance come from the same directions. Needs internet.
 
-![The route along the Seine from the Louvre to Notre-Dame via Pont Neuf.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/ParisWalk.jpg)
+![The route along the Seine from the Louvre to Notre-Dame via Pont Neuf.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/ParisWalk.png?v=61fea20b8c14)
 
 ```
 walk = Query("directions", {stops: ["Louvre Museum", "Pont Neuf", "Notre-Dame de Paris"], near: "Paris", mode: "walking"}, {minutes: 0, km: 0, stops: [], path: [], legs: []})
@@ -2620,7 +2620,7 @@ With it: Van 2 leaves Depot Kreuzberg (52.4986, 13.403) at 9:00. Stops in order:
 
 Driving directions give each leg its own time. Tick Café Rosa and Bookshop Mitte: progress and parcels left update, and the next customer in the message moves on. Needs internet.
 
-![Berlin delivery stops connected by driving directions.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/Delivery.jpg)
+![Berlin delivery stops connected by driving directions.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/Delivery.png?v=ad368f29f041)
 
 ```
 $hour = 9
@@ -2645,7 +2645,7 @@ With it: The hotel is at 48.8575, 2.3601. Let me choose a walking radius of 500 
 
 Apple Maps searches around the hotel and lists pharmacies nearest first. Switch the radius to 2 km: the shaded circle grows and the search runs again. Needs internet.
 
-![Pins for nearby pharmacies around the Paris hotel.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/Pharmacy.jpg)
+![Pins for nearby pharmacies around the Paris hotel.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/Pharmacy.png?v=1ae19ecbf215)
 
 ```
 $radius = "1 km"
@@ -2662,7 +2662,7 @@ With it: Canal flat (52.3738, 4.883): $1,950, 58 m². Park studio (52.358, 4.868
 
 Choose Park studio. Look Around shows its street, the walk to Centraal is recalculated and the rent drops to $1,480. Ask for a viewing to see the event the host receives. Needs internet.
 
-![The shortlisted Amsterdam apartments and their location relative to Centraal.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/Apartments.jpg)
+![The shortlisted Amsterdam apartments and their location relative to Centraal.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/Apartments.png?v=82d691c10b36)
 
 ```
 $pick = "Canal flat"
@@ -2956,7 +2956,7 @@ Read [pendingTools](https://ahmedfahim21.github.io/OpenUIApple/documentation/ope
 
 The repository includes a standalone Mac app with 30 examples, from a freelance invoice to a lease review and a delivery run. Only the OpenUIApple library belongs in your target.
 
-![The Mac playground showing podcast metrics for the selected week.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/Studio.png)
+![The Mac playground showing podcast metrics for the selected week.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/Studio.png?v=d1cc1ff51117)
 
 ```sh
 git clone https://github.com/ahmedfahim21/OpenUIApple.git
@@ -2978,7 +2978,7 @@ The destination bar sits above the answer. Switching views keeps the current exa
 
 In Studio metrics, switch to Month. Choose WidgetKit, rename the snapshot and select Downloads as the secondary value. The smaller layout shows the primary metric. Save JSON exports just the displayed values, title and date. The playground never installs a widget on your desktop.
 
-![The playground shows small and medium widget previews with two metric selectors and a JSON export.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/WidgetStudio.png)
+![The playground shows small and medium widget previews with two metric selectors and a JSON export.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/WidgetStudio.png?v=c98b154a0131)
 
 ### Test the current answer in Device Hub
 
@@ -2992,19 +2992,19 @@ The button requires Device Hub and the example sources. Install an iOS 17 or wat
 
 Choose Delivery run and open AppKit. Mark Café Rosa complete and select ActivityKit. The next stop changes to Bookshop Mitte. Save JSON exports the changing fields of the Live Activity. To try the actual Lock Screen, run the [iPhone example](https://github.com/ahmedfahim21/OpenUIApple/tree/main/Examples/Delivery).
 
-![Live Activity content preview before the first stop, showing Café Rosa and zero of four deliveries.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/LivePreview.png)
+![Live Activity content preview before the first stop, showing Café Rosa and zero of four deliveries.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/LivePreview.png?v=da861fabdb8b)
 
 ### Verify the time before inviting people
 
 Open Meeting planner, change the London hour, then select EventKit and choose a date. The draft calculates the local times for that date, including the weeks when the US and Europe change clocks on different days. Save the .ics file to review it in Calendar. No invitation is sent.
 
-![An unsaved meeting draft with times for London, Berlin, New York and Kolkata and a Save .ics button.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/Calendar.png)
+![An unsaved meeting draft with times for London, Berlin, New York and Kolkata and a Save .ics button.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/Calendar.png?v=a27a83db19da)
 
 ### Compare costs and quantities
 
 Open Venue capacity, change the walk-in count and select Charts. Compare confirmed guests, walk-ins and crew. In Catering order, switch between Count and Total (USD) to compare the share of meals with the share of the bill. Use the share menu to export the underlying table for Numbers. Charts treats the first column as labels and offers columns that contain numbers throughout.
 
-![A chart generated from the Venue capacity table compares confirmed guests, walk-ins and crew.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/Plot.png)
+![A chart generated from the Venue capacity table compares confirmed guests, walk-ins and crew.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/Plot.png?v=52bc67bf0f18)
 
 ### Review the file you will send
 
@@ -3012,7 +3012,7 @@ Open Freelance invoice in Quick Look to review the line items before sending it.
 
 In Bike return, check Helmet returned and choose Apply Changes. After the refund changes from $55 to $75, select Quick Look to review the resulting receipt. Use PDFKit when you want to edit fields and Quick Look to see the file as the system displays it.
 
-![A Quick Look preview of a generated invoice with the line items, tax and payment status.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/FilePreview.png)
+![A Quick Look preview of a generated invoice with the line items, tax and payment status.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/FilePreview.png?v=edf01f98fe4e)
 
 ## Next steps
 
@@ -3421,7 +3421,7 @@ Deliver partial answers, validate input and recover from interrupted connections
 
 Consider the volunteer sign-up. A volunteer picks a shift while the signature pad and the submit button are still arriving. The renderer needs both the partial program and the current selection. Keeping one document lets an edit made between chunks survive the next render.
 
-![Text arrives in chunks. One document supplies controls, places and editable fields.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/AnswerFlow.svg)
+![Text arrives in chunks. One document supplies controls, places and editable fields.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/AnswerFlow.svg?v=0d6d715427c4)
 
 The first line can refer to components the model has yet to describe. When a later line defines one of those components, the view can place it next to the controls already on screen. The same logic works when the network splits a word or a quoted label across chunks.
 

@@ -639,7 +639,7 @@ With it: Show the route on a map with the time and distance of each leg.
 
 The model names the places and Apple Maps finds them, then plans a real walking route along the Seine. Minutes and distance come from the same directions. Needs internet.
 
-@Image(source: "ParisWalk.jpg", alt: "The route along the Seine from the Louvre to Notre-Dame via Pont Neuf.")
+@Image(source: "ParisWalk.png", alt: "The route along the Seine from the Louvre to Notre-Dame via Pont Neuf.")
 
 ```
 walk = Query("directions", {stops: ["Louvre Museum", "Pont Neuf", "Notre-Dame de Paris"], near: "Paris", mode: "walking"}, {minutes: 0, km: 0, stops: [], path: [], legs: []})
@@ -654,7 +654,7 @@ With it: Van 2 leaves Depot Kreuzberg (52.4986, 13.403) at 9:00. Stops in order:
 
 Driving directions give each leg its own time. Tick Café Rosa and Bookshop Mitte: progress and parcels left update, and the next customer in the message moves on. Needs internet.
 
-@Image(source: "Delivery.jpg", alt: "Berlin delivery stops connected by driving directions.")
+@Image(source: "Delivery.png", alt: "Berlin delivery stops connected by driving directions.")
 
 ```
 $hour = 9
@@ -679,7 +679,7 @@ With it: The hotel is at 48.8575, 2.3601. Let me choose a walking radius of 500 
 
 Apple Maps searches around the hotel and lists pharmacies nearest first. Switch the radius to 2 km: the shaded circle grows and the search runs again. Needs internet.
 
-@Image(source: "Pharmacy.jpg", alt: "Pins for nearby pharmacies around the Paris hotel.")
+@Image(source: "Pharmacy.png", alt: "Pins for nearby pharmacies around the Paris hotel.")
 
 ```
 $radius = "1 km"
@@ -696,7 +696,7 @@ With it: Canal flat (52.3738, 4.883): $1,950, 58 m². Park studio (52.358, 4.868
 
 Choose Park studio. Look Around shows its street, the walk to Centraal is recalculated and the rent drops to $1,480. Ask for a viewing to see the event the host receives. Needs internet.
 
-@Image(source: "Apartments.jpg", alt: "The shortlisted Amsterdam apartments and their location relative to Centraal.")
+@Image(source: "Apartments.png", alt: "The shortlisted Amsterdam apartments and their location relative to Centraal.")
 
 ```
 $pick = "Canal flat"

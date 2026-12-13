@@ -8,7 +8,7 @@ Deliver partial answers, validate input and recover from interrupted connections
 
 Consider the volunteer sign-up. A volunteer picks a shift while the signature pad and the submit button are still arriving. The renderer needs both the partial program and the current selection. Keeping one document lets an edit made between chunks survive the next render.
 
-![Text arrives in chunks. One document supplies controls, places and editable fields.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/AnswerFlow.svg)
+![Text arrives in chunks. One document supplies controls, places and editable fields.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/AnswerFlow.svg?v=0d6d715427c4)
 
 The first line can refer to components the model has yet to describe. When a later line defines one of those components, the view can place it next to the controls already on screen. The same logic works when the network splits a word or a quoted label across chunks.
 

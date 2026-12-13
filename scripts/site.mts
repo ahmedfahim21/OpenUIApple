@@ -1,3 +1,4 @@
+import {createHash} from 'node:crypto'
 import {mkdirSync, cpSync, readdirSync, readFileSync, writeFileSync, copyFileSync} from 'node:fs'
 const dir = '.build/site'
 const base = '/OpenUIApple/'
@@ -7,6 +8,20 @@ const pages: Record<string,string> = {}
 const links = ['# OpenUI Apple', '> Swift Package Manager library for macOS 14 and later. Development branch main. Swift 6.4.', '## Documentation']
 for (const file of files.filter(f => f.startsWith('data/documentation/') && f.endsWith('.json'))) {
     const page = JSON.parse(readFileSync(dir+'/'+file, 'utf8'))
+    // DocC keeps stable resource names. Refresh only the media whose bytes changed.
+    let changed = false
+    type Media = {type: string, variants?: {url: string}[]}
+    for (const ref of Object.values(page.references ?? {}) as Media[]) {
+        if (ref.type !== 'image' && ref.type !== 'video') continue
+        for (const variant of ref.variants ?? []) {
+            const asset = variant.url.split('?')[0]
+            if (!asset.startsWith('/images/') && !asset.startsWith('/videos/')) continue
+            const hash = createHash('sha256').update(readFileSync(dir + asset)).digest('hex')
+            variant.url = asset + '?v=' + hash.slice(0, 12)
+            changed = true
+        }
+    }
+    if (changed) writeFileSync(dir + '/' + file, JSON.stringify(page))
     const path = file.slice(5,-5)
     const title = page.metadata.title
     type Item = {rows?:Item[][][],items?:Item[],level?:number,syntax?:string,text?:string,type?:string,identifier?:string,code?:string[]|string,inlineContent?:Item[],content?:Item[],tokens?:Item[],parameters?:Item[],declarations?:Item[],name?:string}

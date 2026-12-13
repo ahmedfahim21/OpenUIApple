@@ -32,10 +32,10 @@ const screenshots: Record<string, [string, string]> = {
   "Volunteer sign-up": ["Volunteer.png", "Riverside cleanup registration with shift choices, shirt size and a signature line."],
   "Expense report": ["Expense.png", "The Mumbai expense form with receipts and a breakdown by category."],
   "Kyoto trip pack": ["Kyoto.png", "A PDF itinerary with an Apple Maps snapshot, travel times and checklist."],
-  "Walking tour": ["ParisWalk.jpg", "The route along the Seine from the Louvre to Notre-Dame via Pont Neuf."],
-  "Delivery run": ["Delivery.jpg", "Berlin delivery stops connected by driving directions."],
-  "Pharmacy nearby": ["Pharmacy.jpg", "Pins for nearby pharmacies around the Paris hotel."],
-  "Apartment shortlist": ["Apartments.jpg", "The shortlisted Amsterdam apartments and their location relative to Centraal."]
+  "Walking tour": ["ParisWalk.png", "The route along the Seine from the Louvre to Notre-Dame via Pont Neuf."],
+  "Delivery run": ["Delivery.png", "Berlin delivery stops connected by driving directions."],
+  "Pharmacy nearby": ["Pharmacy.png", "Pins for nearby pharmacies around the Paris hotel."],
+  "Apartment shortlist": ["Apartments.png", "The shortlisted Amsterdam apartments and their location relative to Centraal."]
 }
 const sections = examples.map(({title,request,data,hint,source,destination}, index)=>{
   if (!request.trim() || !data.trim() || !hint.trim()) throw Error("Missing example instructions for "+title)

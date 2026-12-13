@@ -1,3 +1,4 @@
+import {createHash} from 'node:crypto'
 import {isOpenUI, colors} from './openui-code.mjs'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
@@ -43,6 +44,12 @@ console.log('Checked all 86 OpenUI code blocks')
 
 const comparison = pages["documentation/openuiapple/components"]
 assert.ok(comparison.includes("| Tables | Table | Col, EditableTable |"))
+function mediaFile(url) {
+  const resource = new URL('../docs' + url, import.meta.url)
+  const bytes = readFileSync(resource)
+  assert.equal(resource.searchParams.get('v'), createHash('sha256').update(bytes).digest('hex').slice(0, 12))
+  return resource.pathname.split('/').pop()
+}
 const gallery = JSON.parse(read('data/documentation/openuiapple/examples.json'))
 const seen = new Set()
 let current
@@ -54,11 +61,18 @@ for (const item of gallery.primaryContentSections[0].content) {
   for (const image of (item.inlineContent || []).filter(part => part.type === 'image')) {
     assert.ok(current && !seen.has(image.identifier), image.identifier)
     const ref = gallery.references[image.identifier]
+    // A JPEG turns the transparent corners of a captured window white.
+    assert.ok(image.identifier.endsWith('.png'), current)
+    for (const {url} of ref.variants) {
+      const png = readFileSync(new URL('../docs' + url, import.meta.url))
+      assert.equal(png.toString('ascii', 1, 4), 'PNG')
+      assert.equal(png[25], 6, 'Expected RGBA window capture for ' + url)
+    }
     assert.ok(ref.alt.trim(), current)
-    assert.deepEqual(ref.variants.map(v => v.url.split('/').pop()).sort(),
+    assert.deepEqual(ref.variants.map(v => mediaFile(v.url)).sort(),
       [image.identifier, image.identifier.replace('.', '~dark.')].sort(), current)
     for (const {url} of ref.variants) {
-      const file = url.split('/').pop()
+      const file = mediaFile(url)
       assert.deepEqual(readFileSync(new URL('../docs' + url, import.meta.url)),
         readFileSync(new URL('../Sources/OpenUIApple/OpenUIApple.docc/Resources/' + file, import.meta.url)), file)
     }
@@ -80,10 +94,10 @@ for (const page of ['gettingstarted', 'examples']) {
 const guide = JSON.parse(read('data/documentation/openuiapple/gettingstarted.json'))
 for (const name of ['WidgetStudio', 'LivePreview', 'Calendar', 'Plot', 'FilePreview']) {
   const images = guide.references[name + '.png'].variants
-  assert.deepEqual(images.map(v => v.url.split('/').pop()).sort(), [name + '.png', name + '~dark.png'])
+  assert.deepEqual(images.map(v => mediaFile(v.url)).sort(), [name + '.png', name + '~dark.png'])
   for (const {url} of images) {
     assert.deepEqual(readFileSync(new URL('../docs' + url, import.meta.url)),
-      readFileSync(new URL('../Sources/OpenUIApple/OpenUIApple.docc/Resources/' + url.split('/').pop(), import.meta.url)))
+      readFileSync(new URL('../Sources/OpenUIApple/OpenUIApple.docc/Resources/' + mediaFile(url), import.meta.url)))
   }
 }
 console.log('Checked 35 screenshot pairs, README and device guide')

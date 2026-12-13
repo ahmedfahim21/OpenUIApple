@@ -8,13 +8,13 @@ A native AppKit renderer for streamed OpenUI Lang. Install the Swift package in 
 
 OpenUI Apple uses the same language core as the SwiftUI renderer. Its AppKit controls and editable PDFs share one document, so changing a quantity in the PDF updates the total on the Mac.
 
-![OpenUI Lang branches into SwiftUI and AppKit. AppleDocument connects AppKit controls to PDFs, maps, calendar drafts, charts, widgets and Live Activities.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/OpenUIAppleArchitecture.png)
+![OpenUI Lang branches into SwiftUI and AppKit. AppleDocument connects AppKit controls to PDFs, maps, calendar drafts, charts, widgets and Live Activities.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/OpenUIAppleArchitecture.png?v=8f658a135dbd)
 
 ### Watch the renderer
 
 In this one-minute recording, a saved answer streams into AppKit, a widget picks up two metrics, and a PDF edit changes the original order. The playground drives the controls with a script so you can follow the values. The examples run locally without a model key.
 
-[Podcast metrics appear as the answer streams. Changing lunch quantities in PDFKit updates the AppKit total. A Kyoto budget shows the Lang source and controls together.](https://ahmedfahim21.github.io/OpenUIApple/videos/com.ahmedfahim.OpenUIApple/Renderer.mp4)
+[Podcast metrics appear as the answer streams. Changing lunch quantities in PDFKit updates the AppKit total. A Kyoto budget shows the Lang source and controls together.](https://ahmedfahim21.github.io/OpenUIApple/videos/com.ahmedfahim.OpenUIApple/Renderer.mp4?v=94edf0534794)
 
 Run `./scripts/playground.sh` in the repository, choose Studio metrics and press Command-R to replay it. Switch Week to Month. The listener count should change from 12,480 to 48,612.
 
@@ -22,7 +22,7 @@ Run `./scripts/playground.sh` in the repository, choose Studio metrics and press
 
 A dispatcher asks for the order of four Berlin deliveries. The Mac shows the route and drive times. At the first door, the driver needs only the next address.
 
-![The Mac shows the route. A WidgetKit preview shows nine parcels remaining. The iPhone Lock Screen shows Bookshop Mitte with one quarter of the progress ring filled.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/DeliveryLive.png)
+![The Mac shows the route. A WidgetKit preview shows nine parcels remaining. The iPhone Lock Screen shows Bookshop Mitte with one quarter of the progress ring filled.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/DeliveryLive.png?v=9998fffca3ba)
 
 Run `swift run DeliveryBoard` in the repository to open the [Mac example](https://github.com/ahmedfahim21/OpenUIApple/tree/main/Examples/Delivery/Mac). Check Bookshop Mitte. The van now has eight parcels left, and Clinic Prenzlauer Berg is next. The checklist and the map use separate documents so checking a stop leaves the driving route in place. Apple Maps needs internet access.
 
@@ -32,7 +32,7 @@ The floating card is a medium WidgetKit preview rendered from the board’s Stop
 
 Ask “What would an extra night in Kyoto cost?” and get more than a number: a stepper for nights, a switch for the rail pass, and a total that updates as you try plans.
 
-![A $565 Kyoto estimate in the optional playground. The inspector shows the request, the program and the values behind the controls.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/Travel.png)
+![A $565 Kyoto estimate in the optional playground. The inspector shows the request, the program and the values behind the controls.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/Travel.png?v=77a827f40523)
 
 Four nights at $120 plus an $85 pass is $565. Five nights is $685. Drop the pass and it’s $600. Every edit updates the chart and total on the Mac, with no new model request.
 
@@ -40,7 +40,7 @@ Four nights at $120 plus an $85 pass is $565. Five nights is $685. Drop the pass
 
 Your app tells the model which components it can use. The model streams back a short OpenUI Lang program: the controls, their values and how they relate.
 
-![AppleDocument receives OpenUI Lang and combines it with local edits for AppKit controls, MapKit locations and PDFKit forms.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/AnswerFlow.svg)
+![AppleDocument receives OpenUI Lang and combines it with local edits for AppKit controls, MapKit locations and PDFKit forms.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/AnswerFlow.svg?v=0d6d715427c4)
 
 Keep one [AppleDocument](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/) per answer. It renders each part as it arrives and keeps the person’s edits, so a traveler can change the nights before the chart appears.
 
@@ -78,9 +78,9 @@ The same suite checks keyboard focus, selection, navigation to a late-arriving f
 
 A silent iPhone simulator recording of the route from first stop to last. Each delivery is marked complete and the button moves to the next address.
 
-[The driver starts the route and completes all four deliveries in order.](https://ahmedfahim21.github.io/OpenUIApple/videos/com.ahmedfahim.OpenUIApple/Delivery.mp4)
+[The driver starts the route and completes all four deliveries in order.](https://ahmedfahim21.github.io/OpenUIApple/videos/com.ahmedfahim.OpenUIApple/Delivery.mp4?v=d28104fbfcda)
 
-![The iPhone checklist after completing Café Rosa and the Live Activity displaying Bookshop Mitte, one of four stops complete.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/RunActivity.png)
+![The iPhone checklist after completing Café Rosa and the Live Activity displaying Bookshop Mitte, one of four stops complete.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/RunActivity.png?v=2c859cc58bb4)
 
 - Create an iOS 17 or later SwiftUI app and a Widget Extension in Xcode. Add the [Swift package](https://github.com/ahmedfahim21/OpenUIApple) on main and link only the OpenUIAppleWidgets product to both targets.
 - Replace the app entry point with [Demo.swift](https://github.com/ahmedfahim21/OpenUIApple/blob/main/Examples/Delivery/Demo.swift). Replace the extension’s generated widget and bundle with [Extension.swift](https://github.com/ahmedfahim21/OpenUIApple/blob/main/Examples/Delivery/Extension.swift). Each target needs exactly one entry point.
@@ -92,7 +92,7 @@ Use a [Live Activity](https://developer.apple.com/documentation/activitykit) for
 
 ### Save two numbers from a dashboard
 
-![The Studio metrics playground displays plays, listening goals and top episodes inside a MacBook frame.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/StudioMac.png)
+![The Studio metrics playground displays plays, listening goals and top episodes inside a MacBook frame.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/StudioMac.png?v=98c08dc9122e)
 
 A producer comparing episodes needs the full chart. Between recordings, two counts are enough. Change the period in Studio metrics, then read the chosen values from the settled document.
 
@@ -103,7 +103,7 @@ let entry = try document.widgetEntry(
 let data = try JSONEncoder().encode(entry)
 ```
 
-![The widget view and Apple Watch simulator both show 12,480 listeners and 4,286 downloads.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/Wrist.png)
+![The widget view and Apple Watch simulator both show 12,480 listeners and 4,286 downloads.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/Wrist.png?v=3d92b7c696d5)
 
 The medium widget and the Watch app both read the same week entry. The small layout keeps the primary metric. The medium layout adds the second. An unfinished answer, a failed query or a missing or ambiguous label throws an error. Keep the last approved entry while the next answer streams.
 
@@ -119,13 +119,13 @@ The widget product builds independently of AppKit. It targets macOS 14, iOS 17, 
 
 ### Take the Kyoto itinerary offline
 
-![A Kyoto weekend itinerary with its route map in PDFKit on MacBook and Quick Look on iPhone.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/KyotoDevices.png)
+![A Kyoto weekend itinerary with its route map in PDFKit on MacBook and Quick Look on iPhone.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/KyotoDevices.png?v=d204368c4ba7)
 
 Open [Kyoto weekend](https://ahmedfahim21.github.io/OpenUIApple/kyoto.pdf). The map travels with the file. Wait for directions, call [snapshotMaps()](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/snapshotmaps()/), then create the PDF. The saved copy reopens with no new route request.
 
 ### Compare apartments and review a lease
 
-![A Studio Display frame shows the Amsterdam shortlist. An iPad Pro simulator shows highlighted clauses in a sample lease.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/RentalDevices.png)
+![A Studio Display frame shows the Amsterdam shortlist. An iPad Pro simulator shows highlighted clauses in a sample lease.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/RentalDevices.png?v=c56959314f27)
 
 Apartment shortlist and Lease review are separate playground examples. In the [sample lease](https://ahmedfahim21.github.io/OpenUIApple/lease.pdf), the highlights stay attached to their original sentences. Freeze the reviewed PDF after the person has checked the annotations. ShareLink can send the same bytes that an App Intent returns as a file.
 
@@ -140,13 +140,13 @@ Pass the saved item to Quick Look. Your app chooses whether to submit the metada
 
 ### Check a receipt on iPad mini
 
-![Quick Look on iPad mini displays the Mumbai expense breakdown. The iPhone shows an itemized invoice.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/OfficeDevices.png)
+![Quick Look on iPad mini displays the Mumbai expense breakdown. The iPhone shows an itemized invoice.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/OfficeDevices.png?v=faa4a703bdbd)
 
 Open the [expense report](https://ahmedfahim21.github.io/OpenUIApple/expense.pdf) or [freelance invoice](https://ahmedfahim21.github.io/OpenUIApple/invoice.pdf). When someone wants the underlying rows, use `try document.tableCSV(at: 0)` and save the data as a CSV for Numbers. Headers retain their units and quoted fields keep embedded commas.
 
 ### Sign up from Safari
 
-![The Riverside cleanup form open in Safari on iPad and iPhone simulators.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/SignupDevices.png)
+![The Riverside cleanup form open in Safari on iPad and iPhone simulators.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/SignupDevices.png?v=f9e3929a5370)
 
 Open the [volunteer form](https://ahmedfahim21.github.io/OpenUIApple/signup.pdf): shift choices, shirt size and a signature line, in Safari with no app. A volunteer’s copy stays separate from the live [AnswerForm](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answerform/).
 
