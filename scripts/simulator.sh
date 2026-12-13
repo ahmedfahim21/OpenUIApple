@@ -30,8 +30,8 @@ manifest() {
     plutil -insert CFBundleSupportedPlatforms -json "[\"$supported\"]" "$plist"
     plutil -insert UIDeviceFamily -json "[$family]" "$plist"
 }
-compile -application-extension -emit-module -emit-object -module-name OpenUIAppleWidgets \
-    Sources/OpenUIAppleWidgets/AnswerWidget.swift -emit-module-path "$work/OpenUIAppleWidgets.swiftmodule" -o "$work/Entry.o"
+compile -whole-module-optimization -application-extension -emit-module -emit-object -module-name OpenUIAppleWidgets \
+    Sources/OpenUIAppleWidgets/*.swift -emit-module-path "$work/OpenUIAppleWidgets.swiftmodule" -o "$work/Entry.o"
 manifest "$app" Preview "$identifier" APPL
 if [[ $platform == watchOS ]]; then
     plutil -insert WKApplication -bool YES "$app/Info.plist"

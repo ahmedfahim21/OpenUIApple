@@ -68,6 +68,24 @@ struct AnswerVisualTests {
         )
     }
 
+    @Test func metricSnapshotCompatibility() throws {
+        let old = Data(#"{"title":"Stops","date":86400,"primary":{"label":"Done","value":"2"}}"#.utf8)
+        let decoder = JSONDecoder()
+        let entry = try decoder.decode(AnswerEntry.self, from: old)
+        #expect(entry == AnswerEntry(date: now, title: "Stops", primary: .init(label: "Done", value: "2")))
+        #expect(!String(decoding: try JSONEncoder().encode(entry), as: UTF8.self).contains("visual"))
+        for visual in examples {
+            let snapshot = AnswerEntry(date: now, title: entry.title, primary: entry.primary, visual: visual)
+            #expect(try decoder.decode(AnswerEntry.self, from: JSONEncoder().encode(snapshot)) == snapshot)
+        }
+        let invalid = AnswerEntry(date: now, title: entry.title, primary: entry.primary,
+                                  visual: .progress(current: 4, total: 3))
+        let data = try JSONEncoder().encode(invalid)
+        #expect(throws: AnswerVisual.ValidationError.invalidProgress) {
+            try decoder.decode(AnswerEntry.self, from: data)
+        }
+    }
+
     @MainActor @Test func rendersAllSystemSizes() throws {
         let entry = AnswerEntry(
             date: now, title: "Delivery run", primary: .init(label: "Stops", value: "4"),

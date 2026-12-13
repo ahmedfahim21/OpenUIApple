@@ -110,7 +110,7 @@ public struct AnswerVisualView: View {
 
     public var body: some View {
         #if os(watchOS)
-            AnswerWidgetView(entry, family: family)
+            AnswerMetrics(entry: entry, family: family)
         #else
             if small || family == .systemMedium || tall {
                 VStack(alignment: .leading, spacing: tall ? 15 : 6) {
@@ -118,7 +118,7 @@ public struct AnswerVisualView: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             } else {
-                AnswerWidgetView(entry, family: family)
+                AnswerMetrics(entry: entry, family: family)
             }
         #endif
     }
@@ -138,7 +138,7 @@ public struct AnswerVisualView: View {
                     if let other = entry.secondary { metric(other) }
                 }
             } else {
-                AnswerWidgetView(entry, family: family)
+                AnswerMetrics(entry: entry, family: family)
             }
         }
     }

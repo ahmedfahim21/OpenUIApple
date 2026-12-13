@@ -18,15 +18,30 @@ public struct AnswerEntry: TimelineEntry, Codable, Equatable, Sendable {
     public let primary: Metric
     public let secondary: Metric?
 
-    public init(date: Date, title: String, primary: Metric, secondary: Metric? = nil) {
+    /// An optional presentation of additional values approved for this snapshot.
+    public let visual: AnswerVisual?
+
+    public init(date: Date, title: String, primary: Metric, secondary: Metric? = nil, visual: AnswerVisual? = nil) {
         self.date = date
         self.title = title
         self.primary = primary
         self.secondary = secondary
+        self.visual = visual
+    }
+
+    public init(from decoder: Decoder) throws {
+        let fields = try decoder.container(keyedBy: CodingKeys.self)
+        let visual = try fields.decodeIfPresent(AnswerVisual.self, forKey: .visual)
+        try visual?.validate()
+        try self.init(date: fields.decode(Date.self, forKey: .date),
+                      title: fields.decode(String.self, forKey: .title),
+                      primary: fields.decode(Metric.self, forKey: .primary),
+                      secondary: fields.decodeIfPresent(Metric.self, forKey: .secondary),
+                      visual: visual)
     }
 }
 
-/// Read-only content for a small or medium WidgetKit configuration.
+/// Adaptive content for a WidgetKit configuration.
 /// The host supplies the container background and timeline refresh policy.
 public struct AnswerWidgetView: View {
     @Environment(\.widgetFamily) private var environmentFamily
@@ -39,6 +54,16 @@ public struct AnswerWidgetView: View {
     }
 
     public var body: some View {
+        AnswerVisualView(entry: entry, visual: entry.visual, family: family ?? environmentFamily, now: .now)
+            .privacySensitive()
+    }
+}
+
+struct AnswerMetrics: View {
+    let entry: AnswerEntry
+    let family: WidgetFamily
+
+    var body: some View {
         #if os(watchOS)
         VStack(alignment: .leading, spacing: 2) {
             Text(verbatim: entry.title).font(.caption2).widgetAccentable()
@@ -46,9 +71,7 @@ public struct AnswerWidgetView: View {
         }
         .lineLimit(1)
         .minimumScaleFactor(0.75)
-        .privacySensitive()
         #else
-        let size = family ?? environmentFamily
         VStack(alignment: .leading, spacing: 8) {
             Text(verbatim: entry.title)
                 .font(.subheadline)
@@ -56,7 +79,7 @@ public struct AnswerWidgetView: View {
             Spacer(minLength: 0)
             HStack(spacing: 14) {
                 metric(entry.primary)
-                if size == .systemMedium, let secondary = entry.secondary {
+                if family == .systemMedium, let secondary = entry.secondary {
                     Divider().frame(height: 46)
                     metric(secondary)
                 }
@@ -65,7 +88,6 @@ public struct AnswerWidgetView: View {
         .lineLimit(1)
         .minimumScaleFactor(0.7)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-        .privacySensitive()
         #endif
     }
 
@@ -99,7 +121,7 @@ public struct AnswerWidget<Provider: AnswerTimelineProvider>: Widget {
         #if os(watchOS)
         .supportedFamilies([.accessoryRectangular])
         #else
-        .supportedFamilies([.systemSmall, .systemMedium])
+        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .systemExtraLarge])
         #endif
     }
 }

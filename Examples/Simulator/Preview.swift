@@ -74,10 +74,11 @@ private struct PreviewScreen: View {
                         }.buttonStyle(.borderedProminent).padding()
                         Text("Lock the simulator to inspect the Live Activity.").foregroundStyle(.secondary)
                     } else {
-                        ForEach([WidgetFamily.systemSmall, .systemMedium], id: \.self) { family in
+                        ForEach([WidgetFamily.systemSmall, .systemMedium, .systemLarge], id: \.self) { family in
                             AnswerWidgetView(entry, family: family)
-                                .padding().frame(width: family == .systemSmall ? 158 : 330, height: 158)
+                                .padding().frame(width: family == .systemSmall ? 158 : 330, height: family == .systemLarge ? 330 : 158)
                                 .foregroundStyle(.white).background(.indigo.gradient, in: .rect(cornerRadius: 24))
+                                .environment(\.colorScheme, .dark)
                         }
                         Text("On the Home Screen, add the OpenUI Preview widget to test system appearance.")
                             .foregroundStyle(.secondary).padding()
