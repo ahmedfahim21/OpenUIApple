@@ -10,7 +10,7 @@ enum Destination: String, Codable, CaseIterable {
 
     /// AppKit renders every answer, maps and documents included. PDFKit and MapKit list the answers made for them.
     var samples: [Int] {
-        Example.all.indices.filter { index in
+        let matching = Example.all.indices.filter { index in
             let example = Example.all[index]
             switch self {
             case .app: return true
@@ -22,6 +22,11 @@ enum Destination: String, Codable, CaseIterable {
             case .widget: return example.source.contains("Metric(")
             }
         }
+        guard self == .widget else { return matching }
+        let featured = WidgetExample.allCases.compactMap { recipe in
+            matching.first { Example.all[$0].title == recipe.rawValue }
+        }
+        return featured + matching.filter { !featured.contains($0) }
     }
 
     var section: String {

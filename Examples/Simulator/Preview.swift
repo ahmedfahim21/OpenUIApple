@@ -29,7 +29,13 @@ private struct SnapshotProvider: AnswerTimelineProvider {
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<AnswerEntry>) -> Void) {
-        completion(Timeline(entries: [placeholder(in: context)], policy: .never))
+        let entry = placeholder(in: context)
+        if case .countdown = entry.visual,
+           let tomorrow = Calendar.current.dateInterval(of: .day, for: .now)?.end {
+            completion(Timeline(entries: [entry], policy: .after(tomorrow)))
+        } else {
+            completion(Timeline(entries: [entry], policy: .never))
+        }
     }
 }
 

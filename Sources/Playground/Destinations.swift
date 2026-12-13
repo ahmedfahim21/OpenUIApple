@@ -89,13 +89,21 @@ extension Studio: NSMenuDelegate {
                 guard let first = metrics.first else {
                     throw AppleDocument.ExportError.missingMetric("Add a uniquely named Metric in the inspector.")
                 }
+                let recipe = destination == .widget && !liveAnswer && editor.string == Example.all[sample].source
+                    ? WidgetExample(rawValue: title) : nil
+                let visual = try recipe?.visual(from: document)
                 let isRun = destination == .activity && metrics.contains { $0.label == "Next stop" }
                 view = AnyView(
                     WidgetPreview(
                         title: isRun ? "Van 2 · Next delivery" : title,
                         primary: isRun ? "Next stop" : first.label,
                         secondary: isRun ? "Stops done" : metrics.dropFirst().first?.label ?? "",
-                        metrics: metrics, activity: destination == .activity))
+                        metrics: metrics, activity: destination == .activity,
+                        recipe: recipe, visual: visual, edit: { [weak self] in
+                            guard let self, let index = Destination.allCases.firstIndex(of: .app) else { return }
+                            self.targets.selectedSegment = index
+                            self.switchTarget()
+                        }))
             case .event:
                 view = AnyView(CalendarPreview(document: document, title: title))
             case .chart:
@@ -141,17 +149,37 @@ private struct WidgetPreview: View {
     @State var secondary: String
     let metrics: [AnswerEntry.Metric]
     let activity: Bool
+    let recipe: WidgetExample?
+    let visual: AnswerVisual?
+    let edit: () -> Void
+    @State private var useVisual = true
 
     private var entry: AnswerEntry? {
         guard let selected = metrics.first(where: { $0.label == primary }) else { return nil }
         return AnswerEntry(
             date: .now, title: title, primary: selected,
-            secondary: metrics.first { $0.label == secondary && secondary != primary })
+            secondary: metrics.first { $0.label == secondary && secondary != primary },
+            visual: useVisual ? visual : nil)
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
-            Text(activity ? "Live Activity preview" : "Widget preview").font(.title2)
+            HStack {
+                Text(activity ? "Live Activity preview" : "Widget preview").font(.title2)
+                Spacer()
+                if recipe != nil {
+                    Button("Edit in AppKit", action: edit)
+                }
+            }
+            if let recipe {
+                Text(recipe.instruction).foregroundStyle(.secondary)
+                if visual != nil {
+                    Picker("Layout", selection: $useVisual) {
+                        Text(recipe.layout).tag(true)
+                        Text("Metrics").tag(false)
+                    }.pickerStyle(.segmented)
+                }
+            }
             if let entry {
                 if activity {
                     AnswerActivityView(title: title, state: state(entry))
@@ -164,15 +192,12 @@ private struct WidgetPreview: View {
                     Text("Lock Screen content · The iPhone host starts and updates the activity.")
                         .font(.callout).foregroundStyle(.secondary)
                 } else {
-                    ViewThatFits(in: .horizontal) {
-                        HStack(spacing: 18) { previews(entry) }
-                        VStack(spacing: 18) { previews(entry) }
-                    }
+                    WidgetSizes(entry: entry)
                 }
             }
             controls
         }
-        .padding(22).frame(maxWidth: 560)
+        .padding(22).frame(maxWidth: activity ? 560 : 740)
     }
 
     private func state(_ entry: AnswerEntry) -> AnswerActivityState {
@@ -191,24 +216,10 @@ private struct WidgetPreview: View {
         return AnswerActivityState(value: value, detail: detail)
     }
 
-    @ViewBuilder private func previews(_ entry: AnswerEntry) -> some View {
-        AnswerWidgetView(entry, family: .systemSmall)
-            .padding(16).frame(width: 154, height: 154)
-            .background(.background, in: RoundedRectangle(cornerRadius: 24))
-        AnswerWidgetView(entry, family: .systemMedium)
-            .padding(18).frame(width: 332, height: 154)
-            .foregroundStyle(.white)
-            .background(
-                LinearGradient(
-                    colors: [Color(red: 0.13, green: 0.09, blue: 0.36), .indigo],
-                    startPoint: .topLeading, endPoint: .bottomTrailing),
-                in: RoundedRectangle(cornerRadius: 24))
-    }
-
     @ViewBuilder private var controls: some View {
         Form {
             TextField("Title", text: $title)
-            Picker("Primary", selection: $primary) {
+            Picker(useVisual && visual != nil ? "Primary metric for Shortcuts" : "Primary", selection: $primary) {
                 ForEach(metrics.map(\.label), id: \.self) { Text(verbatim: $0) }
             }.onChange(of: primary) { old, new in if new == secondary { secondary = old } }
             if metrics.count > 1 {
@@ -221,7 +232,9 @@ private struct WidgetPreview: View {
         Text(
             activity
                 ? "Export the current value and detail as ActivityKit content state. The title belongs to the fixed attributes."
-                : "Export a snapshot for your widget extension. Only the title, selected metrics and date are saved."
+                : useVisual && visual != nil
+                    ? "The snapshot includes the layout data, title, date and selected metrics. Watch and Shortcuts use the metrics."
+                    : "Export the title, selected metrics and date for your widget extension."
         )
         .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
         HStack {

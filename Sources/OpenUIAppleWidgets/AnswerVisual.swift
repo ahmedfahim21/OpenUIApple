@@ -131,12 +131,19 @@ public struct AnswerVisualView: View {
         case .countdown(let day): countdown(day)
         case nil:
             if tall {
-                Spacer(minLength: 0)
                 Text(verbatim: entry.title).font(.system(size: wide ? 30 : 23)).lineLimit(2)
+                Label {
+                    Text(entry.date, format: .dateTime.month().day().hour().minute())
+                } icon: {
+                    Image(systemName: "clock")
+                }.font(.callout).foregroundStyle(accent)
+                Spacer(minLength: 0)
+                Divider()
                 HStack(alignment: .top, spacing: 16) {
                     metric(entry.primary)
                     if let other = entry.secondary { metric(other) }
                 }
+                Spacer(minLength: 0)
             } else {
                 AnswerMetrics(entry: entry, family: family)
             }
@@ -146,7 +153,7 @@ public struct AnswerVisualView: View {
     private func metric(_ value: AnswerEntry.Metric) -> some View {
         VStack(alignment: .leading, spacing: 5) {
             Text(value.label).foregroundStyle(accent).font(.callout).lineLimit(2)
-            Text(value.value).font(.system(size: wide ? 42 : 28, design: .rounded)).monospacedDigit()
+            Text(value.value).font(.system(size: wide ? 48 : 30, design: .rounded)).monospacedDigit()
                 .lineLimit(2).minimumScaleFactor(0.55)
         }.frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -236,6 +243,13 @@ public struct AnswerVisualView: View {
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
             : AnyLayout(HStackLayout(spacing: 18))
         return VStack(alignment: .leading, spacing: 8) {
+            if tall {
+                Label {
+                    Text(verbatim: entry.title).lineLimit(2)
+                } icon: {
+                    Image(systemName: "calendar").foregroundStyle(accent).widgetAccentable()
+                }.font(.title2)
+            }
             Spacer(minLength: 0)
             stack {
                 Text(distance == 0 ? "Today" : "\(distance.magnitude)")
@@ -250,10 +264,11 @@ public struct AnswerVisualView: View {
                         )
                         .font(.caption).foregroundStyle(accent)
                     }
-                    Text(verbatim: entry.title).lineLimit(tall ? 2 : 1).font(.system(size: tall ? 20 : 14))
-                    Text(day, format: .dateTime.day().month().year()).font(.caption)
+                    if !tall { Text(verbatim: entry.title).lineLimit(1).font(.system(size: 14)) }
+                    Text(day, format: .dateTime.day().month().year()).font(tall ? .title3 : .caption)
                 }
             }
+            Spacer(minLength: 0)
             if tall {
                 HStack {
                     ForEach(-3...3, id: \.self) { offset in

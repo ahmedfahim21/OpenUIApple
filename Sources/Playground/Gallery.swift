@@ -33,6 +33,7 @@ extension Studio {
         precondition(activities == [widgets[0]] && activities[0].version == "26.0" && activities[0].booted)
         let folder = URL(fileURLWithPath: ".build/gallery", isDirectory: true)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        try checkWidgetExamples(in: folder)
         window.appearance = NSAppearance(named: .aqua)
         answer.drawsBackground = true
         answer.backgroundColor = .windowBackgroundColor
@@ -213,5 +214,75 @@ extension Studio {
         let examples = try encoder.encode(Example.all)
         try ("const examples = " + String(decoding: examples, as: UTF8.self) + "\n")
             .write(to: folder.appendingPathComponent("examples.js"), atomically: true, encoding: .utf8)
+    }
+}
+
+extension Studio {
+    /// Keep the featured exports and documentation tied to the executable OpenUI Lang.
+    private func checkWidgetExamples(in folder: URL) throws {
+        let featured = Destination.widget.samples.prefix(WidgetExample.allCases.count)
+        precondition(featured.map { Example.all[$0].title } == WidgetExample.allCases.map(\.rawValue))
+
+        func snapshot(_ recipe: WidgetExample, replacing change: (String, String)? = nil) throws -> AnswerEntry {
+            guard let example = Example.all.first(where: { $0.title == recipe.rawValue }) else {
+                throw CocoaError(.fileNoSuchFile)
+            }
+            let program = change.map { example.source.replacingOccurrences(of: $0.0, with: $0.1) } ?? example.source
+            let doc = try AppleDocument()
+            doc.push(program)
+            doc.finish()
+            precondition(doc.errors.isEmpty, "\(recipe): \(doc.errors)")
+            let labels = doc.widgetMetricLabels
+            let entry = try doc.widgetEntry(title: example.title, primary: labels[0], secondary: labels.dropFirst().first)
+            return AnswerEntry(date: entry.date, title: entry.title, primary: entry.primary, secondary: entry.secondary,
+                               visual: try recipe.visual(from: doc))
+        }
+
+        let seats = try snapshot(.seats)
+        let bike = try snapshot(.returns)
+        let supplies = try snapshot(.supplies)
+        let festival = try snapshot(.festival)
+        let podcast = try snapshot(.podcast)
+        for entry in [seats, bike, supplies, festival, podcast] {
+            let data = try JSONEncoder().encode(entry)
+            let decoded = try JSONDecoder().decode(AnswerEntry.self, from: data)
+            precondition(entry == decoded)
+            try data.write(to: folder.appendingPathComponent(entry.title + ".json"), options: .atomic)
+        }
+        guard case .comparison("Seats by group", let groups) = seats.visual,
+              case .comparison(_, let revised) = try snapshot(.seats, replacing: ("$extra = 8", "$extra = 12")).visual,
+              case .countdown(let first) = festival.visual,
+              case .countdown(let second) = try snapshot(.festival, replacing: ("$day = \"2027-05-14\"", "$day = \"2027-05-15\"")).visual
+        else { preconditionFailure("Expected comparisons and dates") }
+        precondition(groups.map(\.display) == ["96", "8", "4"] && revised.map(\.display) == ["96", "12", "4"])
+        precondition(groups[1].fraction == 8.0 / 108 && revised[1].fraction == 12.0 / 112)
+        precondition(AnswerVisual.dayDistance(second, from: first) == 1)
+        let complete = try snapshot(.returns, replacing: ("$helmet = false", "$helmet = true"))
+        precondition(bike.visual == .progress(current: 2, total: 3) && complete.visual == .progress(current: 3, total: 3))
+        let restock = try snapshot(.supplies, replacing: ("$days = 3", "$days = 4"))
+        precondition(supplies.visual == .list(names: ["Coffee · 4 kg bags", "Cups · 192 each", "Lids · 192 each"], total: 3))
+        precondition(restock.visual == .list(names: ["Coffee · 5 kg bags", "Cups · 256 each", "Lids · 256 each"], total: 3))
+        precondition(podcast.visual == nil && podcast.primary.value == "12,480")
+
+        let sheet = VStack(spacing: 16) {
+            HStack(spacing: 16) {
+                WidgetSizes(entry: festival).card(.systemLarge, width: 332, height: 332)
+                VStack(spacing: 16) {
+                    WidgetSizes(entry: seats).card(.systemMedium, width: 332, height: 158)
+                    HStack(spacing: 16) {
+                        WidgetSizes(entry: bike).card(.systemSmall, width: 158, height: 158)
+                        WidgetSizes(entry: supplies).card(.systemSmall, width: 158, height: 158)
+                    }
+                }
+            }
+            WidgetSizes(entry: podcast).card(.systemExtraLarge, width: 680, height: 332)
+        }
+        let renderer = ImageRenderer(content: sheet)
+        renderer.scale = 3
+        guard let image = renderer.cgImage,
+              let png = NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:]) else {
+            throw CocoaError(.fileWriteUnknown)
+        }
+        try png.write(to: folder.appendingPathComponent("WidgetLayouts.png"), options: .atomic)
     }
 }
