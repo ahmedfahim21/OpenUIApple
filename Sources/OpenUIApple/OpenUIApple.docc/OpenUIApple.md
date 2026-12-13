@@ -18,7 +18,7 @@ In this one-minute recording, a saved answer streams into AppKit, a widget picks
 
 @Video(source: "Renderer.mp4", poster: "RendererPoster.png", alt: "Podcast metrics appear as the answer streams. Changing lunch quantities in PDFKit updates the AppKit total. A Kyoto budget shows the Lang source and controls together.")
 
-Run `swift run Playground` in the repository, choose Studio metrics and press Command-R to replay it. Switch Week to Month. The listener count should change from 12,480 to 48,612.
+Run `./scripts/playground.sh` in the repository, choose Studio metrics and press Command-R to replay it. Switch Week to Month. The listener count should change from 12,480 to 48,612.
 
 ### From a route to the next stop
 
@@ -115,7 +115,7 @@ The widget product builds independently of AppKit. It targets macOS 14, iOS 17, 
 
 ### Take a snapshot to Apple Watch
 
-1. In the Mac playground, open Studio metrics, choose WidgetKit and select Downloads as the secondary metric. Choose Save JSON. You can also run `swift run Playground --examples` to generate the pictured entry at `.build/gallery/Widget.json`.
+1. In the Mac playground, open Studio metrics, choose WidgetKit and select Downloads as the secondary metric. Choose Save JSON. You can also run `./scripts/playground.sh --examples` to generate the pictured entry at `.build/gallery/Widget.json`.
 2. In Xcode, create a watchOS app and add OpenUIAppleWidgets to its target. Replace the app entry point with [Listening.swift](https://github.com/ahmedfahim21/OpenUIApple/blob/main/Examples/Watch/Listening.swift). Add Widget.json to the target’s Copy Bundle Resources.
 3. Run it in the Watch simulator. The watch reads a bundled file. To see a different answer, replace the file and rebuild. For ongoing delivery, an iPhone companion can forward updated entries with [Watch Connectivity](https://developer.apple.com/documentation/watchconnectivity).
 

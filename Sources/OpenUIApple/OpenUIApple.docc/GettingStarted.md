@@ -280,8 +280,10 @@ The repository includes a standalone Mac app with 30 examples, from a freelance 
 ```sh
 git clone https://github.com/ahmedfahim21/OpenUIApple.git
 cd OpenUIApple
-swift run Playground
+./scripts/playground.sh
 ```
+
+The launcher links the playground against the active Xcode SDK so AppKit can use the current system appearance. The macOS deployment target stays at 14.
 
 Choose Freelance invoice and raise the design hours. The line, subtotal and VAT update together. Choose Copy summary and paste it anywhere. Press Command-R to stream the example again and Command-I to inspect the source, the live state and the last host event.
 
@@ -299,7 +301,7 @@ In Studio metrics, switch to Month. Choose WidgetKit, rename the snapshot and se
 
 ### Test the current answer in Device Hub
 
-Run `swift run Playground` from the checkout with Xcode selected. Open Print break-even and press Command-R. Type 18 as the quote arrives. When the supplier revises the setup fee, select WidgetKit and choose Selected quote as the primary metric. Click Test in Device Hub, pick an iPhone, iPad or Apple Watch, then click Run. Look for $63 on the selected simulator.
+Run `./scripts/playground.sh` from the checkout with Xcode selected. Open Print break-even and press Command-R. Type 18 as the quote arrives. When the supplier revises the setup fee, select WidgetKit and choose Selected quote as the primary metric. Click Test in Device Hub, pick an iPhone, iPad or Apple Watch, then click Run. Look for $63 on the selected simulator.
 
 The playground builds and installs OpenUI Preview using Xcode’s simulator tools. If [Device Hub](https://developer.apple.com/documentation/xcode/device-hub) opens on another device, select the simulator you chose. On iPhone or iPad, add OpenUI Preview from the Home Screen widget gallery to try system tinting. Apple Watch opens the snapshot in a watch app. For ActivityKit, choose Show rundown, adjust the delay in AppKit, then open ActivityKit and run on iPhone. Tap Start Live Activity and lock the simulated phone.
 
@@ -319,11 +321,13 @@ Open Meeting planner, change the London hour, then select EventKit and choose a 
 
 ### Compare costs and quantities
 
-Choose Catering order, then Charts. Switch between Count and Total (USD) to see why the two menu options account for different shares of the bill. Use the share menu to export the underlying table for Numbers. Charts treats the first column as labels and offers columns that contain numbers throughout.
+Open Venue capacity, change the walk-in count and select Charts. Compare confirmed guests, walk-ins and crew. In Catering order, switch between Count and Total (USD) to compare the share of meals with the share of the bill. Use the share menu to export the underlying table for Numbers. Charts treats the first column as labels and offers columns that contain numbers throughout.
 
 @Image(source: "Plot.png", alt: "A chart generated from the Venue capacity table compares confirmed guests, walk-ins and crew.")
 
 ### Review the file you will send
+
+Open Freelance invoice in Quick Look to review the line items before sending it. Choose Edit in PDFKit to change the design hours.
 
 In Bike return, check Helmet returned and choose Apply Changes. After the refund changes from $55 to $75, select Quick Look to review the resulting receipt. Use PDFKit when you want to edit fields and Quick Look to see the file as the system displays it.
 

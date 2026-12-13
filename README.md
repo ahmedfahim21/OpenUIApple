@@ -9,16 +9,23 @@ A native AppKit renderer for OpenUI Lang, distributed as a Swift package. One st
 ![Berlin route in AppKit, a WidgetKit preview with nine parcels remaining, and the iPhone Lock Screen Live Activity showing Bookshop Mitte next](Sources/OpenUIApple/OpenUIApple.docc/Resources/DeliveryLive.png)
 
 ```sh
-git clone https://github.com/ahmedfahim21/OpenUIApple.git && cd OpenUIApple && swift run Playground
+git clone https://github.com/ahmedfahim21/OpenUIApple.git && cd OpenUIApple && ./scripts/playground.sh
 ```
 
-Try Print break-even. Press Command-R and type 18 while the quote streams in. A recorded price change moves the break-even point to 15 posters and preserves your edit. In PDFKit, open Catering order, change 28 standard meals to 31 and choose Apply Changes. With the inspector closed in a wide window, the AppKit total beside the PDF changes from $416 to $452.
-
-No key needed. The playground replays saved answers, or generates fresh ones with your model.
-
-For the Mac window pictured above, run `swift run DeliveryBoard` from the repository. Check Bookshop Mitte and watch the next stop and parcel count change. The route uses Apple Maps and needs internet access. The floating WidgetKit preview uses the board’s two summary metrics. The [iPhone sample](Examples/Delivery) runs the Live Activity on the Lock Screen. Each app keeps its progress locally.
+For the Berlin route pictured above, run `swift run DeliveryBoard` from the repository. Check Bookshop Mitte and watch the next stop and parcel count change. The route uses Apple Maps and needs internet access. The floating WidgetKit preview uses the board’s two summary metrics. The [iPhone sample](Examples/Delivery) runs the Live Activity on the Lock Screen. Each app keeps its progress locally.
 
 In the playground, edit a quote and choose WidgetKit → Test in Device Hub to run the selected metrics on an iPhone, iPad or Apple Watch simulator. ActivityKit offers the same action for iPhone. [Try the simulator walkthrough](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/gettingstarted/#Test-the-current-answer-in-Device-Hub).
+
+### Try the playground
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="Sources/OpenUIApple/OpenUIApple.docc/Resources/PressCompare~dark.png">
+  <img src="Sources/OpenUIApple/OpenUIApple.docc/Resources/PressCompare.png" alt="The Mac playground compares two print quotes. For 24 posters the press saves $12.">
+</picture>
+
+Open Print break-even. Press Command-R and type 18 while the quote streams in. A recorded price change moves the break-even point to 15 posters and preserves your edit. In PDFKit, open Catering order, change 28 standard meals to 31 and choose Apply Changes. With the inspector closed in a wide window, the AppKit total beside the PDF changes from $416 to $452.
+
+[Watch both edits in 15 seconds](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/examples/). No key needed. The playground replays saved answers, or generates fresh ones with your model.
 
 ## Why this renderer
 
@@ -120,10 +127,10 @@ The [guide](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple
 Switch the toolbar from Saved to Live to generate each example with your model. Every example sends its request with the facts a person would give, so answers come back complete. Pick a model in Settings (Command-Comma): OpenUI Cloud, or any OpenAI-compatible endpoint, including local Ollama or LM Studio. Keys live in your Keychain.
 
 ```sh
-THESYS_API_KEY=sk-th-... swift run Playground                                    # OpenUI Cloud
-OPENAI_API_KEY=sk-... OPENAI_MODEL=gpt-4.1-mini swift run Playground             # OpenAI-compatible
-OPENAI_BASE_URL=http://localhost:11434/v1 OPENAI_MODEL=llama3.2 swift run Playground  # local, no key
-swift run Playground --example "Lease review" --ask ""                           # one example, live
+THESYS_API_KEY=sk-th-... ./scripts/playground.sh                                    # OpenUI Cloud
+OPENAI_API_KEY=sk-... OPENAI_MODEL=gpt-4.1-mini ./scripts/playground.sh             # OpenAI-compatible
+OPENAI_BASE_URL=http://localhost:11434/v1 OPENAI_MODEL=llama3.2 ./scripts/playground.sh  # local, no key
+./scripts/playground.sh --example "Lease review" --ask ""                           # one example, live
 ```
 
 `OPENUI_MODEL` sets the Cloud model (default `openai/gpt-5.5`). `THESYS_API_BASE_URL` points at another Gateway. `--pdfkit` and `--mapkit` start on a tab. A refused key or cut-off answer shows in red, never replaced by a saved answer.
@@ -136,8 +143,8 @@ Each [guide page](https://ahmedfahim21.github.io/OpenUIApple/) has Setup for age
 
 - `bash scripts/check.sh`: release build, tests, conformance fixtures and a type-check of the guide.
 - `bash scripts/check-extensions.sh`: type-checks the widget product and the iPhone examples (iOS, watchOS and visionOS simulator SDKs).
-- `swift run Playground --examples`: replays every example, checks every lease quote and map result, and rebuilds the gallery. Needs a graphical session and internet.
-- `swift run Playground --gallery --capture .build/light --light`: native window captures (macOS 14.4+); repeat with `.build/dark --dark`. Keep the window in front until it closes.
+- `./scripts/playground.sh --examples`: replays every example, checks every lease quote and map result, and rebuilds the gallery. Needs a graphical session and internet.
+- `./scripts/playground.sh --gallery --capture .build/light --light`: native window captures (macOS 14.4+); repeat with `.build/dark --dark`. Keep the window in front until it closes.
 - `bash scripts/docs.sh`: builds the DocC site (Xcode 27, Node 22.15+).
 - `bash scripts/sync-fixtures.sh`: copies the spec fixtures after an OpenUI update.
 

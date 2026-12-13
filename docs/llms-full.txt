@@ -16,7 +16,7 @@ In this one-minute recording, a saved answer streams into AppKit, a widget picks
 
 [Podcast metrics appear as the answer streams. Changing lunch quantities in PDFKit updates the AppKit total. A Kyoto budget shows the Lang source and controls together.](https://ahmedfahim21.github.io/OpenUIApple/videos/com.ahmedfahim.OpenUIApple/Renderer.mp4)
 
-Run `swift run Playground` in the repository, choose Studio metrics and press Command-R to replay it. Switch Week to Month. The listener count should change from 12,480 to 48,612.
+Run `./scripts/playground.sh` in the repository, choose Studio metrics and press Command-R to replay it. Switch Week to Month. The listener count should change from 12,480 to 48,612.
 
 ### From a route to the next stop
 
@@ -113,7 +113,7 @@ The widget product builds independently of AppKit. It targets macOS 14, iOS 17, 
 
 ### Take a snapshot to Apple Watch
 
-- In the Mac playground, open Studio metrics, choose WidgetKit and select Downloads as the secondary metric. Choose Save JSON. You can also run `swift run Playground --examples` to generate the pictured entry at `.build/gallery/Widget.json`.
+- In the Mac playground, open Studio metrics, choose WidgetKit and select Downloads as the secondary metric. Choose Save JSON. You can also run `./scripts/playground.sh --examples` to generate the pictured entry at `.build/gallery/Widget.json`.
 - In Xcode, create a watchOS app and add OpenUIAppleWidgets to its target. Replace the app entry point with [Listening.swift](https://github.com/ahmedfahim21/OpenUIApple/blob/main/Examples/Watch/Listening.swift). Add Widget.json to the target’s Copy Bundle Resources.
 - Run it in the Watch simulator. The watch reads a bundled file. To see a different answer, replace the file and rebuild. For ongoing delivery, an iPhone companion can forward updated entries with [Watch Connectivity](https://developer.apple.com/documentation/watchconnectivity).
 
@@ -1976,9 +1976,9 @@ This 15-second recording uses scripted edits with the real controls and a saved 
 
 Open Print break-even and press Command-R. Start typing 18 while the suppliers arrive. The saved patch changes the setup fee to $45. The press quote falls from $78 to $63. Digital stays at $72. Command-I shows the patch separately from the recorded answer. In Catering order, widen the window and close the inspector to see the PDF and AppKit together. Change 28 to 31 and choose Apply Changes. The Mac row updates to 31 meals at $12 each. The total changes from $416 to $452 and the highlight fades.
 
-Each request comes with a saved OpenUI Lang response, and each shows something different: Swift Charts for a year of spending, a lease with its risky clauses highlighted, a sign-up sheet with a signature, an invoice that gets a PAID stamp, a printed trip pack with an Apple Maps image, and routes, drive times and nearby places from Apple Maps. Run `swift run Playground` in the repository, select an example and press Command-I to see the request, the program, the live state and the last host event. Press Command-R to replay the stream.
+Each request comes with a saved OpenUI Lang response, and each shows something different: Swift Charts for a year of spending, a lease with its risky clauses highlighted, a sign-up sheet with a signature, an invoice that gets a PAID stamp, a printed trip pack with an Apple Maps image, and routes, drive times and nearby places from Apple Maps. Run `./scripts/playground.sh` in the repository, select an example and press Command-I to see the request, the program, the live state and the last host event. Press Command-R to replay the stream.
 
-In PDFKit, edit shaded fields and choose Apply Changes to recalculate the document in place. Switch to AppKit for live controls and hand-drawn signatures. Select WidgetKit to choose metrics, ActivityKit to preview changing status, Charts to compare numeric columns or EventKit to check local times and save a calendar file. Quick Look opens a copy for review. Choose Edit in PDFKit to change the underlying answer. Each destination filters the sidebar to compatible examples. The PDFKit tab lists the documents meant to be sent, and the MapKit tab lists the places and routes. Use `swift run Playground --pdfkit` or `swift run Playground --mapkit` to start on a tab. Requests are local and no model key is needed. The map examples ask Apple Maps for places, directions and street views, so they need internet access.
+In PDFKit, edit shaded fields and choose Apply Changes to recalculate the document in place. Switch to AppKit for live controls and hand-drawn signatures. Select WidgetKit to choose metrics, ActivityKit to preview changing status, Charts to compare numeric columns or EventKit to check local times and save a calendar file. Quick Look opens a copy for review. Choose Edit in PDFKit to change the underlying answer. Each destination filters the sidebar to compatible examples. The PDFKit tab lists the documents meant to be sent, and the MapKit tab lists the places and routes. Use `./scripts/playground.sh --pdfkit` or `./scripts/playground.sh --mapkit` to start on a tab. Requests are local and no model key is needed. The map examples ask Apple Maps for places, directions and street views, so they need internet access.
 
 The playground acts as the host app. CopyToClipboard writes to the clipboard. With a model configured, @ToAssistant opens an editable preview of the message and its explicit context. Choose Send to stream a new interface or Cancel to keep the current one. Without a model, inspect the event with Command-I. Links stay in the inspector.
 
@@ -2961,8 +2961,10 @@ The repository includes a standalone Mac app with 30 examples, from a freelance 
 ```sh
 git clone https://github.com/ahmedfahim21/OpenUIApple.git
 cd OpenUIApple
-swift run Playground
+./scripts/playground.sh
 ```
+
+The launcher links the playground against the active Xcode SDK so AppKit can use the current system appearance. The macOS deployment target stays at 14.
 
 Choose Freelance invoice and raise the design hours. The line, subtotal and VAT update together. Choose Copy summary and paste it anywhere. Press Command-R to stream the example again and Command-I to inspect the source, the live state and the last host event.
 
@@ -2980,7 +2982,7 @@ In Studio metrics, switch to Month. Choose WidgetKit, rename the snapshot and se
 
 ### Test the current answer in Device Hub
 
-Run `swift run Playground` from the checkout with Xcode selected. Open Print break-even and press Command-R. Type 18 as the quote arrives. When the supplier revises the setup fee, select WidgetKit and choose Selected quote as the primary metric. Click Test in Device Hub, pick an iPhone, iPad or Apple Watch, then click Run. Look for $63 on the selected simulator.
+Run `./scripts/playground.sh` from the checkout with Xcode selected. Open Print break-even and press Command-R. Type 18 as the quote arrives. When the supplier revises the setup fee, select WidgetKit and choose Selected quote as the primary metric. Click Test in Device Hub, pick an iPhone, iPad or Apple Watch, then click Run. Look for $63 on the selected simulator.
 
 The playground builds and installs OpenUI Preview using Xcode’s simulator tools. If [Device Hub](https://developer.apple.com/documentation/xcode/device-hub) opens on another device, select the simulator you chose. On iPhone or iPad, add OpenUI Preview from the Home Screen widget gallery to try system tinting. Apple Watch opens the snapshot in a watch app. For ActivityKit, choose Show rundown, adjust the delay in AppKit, then open ActivityKit and run on iPhone. Tap Start Live Activity and lock the simulated phone.
 
@@ -3000,11 +3002,13 @@ Open Meeting planner, change the London hour, then select EventKit and choose a 
 
 ### Compare costs and quantities
 
-Choose Catering order, then Charts. Switch between Count and Total (USD) to see why the two menu options account for different shares of the bill. Use the share menu to export the underlying table for Numbers. Charts treats the first column as labels and offers columns that contain numbers throughout.
+Open Venue capacity, change the walk-in count and select Charts. Compare confirmed guests, walk-ins and crew. In Catering order, switch between Count and Total (USD) to compare the share of meals with the share of the bill. Use the share menu to export the underlying table for Numbers. Charts treats the first column as labels and offers columns that contain numbers throughout.
 
 ![A chart generated from the Venue capacity table compares confirmed guests, walk-ins and crew.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/Plot.png)
 
 ### Review the file you will send
+
+Open Freelance invoice in Quick Look to review the line items before sending it. Choose Edit in PDFKit to change the design hours.
 
 In Bike return, check Helmet returned and choose Apply Changes. After the refund changes from $55 to $75, select Quick Look to review the resulting receipt. Use PDFKit when you want to edit fields and Quick Look to see the file as the system displays it.
 

@@ -69,7 +69,24 @@ for (const item of gallery.primaryContentSections[0].content) {
 }
 assert.equal(seen.size, 30)
 for (const file of ['SignupDevices.png', 'StudioMac.png', 'DeliveryLive.png', 'OfficeDevices.png', 'RentalDevices.png', 'KyotoDevices.png', 'Wrist.png', 'RunActivity.png']) assert.ok(overview.includes(file), file)
-console.log('Checked 30 screenshot pairs and the device guide')
+const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8')
+assert.ok(readme.includes('./scripts/playground.sh'))
+for (const file of ['PressCompare.png', 'PressCompare~dark.png']) {
+  assert.ok(readme.includes('Sources/OpenUIApple/OpenUIApple.docc/Resources/' + file))
+}
+for (const page of ['gettingstarted', 'examples']) {
+  assert.ok(pages['documentation/openuiapple/' + page].includes('./scripts/playground.sh'))
+}
+const guide = JSON.parse(read('data/documentation/openuiapple/gettingstarted.json'))
+for (const name of ['WidgetStudio', 'LivePreview', 'Calendar', 'Plot', 'FilePreview']) {
+  const images = guide.references[name + '.png'].variants
+  assert.deepEqual(images.map(v => v.url.split('/').pop()).sort(), [name + '.png', name + '~dark.png'])
+  for (const {url} of images) {
+    assert.deepEqual(readFileSync(new URL('../docs' + url, import.meta.url)),
+      readFileSync(new URL('../Sources/OpenUIApple/OpenUIApple.docc/Resources/' + url.split('/').pop(), import.meta.url)))
+  }
+}
+console.log('Checked 35 screenshot pairs, README and device guide')
 for (const name of ['signup', 'kyoto', 'expense', 'invoice', 'lease']) {
   assert.ok(overview.includes('/' + name + '.pdf'), name)
   assert.deepEqual(readFileSync(new URL('../docs/' + name + '.pdf', import.meta.url)),
