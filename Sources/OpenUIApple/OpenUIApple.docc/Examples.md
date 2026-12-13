@@ -8,7 +8,7 @@ Each request comes with a saved OpenUI Lang response, and each shows something d
 
 In PDFKit, edit shaded fields and choose Apply Changes to recalculate the document in place. Switch to AppKit for live controls and hand-drawn signatures. Select WidgetKit to choose metrics, ActivityKit to preview changing status, Charts to compare numeric columns or EventKit to check local times and save a calendar file. Quick Look opens a copy for review. Choose Edit in PDFKit to change the underlying answer. Each destination filters the sidebar to compatible examples. The PDFKit tab lists the documents meant to be sent, and the MapKit tab lists the places and routes. Use `swift run Playground --pdfkit` or `swift run Playground --mapkit` to start on a tab. Requests are local and no model key is needed. The map examples ask Apple Maps for places, directions and street views, so they need internet access.
 
-The playground acts as the host app. It registers a `CopyToClipboard` action that really copies, and shows every other event, such as a follow-up request, without acting on it.
+The playground acts as the host app. CopyToClipboard writes to the clipboard. With a model configured, @ToAssistant opens an editable preview of the message and its explicit context. Choose Send to stream a new interface or Cancel to keep the current one. Without a model, inspect the event with Command-I. Links stay in the inspector.
 
 In your app, give the model ``AppleDocument/prompt`` and the request on your server, then stream the returned program to ``AppleDocument/consume(_:)``. Give the model verified data for facts such as prices, availability and coordinates.
 
@@ -76,7 +76,7 @@ reset = Button("Restore defaults", @Reset($days, $rate, $rail, $city))
 
 With it: Monthly budget $3,000. Spending Jan to Jun: $2,840, $3,120, $2,950, $3,410, $3,060, $3,380. Housing is $1,500 every month. Groceries: 620, 700, 650, 810, 690, 760. Travel: 180, 300, 160, 420, 220, 380. Everything else: 540, 620, 640, 680, 650, 740.
 
-Compare the two lines: spending crossed the $3,000 budget in February, April and June. Drag Trim groceries to 20% and the saving by December updates. The stacked areas and the donut use the same months.
+Compare the two lines: spending crossed the $3,000 budget in February, April, May and June. Drag Trim groceries to 20% and the saving by December updates. The stacked areas and the donut use the same months.
 
 @Image(source: "Spending.png", alt: "A line chart compares spending to the monthly budget above a breakdown by category.")
 
@@ -96,9 +96,9 @@ plan = Form([Slider("Trim groceries by %", 0, 30, $trim), Metric("Saved by Decem
 
 “Split December’s rent and bills between Maya, Leo and Sam. Maya has the bigger room.”
 
-With it: Rent $2,400, electricity $140, internet $60. Maya pays a $300 premium for the bigger room; the rest is shared equally. I’d like to post the split to our flat chat.
+With it: Rent $2,400, electricity $140, internet $60. Maya pays a $300 premium for the bigger room; the rest is shared equally. Help me draft a message explaining the split to my flatmates.
 
-Raise the room premium to $400. Maya’s slice of the donut grows while Leo and Sam pay less. Send the split to see the event the host receives, with every amount in its context.
+Raise the room premium to $400. Maya’s slice of the donut grows while Leo and Sam pay less. Choose Draft a message to review the amounts before asking your model for a reply.
 
 @Image(source: "Split.png", alt: "Rent and bills split between three roommates with a slider for the larger room.")
 
@@ -110,35 +110,44 @@ $premium = 300
 root = Column([Heading("December bills"), bills, shares, chart, send])
 bills = Form([Slider("Rent", 1500, 4000, $rent), Stepper("Electricity", 0, 400, $power), Stepper("Internet", 0, 150, $internet), Slider("Bigger room premium", 0, 600, $premium)])
 shared = ($rent - $premium + $power + $internet) / 3
-maya = @Round(shared + $premium, 2)
 each = @Round(shared, 2)
+maya = @Round($rent + $power + $internet - 2 * each, 2)
 shares = Row([Card([Metric("Maya", "$" + maya)]), Card([Metric("Leo", "$" + each)]), Card([Metric("Sam", "$" + each)])])
 chart = Card([Text("Who pays what"), PieChart(["Maya", "Leo", "Sam"], [maya, each, each])])
-send = Button("Post the split to the flat chat", @ToAssistant("Post this split to our flat chat", {maya: maya, leo: each, sam: each}))
+send = Button("Draft a message", @ToAssistant("Draft a short note explaining the December bill split in USD. Include the larger room premium and each share.", {rent: $rent, electricity: $power, internet: $internet, premium: $premium, maya: maya, leo: each, sam: each}))
 ```
 
 ### Subscription audit
 
-“List my subscriptions and show what I’d save in a year if I cancel some.”
+“Can I get my subscriptions under $50 a month? Let me try cuts and compare the yearly savings.”
 
-With it: Music $10.99 a month, video $15.49, cloud storage $2.99, news $4.99 (already cancelled), gym $39. I want a cancellation list I can copy.
+With it: Music $10.99, video $15.49, cloud storage $2.99 and gym $39 monthly. I already cancelled news. Let me adjust the budget and copy only the new cancellations.
 
-Turn off the gym membership. The yearly saving jumps by $468 and the bars shrink. Copy the cancellation list to paste it into a reminder.
+Turn off Gym. The remaining services cost $29.47 a month and save $468 a year. Try a different cap or ask for another combination that keeps the gym.
 
-@Image(source: "Subscriptions.png", alt: "Subscription switches update monthly costs, annual costs and savings.")
+@Image(source: "Subscriptions.png", alt: "A $50 monthly cap, four subscription switches and a plan that updates with each choice.")
 
 ```
+$cap = 50
 $music = true
 $video = true
 $cloud = true
-$news = false
 $gym = true
-root = Column([Heading("Subscriptions"), Text("Turn off anything you no longer use."), services, totals, chart, copy])
-services = Form([Toggle("Music · $10.99 a month", $music), Toggle("Video · $15.49 a month", $video), Toggle("Cloud storage · $2.99 a month", $cloud), Toggle("News · $4.99 a month", $news), Toggle("Gym · $39 a month", $gym)])
-monthly = ($music ? 10.99 : 0) + ($video ? 15.49 : 0) + ($cloud ? 2.99 : 0) + ($news ? 4.99 : 0) + ($gym ? 39 : 0)
-totals = Row([Card([Metric("Per month", "$" + @Round(monthly, 2))]), Card([Metric("Per year", "$" + @Round(monthly * 12, 2))]), Card([Metric("Saved per year", "$" + @Round((68.47 - monthly) * 12, 2))])])
-chart = Card([Text("Monthly cost · USD"), BarChart(["Music", "Video", "Cloud", "News", "Gym"], [$music ? 10.99 : 0, $video ? 15.49 : 0, $cloud ? 2.99 : 0, $news ? 4.99 : 0, $gym ? 39 : 0])])
-copy = Button("Copy the cancellation list", @CopyToClipboard("Cancel: " + ($music ? "" : "Music ") + ($video ? "" : "Video ") + ($cloud ? "" : "Cloud ") + ($news ? "" : "News ") + ($gym ? "" : "Gym")))
+root = Stack([title, budget, totals, services, chart, review, actions], "column", "s")
+title = Heading("Subscription audit")
+budget = Slider("Monthly cap · USD", 20, 80, $cap)
+cents = ($music ? 1099 : 0) + ($video ? 1549 : 0) + ($cloud ? 299 : 0) + ($gym ? 3900 : 0)
+gap = @Round($cap * 100 - cents, 0)
+totals = Row([Card([Metric("Monthly cost", "$" + cents / 100)]), Card([Metric("Saved per year", "$" + (6847 - cents) * 12 / 100)]), Card([Metric("Budget", gap < 0 ? "$" + (0 - gap) / 100 + " over" : "$" + gap / 100 + " left")])])
+services = Form([Toggle("Music · $10.99", $music), Toggle("Video · $15.49", $video), Toggle("Cloud storage · $2.99", $cloud), Toggle("Gym · $39", $gym)])
+chart = BarChart(["Music", "Video", "Cloud", "Gym"], [$music ? 10.99 : 0, $video ? 15.49 : 0, $cloud ? 2.99 : 0, $gym ? 39 : 0])
+cuts = ($music ? "" : " Music") + ($video ? "" : " Video") + ($cloud ? "" : " Cloud storage") + ($gym ? "" : " Gym")
+plan = cuts == "" ? "Keep all four subscriptions" : "Cancel:" + cuts
+review = List([plan, $cap < 39 ? "The gym alone exceeds this budget." : (gap < 0 ? "Try turning off a service to close the gap." : "This plan fits your monthly cap.")])
+actions = Buttons([copy, alternative, reset])
+copy = Button("Copy plan", @CopyToClipboard(plan))
+alternative = Button("Keep the gym", @ToAssistant("Find the fewest cuts to keep the gym within my monthly cap in USD. Compare with my current plan and flag an impossible cap.", {cap: $cap, cuts: cuts, gym: 39, music: 10.99, video: 15.49, cloud: 2.99}))
+reset = Button("Reset", @Reset($cap, $music, $video, $cloud, $gym))
 ```
 
 ### Meeting planner

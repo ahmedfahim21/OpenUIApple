@@ -547,7 +547,38 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
 }
 
 extension Studio {
-    /// The playground is the host: it copies text for @CopyToClipboard and reports every other event without acting on it.
+    /// Only the explicit action payload is offered to the model. Never append the full form or source.
+    func reviewFollowUp(_ message: String, context: String?) {
+        guard case .ready(let connection) = setup else {
+            notice = "Follow-up ready. Configure a model in Settings to send it."
+            return
+        }
+        let alert = NSAlert()
+        alert.messageText = "Review follow-up"
+        alert.informativeText = "Edit the request before sending it to " + connection.label + ". A new answer will replace this one."
+        let review = NSTextView.scrollableTextView()
+        review.frame = NSRect(x: 0, y: 0, width: 430, height: 180)
+        guard let field = review.documentView as? NSTextView else { preconditionFailure("Missing request editor") }
+        field.isRichText = false
+        field.font = .systemFont(ofSize: 14)
+        field.textContainerInset = NSSize(width: 8, height: 8)
+        field.string = message + (context.map { "\n\nCurrent choices (JSON)\n" + $0 } ?? "")
+        alert.accessoryView = review
+        alert.addButton(withTitle: "Cancel")
+        alert.addButton(withTitle: "Send")
+        alert.beginSheetModal(for: window) { [weak self] result in
+            guard result == .alertSecondButtonReturn, let self else { return }
+            let request = field.string.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !request.isEmpty else { return }
+            self.source = .live
+            self.sourceControl.selectedSegment = AnswerSource.live.rawValue
+            self.updateLiveControls()
+            self.askField.stringValue = ""
+            self.generate(request, for: nil)
+        }
+    }
+
+    /// The playground handles clipboard and follow-up requests. Links stay in the inspector.
     func received(_ event: HostAction) {
         switch event.request {
         case .custom("CopyToClipboard", let params):
@@ -557,8 +588,8 @@ extension Studio {
             notice = "Copied to the clipboard: " + text
         case .custom(let name, _):
             notice = "Received @" + name
-        case .continueConversation(let message, _):
-            notice = "Your app would send this follow-up to the model: “" + message + "”"
+        case .continueConversation(let message, let context):
+            reviewFollowUp(message, context: context)
         case .openURL(let url):
             notice = "Your app would open " + (url.host ?? url.absoluteString)
         }

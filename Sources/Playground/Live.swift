@@ -134,9 +134,10 @@ extension Studio {
         liveError = nil
         notice = nil
         lastEvent = nil
-        requestLabel.stringValue = "“" + request + "”"
+        let title = String(request.prefix(while: { !$0.isNewline }).prefix(160))
+        requestLabel.stringValue = "“" + title + "”"
         hintLabel.stringValue = "Generating with " + connection.label + "…"
-        window.title = example.map { Example.all[$0].title } ?? request
+        window.title = example.map { Example.all[$0].title } ?? title
         if example == nil {
             // A typed request is not the selected example.
             updatingSidebar = true

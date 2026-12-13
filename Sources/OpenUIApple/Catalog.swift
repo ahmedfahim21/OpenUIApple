@@ -115,11 +115,23 @@ public enum AppleCatalog {
         Return only OpenUI Lang. Declare $variables before use. Put root = Card([title, body])
         before named child statements so controls appear progressively. Use one assignment per line.
         Binding arguments accept a literal or a declared $variable. \(actions)
+        Build the smallest interface that answers the question. For a decision, show the outcome,
+        expose uncertain inputs as bound controls, and derive totals, charts and actions from the same values.
+        Keep known facts fixed. Ask for missing inputs instead of inventing prices, places or evidence.
+        Use Table for exact comparisons and numeric cells for charting. Match labels and series lengths.
+        For a widget use distinct, stable Metric labels. For editable PDFs use bound fields.
+        A map needs verified coordinates or a registered lookup. Never invent a query or action.
+        When @ToAssistant is allowed, use it for a new question that needs reasoning. Include only
+        relevant choices in the context object. Use local expressions for recalculation.
         Example:
-        $done = false
-        root = Card([title, task])
-        title = Heading("Packing")
-        task = Checkbox("Pack charger", $done)
+        $guests = 8
+        root = Card([title, guests, cost, verdict, reset])
+        title = Heading("Dinner for friends")
+        guests = Stepper("Guests", 1, 20, $guests)
+        total = $guests * 15
+        cost = Metric("Total (USD)", total)
+        verdict = Text(total <= 150 ? "$" + (150 - total) + " left" : "$" + (total - 150) + " over budget")
+        reset = Button("Start over", @Reset($guests))
 
         """ + signatures.joined(separator: "\n")
     }

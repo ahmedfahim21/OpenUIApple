@@ -5,6 +5,64 @@ import Testing
 @MainActor
 @Suite(.serialized)
 struct SpecFeatureTests {
+    @Test func promptExampleStreamsAndRecalculates() throws {
+        let model = try AppleDocument()
+        let example = try #require(model.prompt.components(separatedBy: "Example:\n").dropFirst().first)
+        let program = try #require(example.components(separatedBy: "\nStack(").first)
+        for line in program.split(separator: "\n") {
+            model.push(line + "\n")
+            if line.hasPrefix("guests =") {
+                #expect(model.blocks.contains { $0.type == "Stepper" })
+                model.edit("$guests", .number(12))
+            }
+        }
+        model.finish()
+        #expect(model.errors.isEmpty)
+        #expect(model.state == ["$guests": "12"])
+        #expect(model.blocks.first { $0.type == "Metric" }?.value.text == "180")
+        #expect(model.blocks.first { $0.type == "Text" }?.lines == ["$30 over budget"])
+        model.perform(try #require(model.blocks.last?.action))
+        #expect(model.state == ["$guests": "8"])
+        #expect(model.blocks.first { $0.type == "Text" }?.lines == ["$30 left"])
+    }
+
+    // Exercise the exact program copied by developers from the generated playground guide.
+    @Test func subscriptionAuditUsesCurrentChoices() throws {
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+            .deletingLastPathComponent().deletingLastPathComponent()
+        let guide = try String(contentsOf: root.appendingPathComponent("Sources/OpenUIApple/OpenUIApple.docc/Examples.md"), encoding: .utf8)
+        let section = try #require(guide.components(separatedBy: "### Subscription audit").dropFirst().first)
+        let program = try #require(section.components(separatedBy: "```").dropFirst().first)
+        var events: [HostAction] = []
+        let copy = CustomAction("CopyToClipboard", parameters: ["text"], description: "Copy the plan")
+        let doc = try AppleDocument(components: [], tools: [], actions: [copy]) { events.append($0) }
+        doc.push(program)
+        doc.finish()
+        #expect(doc.errors.isEmpty)
+        func metrics() -> [String] { doc.blocks.filter { $0.type == "Metric" }.map { $0.value.text } }
+        func press(_ label: String) throws {
+            doc.perform(try #require(doc.blocks.first { $0.label == label }?.action))
+        }
+        let original = doc.state
+        #expect(metrics() == ["$68.47", "$0", "$18.47 over"])
+        doc.edit("$gym", .bool(false))
+        #expect(metrics() == ["$29.47", "$468", "$20.53 left"])
+        doc.edit("$cap", .number(25))
+        #expect(metrics() == ["$29.47", "$468", "$4.47 over"])
+        #expect(doc.blocks.first { $0.type == "List" }?.lines == ["•  Cancel: Gym", "•  The gym alone exceeds this budget."])
+        #expect(events.isEmpty)
+        try press("Copy plan")
+        try press("Keep the gym")
+        #expect(events.count == 2)
+        #expect(events.first?.request == .custom(name: "CopyToClipboard", paramsJSON: #"{"text":"Cancel: Gym"}"#))
+        #expect(events.last?.request == .continueConversation(
+            message: "Find the fewest cuts to keep the gym within my monthly cap in USD. Compare with my current plan and flag an impossible cap.",
+            contextJSON: #"{"cap":25,"cuts":" Gym","gym":39,"music":10.99,"video":15.49,"cloud":2.99}"#))
+        try press("Reset")
+        #expect(doc.state == original)
+        #expect(events.count == 2)
+    }
+
     @Test func namedFormSendsItsFieldsWithTheEvent() throws {
         var events: [HostAction] = []
         let doc = try AppleDocument(components: []) { events.append($0) }
