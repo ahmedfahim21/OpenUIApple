@@ -18,7 +18,7 @@ enum Destination: String, Codable, CaseIterable {
             case .preview: return example.destination == .pdf
             case .event: return example.source.contains("$hour =")
             case .chart: return ["Venue capacity", "Catering order", "Bike return", "Kyoto trip pack", "Walking tour", "Delivery run"].contains(example.title)
-            case .activity: return ["Delivery run", "Venue capacity", "Catering order", "Coffee stock"].contains(example.title)
+            case .activity: return ["Delivery run", "Venue capacity", "Catering order", "Coffee stock", "Show rundown"].contains(example.title)
             case .widget: return example.source.contains("Metric(")
             }
         }
@@ -51,6 +51,8 @@ struct Example: Codable {
     let source: String
     /// OpenUI Lang for a document the answer reviews, printed to a PDF the PDFKit tab annotates.
     var attachment: String? = nil
+    /// An optional recorded model edit applied after the last replay chunk.
+    var replayPatch: String? = nil
 
     /// What Live mode sends: the request, its facts, and the text of any attached document.
     var message: String {
@@ -105,6 +107,148 @@ struct Example: Codable {
         rail = Toggle("Rail pass · $85", $rail)
         cost = BarChart(["Stay", "Rail"], [$days * $rate, $rail ? 85 : 0])
         reset = Button("Restore defaults", @Reset($days, $rate, $rail, $city))
+        """),
+        Example(destination: .app, icon: "printer.fill", title: "Print break-even",
+                request: "Should I pay per poster or book a press run? Let me type the quantity while you compare.",
+                data: "Digital costs $4 per poster. Press costs $60 setup plus $1 per poster. Start with 24 copies. The supplier later lowers the press setup to $45.",
+                hint: "Press Replay and type 18 into Posters. The saved follow-up lowers setup from $60 to $45 without resetting your quantity. Select a supplier to inspect the quote.",
+                source: """
+        $qty = "24"
+        root = Column([qty, title, suppliers, totals, verdict, graph])
+        qty = Input("Posters", $qty, {required: true, pattern: "^[1-9][0-9]{0,3}$"})
+        $shop = "Press"
+        title = Heading("Poster run")
+        setup = 60
+        count = $qty * 1
+        valid = count > 0 && count <= 9999 && count % 1 == 0
+        digital = valid ? count * 4 : 0
+        press = valid ? setup + count : 0
+        suppliers = Comparison("Choose a supplier", ["Digital", "Press"], [["Setup", "$0", "$" + setup], ["Each", "$4", "$1"], ["Order", "$" + digital, "$" + press]], $shop)
+        totals = Row([Card([Metric("Selected quote", valid ? "$" + ($shop == "Press" ? press : digital) : "Check quantity")]), Card([Metric("Break-even", setup / 3 + " posters")])])
+        verdict = Text(valid ? (digital == press ? "Either supplier costs the same." : (digital < press ? "Digital saves $" + (press - digital) : "Press saves $" + (digital - press))) : "Enter 1 to 9999 posters.")
+        graph = BarChart(["Digital", "Press"], [digital, press])
+        """, replayPatch: "setup = 45"),
+        Example(destination: .app, icon: "photo.on.rectangle", title: "Exhibit cover",
+                request: "Help me choose a Hubble photo for the science club exhibition. Show the image and the question it invites.",
+                data: "Use ImageGallery with these local IDs. m51 is the face-on Whirlpool Galaxy, m104 is the nearly edge-on Sombrero Galaxy, m16 shows the Pillars of Creation in the Eagle Nebula. Let me copy the selected exhibit card.",
+                hint: "Pick a thumbnail to change the exhibit question and the credit. Copy the caption for the selected photograph. All three photos are bundled for offline use.",
+                source: """
+        $photo = "m51"
+        root = Column([gallery, card, credit, copy])
+        gallery = ImageGallery("Choose a cover", [["m51", "Whirlpool Galaxy · M51"], ["m104", "Sombrero Galaxy · M104"], ["m16", "Pillars of Creation · M16"]], $photo)
+        question = $photo == "m51" ? "Can you trace both spiral arms?" : ($photo == "m104" ? "What makes this galaxy look like a hat?" : "Where does the light meet the dust?")
+        attribution = $photo == "m51" ? "NASA, ESA, S. Beckwith (STScI) and the Hubble Heritage Team (STScI/AURA)" : ($photo == "m104" ? "NASA and the Hubble Heritage Team (STScI/AURA)" : "NASA, ESA, STScI and Jeff Hester (Arizona State University)")
+        card = Heading(question)
+        credit = Text(attribution)
+        copy = Button("Copy exhibit card", @CopyToClipboard($photo + " · " + question + " · " + attribution))
+        """),
+        Example(destination: .app, icon: "clock", title: "Show rundown",
+                request: "Our concert starts late. How much time can we recover before the venue closes?",
+                data: "Doors 18:00, opener 18:30, headliner 19:00. The show ends at 20:45 with a 21:00 curfew. Delays can run up to 40 minutes. A 10-minute encore can be dropped.",
+                hint: "Increase the delay to 22 minutes. Drop the encore to get back inside curfew. Pick a milestone to see the stage manager’s cue.",
+                source: """
+        $cue = "18:30"
+        $delay = 20
+        $encore = true
+        root = Column([schedule, next, controls, result])
+        schedule = Timeline("Original call sheet", [["18:00", "Doors", "Check admission desk"], ["18:30", "Opener", "Confirm microphones"], ["19:00", "Headliner", "Clear the stage"]], $cue)
+        next = Text("Cue to send · " + ($cue == "18:00" ? "Open the lobby" : ($cue == "18:30" ? "Start sound check" : "House lights down")))
+        controls = Form([Stepper("Delay in minutes", 0, 40, $delay), Toggle("Keep the encore", $encore)])
+        margin = 15 - $delay + ($encore ? 0 : 10)
+        result = Metric("21:00 curfew", margin >= 0 ? margin + " min to spare" : (0 - margin) + " min over")
+        """),
+        Example(destination: .app, icon: "shippingbox", title: "Return options",
+                request: "I need to return a damaged lamp. Compare the return methods and prepare the right checklist.",
+                data: "Order L42. Pickup is free and needs a photo, serial number and original box. Drop-off needs a QR code and receipt. Postal return costs $8 and needs a printed label and tracking.",
+                hint: "Expand a different method. The required items and return cost change together. Collapse the section to clear the choice.",
+                source: """
+        $method = "Pickup"
+        root = Column([methods, fee, checklist])
+        methods = Accordion("Return L42", [["Pickup", "Free collection from your address. Repack the lamp in its original box."], ["Drop-off", "Show a QR code and receipt at the counter. No fee."], ["Post", "Pay $8 and keep the tracking receipt."]], $method)
+        fee = Metric("Return fee", $method == "" ? "Choose a method" : ($method == "Post" ? "$8" : "$0"))
+        checklist = List($method == "" ? ["Select a method above"] : ($method == "Pickup" ? ["Take a photo", "Record the serial number", "Find the original box"] : ($method == "Post" ? ["Print label", "Save tracking number"] : ["Get QR code", "Bring receipt"])))
+        """),
+        Example(destination: .app, icon: "rectangle.split.3x1", title: "Rain plan",
+                request: "Make two versions of our team outing and keep the group size when I switch plans.",
+                data: "12 people, up to 24. The dry plan is a picnic at $14 per guest plus $40 for blankets. The rain plan is a cooking class at $22 each with a fixed $30 room fee. Budget $300.",
+                hint: "Switch to Rain and add one guest. Check the budget, then switch back. Both plans use the same headcount.",
+                source: """
+        $weather = "Rain"
+        $people = 12
+        root = Column([plans, size, costs, chart, action])
+        plans = Tabs("Team outing", [["Sun", "Park picnic · $14 each plus $40 for blankets"], ["Rain", "Cooking class · $22 each plus $30 room hire"]], $weather)
+        size = Stepper("Guests", 1, 24, $people)
+        sun = $people * 14 + 40
+        rain = $people * 22 + 30
+        total = $weather == "Sun" ? sun : rain
+        costs = Row([Card([Metric("Total", "$" + total)]), Card([Metric("Budget", total > 300 ? "$" + (total - 300) + " over" : "$" + (300 - total) + " left")])])
+        chart = BarChart(["Picnic", "Class"], [sun, rain])
+        action = Button("Draft invitation", @ToAssistant("Draft the team invitation and include what everyone should bring.", {plan: $weather == "Sun" ? "Park picnic" : "Cooking class", people: $people, totalUSD: total}))
+        """),
+        Example(destination: .app, icon: "quote.bubble", title: "Venue terms",
+                request: "How much of our venue deposit can we get back? Show the wording behind the answer.",
+                data: "Illustrative venue agreement, page 3, section 4. Exact text: Cancellations at least 14 days before the event receive the full deposit. Later cancellations receive half. Deposit $600. Start at 12 days.",
+                hint: "Move from 12 to 14 days and check the refund. Expand the citation to inspect the supplied clause. It stays in the PDF even when collapsed.",
+                source: """
+        $days = 12
+        $show = true
+        root = Column([title, change, amounts, evidence])
+        title = Heading("Venue cancellation")
+        change = Stepper("Days before the event", 0, 30, $days)
+        refund = $days >= 14 ? 600 : 300
+        amounts = Row([Card([Metric("Refund", "$" + refund)]), Card([Metric("Retained", "$" + (600 - refund))])])
+        evidence = Citation("Sample venue agreement", "Page 3 · §4", "Cancellations at least 14 days before the event receive the full deposit. Later cancellations receive half.", $show)
+        """),
+        Example(destination: .app, icon: "bubble.left.and.bubble.right", title: "Study sprint",
+                request: "I have a short break before my algorithms interview. Let me choose what to practise and ask for a targeted exercise.",
+                data: "Topics: Trees, Graphs and Sorting. I have 5 to 30 minutes. Start with 15 minutes and Graphs. Show a preparation goal before requesting an exercise.",
+                hint: "Choose Trees and change the time. Review the exercise request with your model configured, or inspect the event offline with Command-I.",
+                source: """
+        $topic = "Graphs"
+        $minutes = 15
+        root = Column([topics, time, task, ask])
+        topics = SuggestionChips("Choose a topic", ["Trees", "Graphs", "Sorting"], $topic)
+        time = Stepper("Minutes available", 5, 30, $minutes)
+        goal = $topic == "Graphs" ? "Trace a breadth-first traversal" : ($topic == "Trees" ? "Find the height of a binary tree" : "Merge two sorted runs")
+        task = Card([Heading(goal), Text($minutes < 15 ? "Start with a three-item example." : "Trace an example and explain the running time.")])
+        ask = Button("Build my exercise", @ToAssistant("Give me an interactive practice problem with hints. Keep the solution hidden until I ask.", {topic: $topic, goal: goal, minutes: $minutes}))
+        """),
+        Example(destination: .app, icon: "list.number", title: "Train shortlist",
+                request: "Rank these trains by price and speed. Let me change which matters most and keep my chosen train selected.",
+                data: "Express $70 in 80 minutes, Regional $40 in 120 minutes, Local $25 in 160 minutes. Give one penalty point per dollar and an adjustable 0 to 2 points per minute. Start at 0.5.",
+                hint: "Turn the time penalty down to zero. Local moves up and Regional stays selected. Choose another service to copy its departure brief.",
+                source: """
+        $train = "Regional"
+        $weight = 0.5
+        root = Column([weight, ranks, fare, copy])
+        weight = Slider("Penalty points per minute", 0, 2, $weight)
+        ranks = RankedList("Score = 400 minus fare and time penalties", [["Express", @Round(330 - 80 * $weight, 1), "$70 · 80 minutes"], ["Regional", @Round(360 - 120 * $weight, 1), "$40 · 120 minutes"], ["Local", @Round(375 - 160 * $weight, 1), "$25 · 160 minutes"]], $train)
+        brief = $train == "Express" ? "$70 · 80 min" : ($train == "Regional" ? "$40 · 120 min" : "$25 · 160 min")
+        fare = Metric("Chosen service", $train + " · " + brief)
+        copy = Button("Copy trip details", @CopyToClipboard($train + " · " + brief))
+        """),
+        Example(destination: .app, icon: "calendar", title: "Festival planner",
+                request: "Show our festival schedule by day. Can I make the evening train?",
+                data: "14 May 2027 has a 10:00 workshop and 16:30 screening ending at 18:00. On 15 May the closing show ends at 20:00. Train at 19:30, station 30 minutes away. Start on May 14.",
+                hint: "Choose May 15 to see why the return train is too early. Choose an unlisted date to see the empty agenda.",
+                source: """
+        $day = "2027-05-14"
+        root = Column([schedule, train, note])
+        schedule = Calendar("Festival · May 2027", [["2027-05-14", "10:00 · Animation workshop"], ["2027-05-14", "16:30–18:00 · Screening"], ["2027-05-15", "20:00 · Closing show ends"]], $day)
+        train = Metric("19:30 train", $day == "2027-05-14" ? "60 minutes to spare" : ($day == "2027-05-15" ? "Find a later train" : "No festival events"))
+        note = Text("Allow 30 minutes to reach the station.")
+        """),
+        Example(destination: .app, icon: "folder", title: "Release checklist",
+                request: "Turn my release notes into a browsable handoff. Who owns each task and what should I ask them?",
+                data: "Mac/Build/Signing belongs to Noor, verify the signature. Mac/Build/Archive belongs to Isha, upload the archive. Web/Docs belongs to Omar, check the install guide. Web/Testing belongs to Rina, run the smoke tests.",
+                hint: "Collapse Mac, choose Web → Docs and copy the request. These are task paths from the notes. The app never reads your filesystem.",
+                source: """
+        $task = "Mac/Build/Signing"
+        root = Column([tree, owner, copy])
+        tree = TreeView("Release tasks", [["Mac/Build/Signing", "Verify the signature"], ["Mac/Build/Archive", "Upload the archive"], ["Web/Docs", "Check the install guide"], ["Web/Testing", "Run the smoke tests"]], $task)
+        person = $task == "Mac/Build/Signing" ? "Noor" : ($task == "Mac/Build/Archive" ? "Isha" : ($task == "Web/Docs" ? "Omar" : "Rina"))
+        owner = Metric("Owner", person)
+        copy = Button("Copy handoff", @CopyToClipboard(person + ", please confirm " + $task))
         """),
         Example(destination: .app, icon: "chart.xyaxis.line", title: "Spending trend",
                 request: "Am I over budget this year? Show where the money went and what trimming groceries would save.",

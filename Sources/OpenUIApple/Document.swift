@@ -119,6 +119,7 @@ struct Block {
     }
     var lines: [String] {
         if let custom { return [custom.text] }
+        if let panel = AnswerPanel(self) { return panel.lines }
         switch type {
         case "List": return self["items"].array.map { "•  " + $0.text }
         case "Map", "Route": return pins.map { "\($0.name)   \($0.latitude), \($0.longitude)" }
@@ -289,6 +290,8 @@ public final class AppleDocument {
     /// Changes whenever the program or the state store changes. A query result alone leaves it unchanged.
     private(set) var revision = 0
 
+    private(set) var applyingForm = false
+
     func commitForm(_ values: [String: PropValue], revision: Int) throws {
         guard self.revision == revision, !streaming, pendingTools.isEmpty else {
             throw FormIssue("The answer changed. Open a fresh preview before applying edits.")
@@ -297,6 +300,8 @@ public final class AppleDocument {
         for (key, value) in values { next.set(key, value) }
         store = next
         if !values.isEmpty {
+            applyingForm = true
+            defer { applyingForm = false }
             self.revision += 1
             render(streaming: false)
         }
@@ -789,6 +794,7 @@ public final class AppleDocument {
                           hostEnabled: onAction != nil, form: form, fieldName: fieldName, bound: bound)
         if !streaming {
             if let message = block.validation { problem(block.label + " — " + message) }
+            if let issue = AnswerPanel(block)?.problem { problem(block.type + " " + issue) }
             switch block.type {
             case "Checkbox", "Toggle":
                 if block.value != .bool(true) && block.value != .bool(false) {

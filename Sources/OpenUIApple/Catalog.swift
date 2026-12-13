@@ -46,6 +46,16 @@ public enum AppleCatalog {
         let toggle = ("value","$binding<boolean>"), amount = ("value","$binding<number>")
         let min = ("min","number"), max = ("max","number"), pins = ("pins","[string,number,number][]")
         return [
+            Component("ImageGallery", "Choose a host image by ID. Each row is [id, caption]. Use only IDs supplied by the host, never URLs.", label, ("items","string[][]"), selection),
+            Component("Comparison", "Choose one of two options. Rows are [attribute, first value, second value] strings. Bind the option name.", label, strings, ("rows","string[][]"), selection),
+            Component("Timeline", "Ordered milestones [unique time, title, detail]. Bind the time.", label, ("items","string[][]"), selection),
+            Component("Accordion", "Expandable [title, detail] sections. Bind one title or an empty string to collapse all.", label, ("items","string[][]"), selection),
+            Component("Tabs", "Switch between [title, summary] panels. Bind the active title and reuse it in other controls.", label, ("items","string[][]"), selection),
+            Component("Citation", "Expand an exact supplied quote. Pass the source name, page or section, quote and a Boolean binding.", ("source","string"), ("locator","string"), ("quote","string"), toggle),
+            Component("SuggestionChips", "Choose a short next step. Bind one of the options. Confirm any external action with a separate button.", label, strings, selection),
+            Component("RankedList", "Rank [name, numeric score, reason] rows highest first. Bind a name, not its position.", label, ("items","any[][]"), selection),
+            Component("Calendar", "Pick a YYYY-MM-DD day. Supply [date, event] rows, including repeated dates or an empty list.", label, ("items","string[][]"), selection),
+            Component("TreeView", "Browse [slash-separated path, detail] rows. Bind a complete path. Use unique leaf paths.", label, ("items","string[][]"), selection),
             Component("Stack", "Native row or column with optional gap from none through 2xl", children, ("direction","string"), ("gap","string")),
             Component("Buttons", "Button group, row by default", ("buttons","Button[]"), ("direction","string")),
             Component("TextContent", "Selectable plain text with small, default or large sizing", text, ("size","string")),

@@ -36,6 +36,11 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
     let inspector = NSTextView()
     let answer = AnswerView()
     let pdf = PDFView()
+    private var fullWidth: [NSLayoutConstraint] = []
+    private var sideBySide: [NSLayoutConstraint] = []
+    private lazy var compare = NSButton(checkboxWithTitle: "Show AppKit beside PDF", target: self, action: #selector(updateComparison))
+    private var patch: String?
+    private var appliedPatch: String?
     var form: AnswerForm?
     lazy var applyButton = NSButton(title: "Apply Changes", target: self, action: #selector(applyForm))
     let map = AnswerMap()
@@ -187,6 +192,13 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
         window.contentViewController = split
         window.setContentSize(NSSize(width: 1150, height: 776))
         window.center()
+        for id in ["m51", "m16", "m104"] {
+            guard let url = Bundle.module.url(forResource: id, withExtension: "jpg", subdirectory: "GalleryImages"),
+                  let image = NSImage(contentsOf: url), image.isValid else {
+                preconditionFailure("Missing gallery photo: \(id)")
+            }
+            answer.galleryImages[id] = image
+        }
         answer.drawsBackground = false
         issue.textColor = .systemRed
         issue.lineBreakMode = .byTruncatingTail
@@ -199,6 +211,13 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
         ])
         applyButton.translatesAutoresizingMaskIntoConstraints = false
         panel.addSubview(applyButton)
+        compare.translatesAutoresizingMaskIntoConstraints = false
+        panel.addSubview(compare)
+        compare.leadingAnchor.constraint(equalTo: panel.leadingAnchor, constant: 20).isActive = true
+        compare.centerYAnchor.constraint(equalTo: applyButton.centerYAnchor).isActive = true
+        panel.postsFrameChangedNotifications = true
+        NotificationCenter.default.addObserver(self, selector: #selector(updateComparison),
+            name: NSView.frameDidChangeNotification, object: panel)
         NSLayoutConstraint.activate([
             applyButton.trailingAnchor.constraint(equalTo: panel.trailingAnchor, constant: -20),
             applyButton.bottomAnchor.constraint(equalTo: issue.topAnchor, constant: -4)
@@ -212,25 +231,43 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
         strip.hasHorizontalScroller = true
         strip.autohidesScrollers = true
         strip.translatesAutoresizingMaskIntoConstraints = false
-        panel.addSubview(strip)
-        let naturalWidth = strip.widthAnchor.constraint(equalToConstant: targets.frame.width)
+        let navigation: NSView
+        if #available(macOS 26.0, *) {
+            let glass = NSGlassEffectView()
+            glass.cornerRadius = 20
+            glass.contentView = strip
+            glass.translatesAutoresizingMaskIntoConstraints = false
+            navigation = glass
+        } else {
+            navigation = strip
+        }
+        panel.addSubview(navigation)
+        let naturalWidth = navigation.widthAnchor.constraint(equalToConstant: targets.frame.width)
         naturalWidth.priority = .defaultHigh
         NSLayoutConstraint.activate([
-            strip.centerXAnchor.constraint(equalTo: panel.centerXAnchor),
-            strip.widthAnchor.constraint(lessThanOrEqualTo: panel.widthAnchor, constant: -20),
-            naturalWidth, strip.heightAnchor.constraint(equalToConstant: 38),
-            strip.topAnchor.constraint(equalTo: panel.safeAreaLayoutGuide.topAnchor, constant: 10)
+            navigation.centerXAnchor.constraint(equalTo: panel.centerXAnchor),
+            navigation.widthAnchor.constraint(lessThanOrEqualTo: panel.widthAnchor, constant: -20),
+            naturalWidth, navigation.heightAnchor.constraint(equalToConstant: targets.frame.height + 2),
+            navigation.topAnchor.constraint(equalTo: panel.safeAreaLayoutGuide.topAnchor, constant: 10)
         ])
         for view in [answer, pdf, map, companion] {
             view.translatesAutoresizingMaskIntoConstraints = false
             panel.addSubview(view)
             let width = view.widthAnchor.constraint(equalTo: panel.widthAnchor, constant: -32)
             width.priority = .defaultHigh
-            NSLayoutConstraint.activate([view.centerXAnchor.constraint(equalTo: panel.centerXAnchor),
-                view.widthAnchor.constraint(lessThanOrEqualToConstant: 940), width,
-                view.topAnchor.constraint(equalTo: strip.bottomAnchor, constant: 2),
+            let normal = [view.centerXAnchor.constraint(equalTo: panel.centerXAnchor), width,
+                          view.widthAnchor.constraint(lessThanOrEqualToConstant: 940)]
+            if view === answer || view === pdf { fullWidth += normal }
+            NSLayoutConstraint.activate(normal + [
+                view.topAnchor.constraint(equalTo: navigation.bottomAnchor, constant: 12),
                 view.bottomAnchor.constraint(equalTo: issue.topAnchor, constant: view === pdf ? -38 : (view === map ? -8 : 0))])
         }
+        sideBySide = [
+            pdf.leadingAnchor.constraint(equalTo: panel.leadingAnchor, constant: 16),
+            pdf.trailingAnchor.constraint(equalTo: panel.centerXAnchor, constant: -4),
+            answer.leadingAnchor.constraint(equalTo: panel.centerXAnchor, constant: 4),
+            answer.trailingAnchor.constraint(equalTo: panel.trailingAnchor, constant: -16)
+        ]
         NSLayoutConstraint.activate([
             requestLabel.widthAnchor.constraint(equalTo: left.widthAnchor, constant: -32),
             hintLabel.widthAnchor.constraint(equalTo: left.widthAnchor, constant: -32),
@@ -247,6 +284,10 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
                 NSApp.terminate(nil)
             }
             return
+        }
+        if !CommandLine.arguments.dropFirst().contains(where: { $0.hasPrefix("--") }), let demo = Example.all.firstIndex(where: { $0.replayPatch != nil }) {
+            sample = demo
+            loadExample()
         }
         if let index = Destination.allCases.firstIndex(where: {
             CommandLine.arguments.contains("--" + $0.rawValue.lowercased().replacingOccurrences(of: " ", with: ""))
@@ -298,6 +339,8 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
 
     @objc func loadExample() {
         leaveLiveAnswer()
+        appliedPatch = nil
+        compare.state = Example.all[sample].title == "Catering order" ? .on : .off
         selectSidebarRow()
         requestLabel.stringValue = "“" + Example.all[sample].request + "”"
         hintLabel.stringValue = "Try this: " + Example.all[sample].hint
@@ -320,6 +363,7 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
     }
 
     func textDidChange(_ notification: Notification) {
+        appliedPatch = nil
         if !liveAnswer { drafts[sample] = editor.string }
         apply()
     }
@@ -351,15 +395,27 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
         guard !editor.string.isEmpty else { return }
         if timer != nil {
             document.push(String(remaining))
-            stop()
-            document.finish()
+            finishReplay()
             return
         }
+        let example = Example.all[sample]
+        patch = editor.string == example.source ? example.replayPatch : nil
+        notice = nil
+        appliedPatch = nil
         remaining = editor.string[...]
         editor.isEditable = false
         updatePlayButton()
         timer = Timer.scheduledTimer(timeInterval: 0.04, target: self, selector: #selector(tick), userInfo: nil, repeats: true)
         document.reset()
+        if patch != nil, let input = remaining.range(of: " = Input("),
+           let boundary = remaining[input.upperBound...].firstIndex(of: "\n") {
+            // Deliver the complete editable field in one chunk, before any calculations.
+            let first = remaining[...boundary]
+            remaining = remaining.dropFirst(first.count)
+            document.push(String(first))
+            if destination == .app { focusQuantity(in: answer) }
+            return
+        }
         // Skip the empty frames before the first visible component.
         while timer != nil && document.nodes.isEmpty && remaining.count > 0 && editor.string.count - remaining.count < 512 {
             tick()
@@ -370,9 +426,26 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
         let chunk = remaining.prefix([5, 14, 38][speeds.indexOfSelectedItem])
         remaining = remaining.dropFirst(chunk.count)
         document.push(String(chunk))
-        if remaining.isEmpty {
-            stop()
-            document.finish()
+        if remaining.isEmpty { finishReplay() }
+    }
+
+    private func focusQuantity(in view: NSView) {
+        if let field = view as? NSTextField, field.isEditable {
+            window.makeFirstResponder(field)
+            field.selectText(nil)
+            return
+        }
+        for child in view.subviews { focusQuantity(in: child) }
+    }
+
+    private func finishReplay() {
+        stop()
+        document.finish()
+        if let patch {
+            appliedPatch = patch
+            notice = "Saved follow-up · " + patch + "  ·  Your quantity stays in place."
+            document.applyPatch(patch)
+            self.patch = nil
         }
     }
 
@@ -394,7 +467,8 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
         let state = document.state.sorted { $0.key < $1.key }.map { "\($0.key) = \($0.value)" }
         status.stringValue = "\(!streaming ? "Ready" : "Streaming")   ·   \(document.nodes.count) nodes   ·   \(document.errors.count) diagnostics"
         let event = lastEvent.map { ["Last host event", $0] } ?? []
-        let groups = [document.errors, event, state, document.nodes].filter { !$0.isEmpty }
+        let edits = appliedPatch.map { ["Applied follow-up", $0] } ?? []
+        let groups = [document.errors, edits, event, state, document.nodes].filter { !$0.isEmpty }
         inspector.string = groups.map { $0.joined(separator: "\n") }.joined(separator: "\n\n")
         displayTarget()
     }
@@ -432,7 +506,6 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
     }
 
     func displayTarget() {
-        answer.isHidden = destination != .app
         pdf.isHidden = destination != .pdf
         map.isHidden = destination != .map
         companion.isHidden = [.app, .pdf, .map].contains(destination)
@@ -486,6 +559,20 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
         }
         applyButton.isHidden = pdf.isHidden || (form?.fieldCount ?? 0) == 0
         applyButton.isEnabled = !streaming && document.pendingTools.isEmpty
+        updateComparison()
+    }
+
+    @objc private func updateComparison() {
+        guard let panel = pdf.superview, !sideBySide.isEmpty else { return }
+        compare.isHidden = destination != .pdf || applyButton.isHidden
+        compare.isEnabled = panel.bounds.width >= 840
+        compare.toolTip = compare.isEnabled ? nil : "Widen the window or close the inspector to compare."
+        let show = !compare.isHidden && compare.isEnabled && compare.state == .on
+        answer.isHidden = destination != .app && !show
+        if sideBySide[0].isActive != show {
+            NSLayoutConstraint.deactivate(show ? fullWidth : sideBySide)
+            NSLayoutConstraint.activate(show ? sideBySide : fullWidth)
+        }
     }
 
     /// Fetches the answer's maps as images once its directions have arrived, then reprints the PDF.

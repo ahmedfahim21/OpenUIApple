@@ -8,13 +8,8 @@ private final class Surface: NSStackView {
         didSet { needsDisplay = true }
     }
 
-    /// White in light mode and a raised gray in dark mode, resolved for each appearance.
-    private static let fill = NSColor(name: nil) { appearance in
-        appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua ? NSColor(white: 0.18, alpha: 1) : .white
-    }
-
     override func draw(_ dirtyRect: NSRect) {
-        Self.fill.setFill()
+        NSColor.controlBackgroundColor.setFill()
         NSBezierPath(roundedRect: bounds, xRadius: 18, yRadius: 18).fill()
         guard separators else { return }
         NSColor.separatorColor.setFill()
@@ -50,6 +45,14 @@ public final class AnswerView: NSScrollView {
     let stack: NSStackView = TopStack()
     private var rows: [String: NSView] = [:]
     private weak var owner: AppleDocument?
+
+    /// Images available to ImageGallery, keyed by identifiers your app supplies to the model.
+    ///
+    /// Assign before displaying the answer. Unknown identifiers show an unavailable label.
+    /// No files or URLs are opened by the renderer.
+    public var galleryImages: [String: NSImage] = [:] {
+        didSet { if let owner { display(owner) } }
+    }
 
     /// Creates an empty view ready to install in a window or view controller.
     ///
@@ -105,7 +108,13 @@ public final class AnswerView: NSScrollView {
                 let row: NSView
                 switch node {
                 case .leaf(let block):
-                    if let component = block.custom {
+                    if let panel = AnswerPanel(block) {
+                        let native = rows[node.key] as? AnswerPanelView ?? AnswerPanelView()
+                        native.update(panel, images: galleryImages) { [weak document] value in
+                            document?.edit(block.field, value)
+                        }
+                        row = native
+                    } else if let component = block.custom {
                         let native = rows[node.key] ?? component.make()
                         component.apply(native)
                         row = native
@@ -312,7 +321,13 @@ final class Grid: NSScrollView, NSTableViewDataSource, NSTableViewDelegate {
             for (i, label) in labels.enumerated() {
                 let column = NSTableColumn(identifier: .init(String(i)))
                 column.title = label
-                column.width = 150
+                // Start compact enough for a side-by-side PDF. Leave wider tables scrollable.
+                let font = NSFont.systemFont(ofSize: 13)
+                let samples = block["rows"].array.prefix(32).compactMap { row in
+                    row.array.indices.contains(i) ? row.array[i].text : nil
+                }
+                let measured = ([label] + samples).map { ($0 as NSString).size(withAttributes: [.font: font]).width }.max() ?? 0
+                column.width = min(220, max(68, ceil(measured) + 22))
                 column.sortDescriptorPrototype = NSSortDescriptor(key: String(i), ascending: true)
                 table.addTableColumn(column)
             }
@@ -537,6 +552,7 @@ private final class NativeRow: NSStackView, NSTextFieldDelegate, NSTextViewDeleg
             grid.table.dataSource = grid
             grid.table.usesAlternatingRowBackgroundColors = true
             grid.table.rowHeight = 28
+            grid.table.intercellSpacing = NSSize(width: 6, height: grid.table.intercellSpacing.height)
             grid.autohidesScrollers = true
             grid.documentView = grid.table
             grid.fittedHeight = grid.heightAnchor.constraint(equalToConstant: 160)
@@ -609,6 +625,7 @@ private final class NativeRow: NSStackView, NSTextFieldDelegate, NSTextViewDeleg
     }
 
     func update(_ item: Block) {
+        let changedByForm = model?.applyingForm == true && block.value != item.value
         block = item
         isHidden = (item.type == "Stamp" || item.type == "Watermark") && item["text"].text.isEmpty
         (control as? NSControl)?.setAccessibilityLabel(item.label.isEmpty ? nil : item.label)
@@ -657,6 +674,16 @@ private final class NativeRow: NSStackView, NSTextFieldDelegate, NSTextViewDeleg
             caption.stringValue = item.label
             caption.textColor = grouped ? .labelColor : .secondaryLabelColor
             value.stringValue = item.value.text
+            if changedByForm {
+                value.wantsLayer = true
+                value.layer?.cornerRadius = 6
+                let pulse = CABasicAnimation(keyPath: "backgroundColor")
+                pulse.fromValue = NSColor.systemYellow.withAlphaComponent(0.52).cgColor
+                pulse.toValue = NSColor.clear.cgColor
+                pulse.duration = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion ? 0.6 : 1.6
+                pulse.timingFunction = CAMediaTimingFunction(name: .easeIn)
+                value.layer?.add(pulse, forKey: "pdfValueChanged")
+            }
         case is NSBox: break
         case let menu as NSPopUpButton:
             caption.stringValue = item.label

@@ -14,7 +14,7 @@ let package = Package(
         .target(name: "OpenUIAppleWidgets"),
         .target(name: "OpenUIApple", dependencies: ["OpenUIAppleWidgets", .product(name: "OpenUILang", package: "openui")]),
         .executableTarget(name: "DeliveryBoard", dependencies: ["OpenUIApple"], path: "Examples/Delivery/Mac"),
-        .executableTarget(name: "Playground", dependencies: ["OpenUIApple", "OpenUIAppleWidgets"], resources: [.copy("openui-apple.svg")]),
+        .executableTarget(name: "Playground", dependencies: ["OpenUIApple", "OpenUIAppleWidgets"], resources: [.copy("openui-apple.svg"), .copy("GalleryImages")]),
         .testTarget(name: "OpenUIAppleTests", dependencies: ["OpenUIApple", "OpenUIAppleWidgets"], resources: [.copy("Fixtures")])
     ],
     swiftLanguageModes: [.v5]
