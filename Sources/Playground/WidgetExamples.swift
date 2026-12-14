@@ -11,13 +11,16 @@ enum WidgetExample: String, CaseIterable {
     case supplies = "Coffee stock"
     case festival = "Festival planner"
 
+    case workshop = "Workshop plan"
+    case market = "Market countdown"
+
     var layout: String {
         switch self {
         case .podcast: "Metrics"
         case .seats: "Comparison"
-        case .returns: "Progress"
+        case .returns, .workshop: "Progress"
         case .supplies: "List"
-        case .festival: "Countdown"
+        case .festival, .market: "Countdown"
         }
     }
 
@@ -27,6 +30,8 @@ enum WidgetExample: String, CaseIterable {
         case .seats: "Change walk-ins to compare each group’s share of occupied seats."
         case .returns: "Mark the helmet returned to complete all three checks."
         case .supplies: "Adjust daily demand to recalculate the weekend shopping list."
+        case .market: "Choose the market day to move the countdown."
+        case .workshop: "The ring shows how many of the 48 seats are booked."
         case .festival: "Select a festival date to move the countdown and its week strip."
         }
     }
@@ -67,7 +72,10 @@ enum WidgetExample: String, CaseIterable {
                 return "\(row[0]) · \(row[1]) \(row[2])"
             }
             visual = .list(names: names, total: rows.count)
-        case .festival:
+        case .workshop:
+            guard let guests = try document.value("$guests", as: Int.self) else { throw CocoaError(.fileReadCorruptFile) }
+            visual = .progress(current: guests, total: 48)
+        case .market, .festival:
             let format = DateFormatter()
             format.locale = Locale(identifier: "en_US_POSIX")
             format.calendar = Calendar(identifier: .gregorian)

@@ -23,7 +23,7 @@ extension Studio {
                 guard let row = visibleSamples.firstIndex(of: index) else { throw CaptureFailure.missingExample }
                 sampleList.selectRowIndexes([row], byExtendingSelection: false)
                 guard sample == index else { throw CaptureFailure.missingExample }
-                inspectorItem.isCollapsed = example.title == "Catering order" || (destination != .pdf && !["Travel budget", "Print quote", "Meeting planner"].contains(example.title))
+                inspectorItem.isCollapsed = ["Catering order", "Workshop plan"].contains(example.title) || (destination != .pdf && !["Travel budget", "Print quote", "Meeting planner"].contains(example.title))
                 try await captureWindow(output.appendingPathComponent(example.title + ".png"), exportPDF: true)
             }
         } else {
@@ -62,10 +62,17 @@ extension Studio {
                 let output = file.deletingPathExtension().appendingPathExtension("pdf")
                 guard preview.write(to: output) else { throw CocoaError(.fileWriteUnknown) }
             }
+            // Finish the inspector collapse before measuring the two preview panes.
+            try await Task.sleep(for: .milliseconds(400))
+            window.contentView?.layoutSubtreeIfNeeded()
             pdf.autoScales = false
+            pdf.minScaleFactor = 0.1
             let bounds = page.bounds(for: .mediaBox)
             pdf.scaleFactor = min((pdf.bounds.height - 24) / bounds.height, (pdf.bounds.width - 36) / bounds.width)
             pdf.goToFirstPage(nil)
+            guard bounds.width * pdf.scaleFactor <= pdf.bounds.width - 16 else {
+                throw CaptureFailure.missingExample
+            }
         }
         try await Task.sleep(for: .milliseconds(destination == .app ? 500 : 2300))
         if destination == .map {

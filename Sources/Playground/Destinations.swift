@@ -27,6 +27,13 @@ extension Studio: NSMenuDelegate {
             menu.addItem(withTitle: "Waiting for a complete answer", action: nil, keyEquivalent: "")
             return
         }
+        if checkpointFields != nil {
+            _ = add("Save Session Checkpoint", "bookmark", #selector(saveCheckpoint))
+            if checkpoints[sample] != nil {
+                _ = add("Restore Session Checkpoint", "arrow.uturn.backward", #selector(restoreCheckpoint))
+            }
+            menu.addItem(.separator())
+        }
         _ = add("Save PDF…", "doc.richtext", #selector(save))
         if !document.widgetMetricLabels.isEmpty {
             _ = add("Preview widget…", "rectangle.3.group", #selector(showWidget))
@@ -92,6 +99,9 @@ extension Studio: NSMenuDelegate {
                 let recipe = destination == .widget && !liveAnswer && editor.string == Example.all[sample].source
                     ? WidgetExample(rawValue: title) : nil
                 let visual = try recipe?.visual(from: document)
+                let dispatch = destination == .activity && !liveAnswer && title == "Dispatch ledger"
+                    && editor.string == Example.all[sample].source
+                let shipped = dispatch ? try document.value("$sent", as: Double.self) : nil
                 let isRun = destination == .activity && metrics.contains { $0.label == "Next stop" }
                 view = AnyView(
                     WidgetPreview(
@@ -99,13 +109,15 @@ extension Studio: NSMenuDelegate {
                         primary: isRun ? "Next stop" : first.label,
                         secondary: isRun ? "Stops done" : metrics.dropFirst().first?.label ?? "",
                         metrics: metrics, activity: destination == .activity,
+                        dispatchProgress: shipped.map { $0.rounded() / 2000 },
                         recipe: recipe, visual: visual, edit: { [weak self] in
                             guard let self, let index = Destination.allCases.firstIndex(of: .app) else { return }
                             self.targets.selectedSegment = index
                             self.switchTarget()
                         }))
             case .event:
-                view = AnyView(CalendarPreview(document: document, title: title))
+                let day = try document.value("$day", as: String.self)
+                view = AnyView(CalendarPreview(document: document, title: title, opening: day).id([title, day ?? ""]))
             case .chart:
                 guard let headers = document.tableHeaders.first else {
                     throw AppleDocument.ExportError.missingTable
@@ -149,6 +161,7 @@ private struct WidgetPreview: View {
     @State var secondary: String
     let metrics: [AnswerEntry.Metric]
     let activity: Bool
+    let dispatchProgress: Double?
     let recipe: WidgetExample?
     let visual: AnswerVisual?
     let edit: () -> Void
@@ -213,7 +226,7 @@ private struct WidgetPreview: View {
                                            progress: Double(done) / Double(total))
             }
         }
-        return AnswerActivityState(value: value, detail: detail)
+        return AnswerActivityState(value: value, detail: detail, progress: dispatchProgress)
     }
 
     @ViewBuilder private var controls: some View {
@@ -287,6 +300,17 @@ private struct CalendarPreview: View {
     @State private var minutes = 60
     @State private var zone = "Europe/London"
     @State private var store = EKEventStore()
+    init(document: AppleDocument, title: String, opening: String?) {
+        self.document = document
+        self.title = title
+        if let opening {
+            let formatter = DateFormatter()
+            formatter.locale = Locale(identifier: "en_US_POSIX")
+            formatter.timeZone = TimeZone(identifier: "Europe/London")
+            formatter.dateFormat = "yyyy-MM-dd"
+            if let date = formatter.date(from: opening) { _day = State(initialValue: date.addingTimeInterval(12 * 3600)) }
+        }
+    }
     private let zones = ["Europe/London", "Europe/Berlin", "America/New_York", "Asia/Kolkata"]
 
     var body: some View {

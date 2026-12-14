@@ -15,6 +15,8 @@ final class StudioWindow: NSWindow {
 
 extension Studio {
     func configureInspector() {
+        appearancePicker.isHidden = true
+        appearancePicker.setAccessibilityLabel("Component appearance")
         componentPicker.addItem(withTitle: "Document overview")
         componentPicker.target = self
         componentPicker.action = #selector(selectComponent)
@@ -57,6 +59,11 @@ extension Studio {
         if let key = inspectedKey, let position = inspectedKeys.firstIndex(of: key),
            let detail = answer.inspect(key, reveal: reveal) {
             componentPicker.selectItem(at: position + 1)
+            appearancePicker.isHidden = !["Symbol", "Flashcard", "Diagram", "Comparison", "Timeline", "RankedList",
+                                          "Calendar", "Accordion", "Tabs", "SuggestionChips", "TreeView", "Citation",
+                                          "ImageGallery"].contains(detail.component) || detail.statement == detail.component
+            let appearance = appearances[detail.statement]
+            appearancePicker.selectedSegment = appearance == .darkAqua ? 2 : appearance == .aqua ? 1 : 0
             let phase = detail.partial ? "Partial" : (streaming ? "Mounted while streaming" : "Mounted")
             var fields = ["\(detail.component)  ·  \(detail.nativeClass)", phase]
             if let field = detail.field { fields.append("Field  \(field)") }
@@ -66,6 +73,7 @@ extension Studio {
             if !detail.properties.isEmpty { groups.append(["Properties"] + detail.properties) }
             if reveal { revealDeclaration(detail.statement) }
         } else {
+            appearancePicker.isHidden = true
             componentPicker.selectItem(at: 0)
             if !streaming { inspectedKey = nil }
             if !answer.isHidden { groups.append(["Option-click a control to inspect it."]) }

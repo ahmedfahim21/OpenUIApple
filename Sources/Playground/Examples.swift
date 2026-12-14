@@ -17,8 +17,8 @@ enum Destination: String, Codable, CaseIterable {
             case .pdf, .map: return example.destination == self
             case .preview: return example.destination == .pdf
             case .event: return example.source.contains("$hour =")
-            case .chart: return ["Venue capacity", "Catering order", "Bike return", "Kyoto trip pack", "Walking tour", "Delivery run"].contains(example.title)
-            case .activity: return ["Delivery run", "Venue capacity", "Catering order", "Coffee stock", "Show rundown"].contains(example.title)
+            case .chart: return ["Studio equipment", "Workshop plan", "Venue capacity", "Catering order", "Bike return", "Kyoto trip pack", "Walking tour", "Delivery run"].contains(example.title)
+            case .activity: return ["Dispatch ledger", "Delivery run", "Venue capacity", "Catering order", "Coffee stock", "Show rundown"].contains(example.title)
             case .widget: return example.source.contains("Metric(")
             }
         }
@@ -367,6 +367,73 @@ struct Example: Codable {
         bags = (beans + 999 - ((beans + 999) % 1000)) / 1000
         root = Column([Heading("Weekend coffee order"), Text("18 g per cup · 1 kg bags · no stock on hand"), Row([Card([Metric("Bags to order", bags)]), Card([Metric("Coffee needed", beans + " g")])]), Card([Slider("Cups per day", 20, 160, $cups), Stepper("Trading days", 1, 7, $days)]), Table(["Supply", "Quantity", "Unit"], [["Coffee", bags, "kg bags"], ["Cups", $cups * $days, "each"], ["Lids", $cups * $days, "each"]])])
         """),
+        Example(destination: .app, icon: "rectangle.on.rectangle.angled", title: "Café rehearsal",
+                request: "Help me practise ordering at a café in Paris. Let me check the answer before moving on, and save the phrases I need to repeat.",
+                data: "Espresso please → Un café, s’il vous plaît. The bill please → L’addition, s’il vous plaît. Can I pay by card? → Je peux payer par carte ?",
+                hint: "Reveal the French, then mark a phrase for review. Save a checkpoint from Use answer and restore your revision list later in this session.",
+                source: """
+        $i = 0
+        $flip = false
+        $review = []
+        questions = ["An espresso, please.", "The bill, please.", "Can I pay by card?"]
+        answers = ["Un café, s’il vous plaît.", "L’addition, s’il vous plaît.", "Je peux payer par carte ?"]
+        hints = ["Start with Un…", "Start with L’…", "Start with Je peux…"]
+        front = @First(@Slice(questions, $i))
+        back = @First(@Slice(answers, $i))
+        root = Column([status, phrase, actions, list])
+        status = Symbol("book", "Paris café   ·   Phrase " + ($i + 1) + " of 3")
+        phrase = Flashcard(front, back, @First(@Slice(hints, $i)), $flip)
+        actions = Buttons([Button(@Includes($review, front) ? "Remove from review" : "Practise again", @Set($review, @ToggleItem($review, front))), Button("Next phrase", Action([@Set($flip, false), @Set($i, ($i + 1) % 3)]))])
+        list = Card([Metric("Review queue", @Count($review)), Text(@Count($review) == 0 ? "Flag any phrase you want to repeat." : @Join($review, "   •   "))])
+        """),
+        Example(destination: .app, icon: "shippingbox.fill", title: "Dispatch ledger",
+                request: "Which orders are still waiting for dispatch? I need a searchable packing list and a count for the evening shift.",
+                data: "Synthetic run of 2,000 consecutive order numbers from 1001 to 3000. The first 1,640 parcels are out. Each of four lanes takes every fourth order. Cartons hold 12 parcels.",
+                hint: "Filter the table for 3000, then sort by lane. Increase the dispatched count and see the remaining order IDs and carton count change. CSV includes the full remaining workload.",
+                source: """
+        $sent = 1640
+        remaining = 2000 - @Round($sent, 0)
+        ids = @Range(1001 + @Round($sent, 0), 3001)
+        root = Column([status, summary, progress, controls, ledger])
+        status = Symbol("delivery", "Evening dispatch   ·   2,000 parcels")
+        summary = Row([Card([Metric("Waiting", remaining)]), Card([Metric("Cartons needed", @Cartons(remaining, 12))])])
+        progress = Progress(@Percent(@Round($sent, 0), 2000))
+        controls = Slider("Dispatched", 0, 2000, $sent)
+        ledger = Table(["Order", "Lane", "Status"], @Each(ids, "n", ["PK-" + n, 1 + (n - 1001) % 4, "Waiting"]))
+        """),
+        Example(destination: .app, icon: "calendar.badge.clock", title: "Market countdown",
+                request: "Plan the print deadline, packing day and opening shift for our street market. What changes if the printer needs a longer lead time?",
+                data: "The market opens May 16, 2027. Print takes ten calendar days. Allow two days after printing for packing. Doors open at 10:00 local time.",
+                hint: "Change the opening day and lead time. The deadlines move together. Select WidgetKit for the countdown or EventKit for an unsaved opening shift.",
+                source: """
+        $day = "2027-05-16"
+        $lead = 10
+        $hour = 10
+        printDay = @AddDays($day, 0 - $lead - 2)
+        packDay = @AddDays($day, -2)
+        root = Column([title, controls, summary, dates])
+        title = Symbol("calendar", "Market day   ·   " + @FormatDate($day, "long"))
+        controls = Form([DatePicker("Opening day", $day), Stepper("Print lead time in days", 1, 30, $lead), Stepper("Opening hour", 6, 18, $hour)])
+        summary = Row([Card([Metric("Send to print", @FormatDate(printDay, "short"))]), Card([Metric("Days to opening", @DaysBetween(@Today(), $day))])])
+        dates = Table(["Milestone", "Date"], [["Artwork deadline", printDay], ["Pack stock", packDay], ["Open market", $day]])
+        """),
+        Example(destination: .app, icon: "printer", title: "Studio equipment",
+                request: "Compare three repayment terms for a workshop printer. How much extra does the lowest monthly payment cost?",
+                data: "Example printer costs $6,000. We have $1,200 available up front. Compare 12, 24 and 36 payments at 6% annual interest, compounded monthly, without fees.",
+                hint: "Move the deposit and compare monthly cost with total interest. In Charts, switch between the two columns to see how the decision reverses.",
+                source: """
+        $deposit = 1200
+        balance = 6000 - $deposit
+        terms = [12,24,36]
+        payment = @Payment(balance, 6 / 12, 36)
+        extra = payment * 36 - @Payment(balance, 6 / 12, 12) * 12
+        root = Column([title, cash, summary, comparison, graph])
+        title = Symbol("budget", "Printer financing   ·   $6,000 at 6% APR")
+        cash = Slider("Deposit in USD", 0, 5000, $deposit)
+        summary = Row([Card([Metric("36 months · monthly", @Format(payment, "currency", 2, "USD"))]), Card([Metric("Extra vs 12 months", @Format(extra, "currency", 2, "USD"))])])
+        comparison = Table(["Term", "Monthly USD", "Interest USD"], @Each(terms, "n", [n + " months", @Round(@Payment(balance, 0.5, n), 2), @Round(@Payment(balance, 0.5, n) * n - balance, 2)]))
+        graph = Card([Text("Interest paid by term"), BarChart(["12 months","24 months","36 months"], @Each(terms, "n", @Round(@Payment(balance, 0.5, n) * n - balance, 2)))])
+        """),
         Example(destination: .pdf, icon: "doc.text", title: "Freelance invoice",
                 request: "Invoice Northwind for the website refresh: a $900 workshop, 12 design hours at $95 and a year of hosting. Add VAT.",
                 data: "From Lumen Studio, 12 Harbour Road, Bristol, invoice INV-2041. Bill Northwind Traders, due 15 January 2027. Hosting is $240 a year. VAT is 20%. Mark it paid when the payment arrives, and let me copy a one-line summary.",
@@ -387,6 +454,27 @@ struct Example: Codable {
         total = subtotal + vat
         totals = Form([Metric("Subtotal", "$" + subtotal), Metric("VAT", "$" + vat), Metric("Amount due by " + $due, "$" + total)])
         actions = Buttons([Button("Copy summary", @CopyToClipboard("INV-2041 · " + $client + " · $" + total + " due " + $due)), Button("Draft a payment reminder", @ToAssistant("Draft a friendly payment reminder", {invoice: "INV-2041", client: $client, total: total, due: $due}))])
+        """),
+        Example(destination: .pdf, icon: "square.grid.3x3.fill", title: "Workshop plan",
+                request: "Lay out the bookbinding workshop. How many tables and material packs do we need? Give me a floor plan I can correct in the printed order.",
+                data: "Eight tables seat six people each. We expect 31 people at 14:00. Open tables left to right in two rows of four. Paper comes in packs of ten. Hire is $18 per table and each pack costs $12.",
+                hint: "Change guests from 31 to 37 in the PDF and apply. A seventh table opens and hire rises by $18. Use Charts for costs, WidgetKit for capacity or EventKit to draft the start.",
+                source: """
+        $guests = 31
+        $hour = 14
+        tables = @Ceil($guests / 6)
+        packs = @Ceil($guests / 10)
+        cost = tables * 18 + packs * 12
+        root = Column([heading, plan, controls, totals, supplies])
+        heading = Heading("Bookbinding workshop")
+        layout = [["rect","indigo",24,16,552,34],["text","white",233,39,"Demonstration desk"],["text","muted",26,223,"One dot per guest"],["text","muted",380,223,"Six seats per table"]]
+        desks = @Each(@Range(0,8), "n", ["rect", n < tables ? "teal" : "gray", 24 + n % 4 * 142, 66 + @Floor(n / 4) * 71, 126, 55])
+        labels = @Each(@Range(0,8), "n", ["text", "white", 46 + n % 4 * 142, 89 + @Floor(n / 4) * 71, n < tables ? "Table " + (n + 1) + "   ·   " + @Clamp($guests - n * 6, 0, 6) : "Closed"])
+        seats = @Each(@Range(0, $guests), "i", ["circle", "white", 47 + @Floor(i / 6) % 4 * 142 + i % 6 * 16, 106 + @Floor(i / 24) * 71, 4])
+        plan = Diagram(tables + " tables open for " + $guests + " people", @Concat(layout, @Concat(desks, @Concat(labels, seats))))
+        controls = Form([Stepper("Guests", 1, 48, $guests), Stepper("Start hour", 8, 20, $hour)])
+        totals = Row([Card([Metric("Guests", $guests)]), Card([Metric("Seats left", 48 - $guests)]), Card([Metric("Order total", "$" + cost)])])
+        supplies = Table(["Supply", "Units", "Cost USD"], [["Tables", tables, tables * 18], ["Paper packs", packs, packs * 12]])
         """),
         Example(destination: .pdf, icon: "text.magnifyingglass", title: "Lease review",
                 request: "Review this lease before I sign it. Flag anything unusual and tell me what to ask.",

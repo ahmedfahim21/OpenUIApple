@@ -185,6 +185,68 @@ extension Studio {
                 let row = try document.tableRows(at: 0).first
                 precondition(row == ["Standard", "31", "12", "372"] && total.primary.value == "$452")
             }
+            if example.title == "Workshop plan" {
+                saveCheckpoint()
+                precondition(checkpoints[sample] != nil)
+                guard let field = form?.pdf.page(at: 0)?.annotations.first(where: { $0.widgetStringValue == "31" })
+                    else { throw CocoaError(.fileReadCorruptFile) }
+                field.widgetStringValue = "37"
+                applyForm()
+                let supplies = try document.tableRows(at: 0)
+                let order = try document.widgetEntry(title: "Workshop", primary: "Order total")
+                let capacity = try WidgetExample.workshop.visual(from: document)
+                precondition(supplies == [["Tables", "7", "126"], ["Paper packs", "4", "48"]])
+                precondition(order.primary.value == "$174" && capacity == .progress(current: 37, total: 48))
+                precondition(form?.pdf.string?.contains("Table 7") == true)
+                restoreCheckpoint()
+                let restored = try document.widgetEntry(title: "Workshop", primary: "Order total")
+                precondition(restored.primary.value == "$156" && document.state["$guests"] == "31")
+                precondition(form?.pdf.string?.contains("Table 7") == false)
+            }
+            if example.title == "Café rehearsal" {
+                func findButton(_ title: String, in view: NSView) -> NSButton? {
+                    if let button = view as? NSButton, button.title == title { return button }
+                    for child in view.subviews {
+                        if let match = findButton(title, in: child) { return match }
+                    }
+                    return nil
+                }
+                func click(_ title: String) {
+                    guard let button = findButton(title, in: answer), button.isEnabled else {
+                        preconditionFailure("Missing enabled button: \(title)")
+                    }
+                    button.performClick(nil)
+                }
+                click("Reveal answer")
+                click("Practise again")
+                let lesson = document.state
+                precondition(lesson["$flip"] == "true" && lesson["$review"] == #"["An espresso, please."]"#)
+                saveCheckpoint()
+                click("Next phrase")
+                precondition(document.state["$flip"] == "false" && document.state["$i"] == "1")
+                precondition(document.state["$review"] == lesson["$review"])
+                restoreCheckpoint()
+                precondition(document.state == lesson)
+                click("Remove from review")
+                precondition(document.state["$review"] == "[]")
+                click("Show question")
+            }
+            if example.title == "Market countdown" {
+                let dates = try document.tableRows(at: 0)
+                precondition(dates == [["Artwork deadline", "2027-05-04"], ["Pack stock", "2027-05-14"],
+                                       ["Open market", "2027-05-16"]])
+            }
+            if example.title == "Studio equipment" {
+                let costs = try document.tableRows(at: 0)
+                precondition(costs.first == ["12 months", "413.12", "157.43"])
+                precondition(costs.last == ["36 months", "146.03", "456.91"])
+            }
+            if example.title == "Dispatch ledger" {
+                let orders = try document.tableRows(at: 0)
+                let cartons = try document.widgetEntry(title: "Shipping", primary: "Cartons needed")
+                precondition(orders.count == 360 && orders.first == ["PK-2641", "1", "Waiting"])
+                precondition(orders.last == ["PK-3000", "4", "Waiting"] && cartons.primary.value == "30")
+            }
             // Capture the AppKit representation of the same answer for local inspection.
             if destination == .pdf {
                 targets.selectedSegment = 0
@@ -214,7 +276,7 @@ extension Studio {
                 precondition(destination == .pdf && document.state["$name"] == "\"Mira\"")
             }
         }
-        try document.specJSON.write(to: folder.appendingPathComponent("openui-spec.json"), atomically: true, encoding: .utf8)
+        try AppleDocument().specJSON.write(to: folder.appendingPathComponent("openui-spec.json"), atomically: true, encoding: .utf8)
         try AppleCatalog.prompt.write(to: folder.appendingPathComponent("prompt.txt"), atomically: true, encoding: .utf8)
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.sortedKeys, .prettyPrinted]
@@ -250,7 +312,14 @@ extension Studio {
         let supplies = try snapshot(.supplies)
         let festival = try snapshot(.festival)
         let podcast = try snapshot(.podcast)
-        for entry in [seats, bike, supplies, festival, podcast] {
+        let workshop = try snapshot(.workshop)
+        let market = try snapshot(.market)
+        precondition(workshop.visual == .progress(current: 31, total: 48))
+        guard case .countdown(let marketDay) = market.visual, case .countdown(let festivalDay) = festival.visual else {
+            preconditionFailure("Missing countdown")
+        }
+        precondition(AnswerVisual.dayDistance(marketDay, from: festivalDay) == 2)
+        for entry in [seats, bike, supplies, festival, podcast, workshop, market] {
             let data = try JSONEncoder().encode(entry)
             let decoded = try JSONDecoder().decode(AnswerEntry.self, from: data)
             precondition(entry == decoded)

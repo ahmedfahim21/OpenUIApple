@@ -38,6 +38,10 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
     let editor = NSTextView()
     let inspector = NSTextView()
     let componentPicker = NSPopUpButton()
+    var checkpoints: [Int: String] = [:]
+    var appearances: [String: NSAppearance.Name] = [:]
+    lazy var appearancePicker = NSSegmentedControl(labels: ["Inherit", "Light", "Dark"], trackingMode: .selectOne,
+                                                     target: self, action: #selector(changeAppearance))
     var inspectedKey: String?
     var inspectedKeys: [String] = []
     var inspectedTitles: [String] = []
@@ -89,7 +93,7 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
     override init() {
         let copy = CustomAction("CopyToClipboard", parameters: ["text"], description: "Copies text to the clipboard")
         do {
-            document = try AppleDocument(components: [], tools: PrintQuotes().tools + AppleTool.maps(), actions: [copy]) { [relay] event in
+            document = try AppleDocument(functions: [Self.cartons], tools: PrintQuotes().tools + AppleTool.maps(), actions: [copy]) { [relay] event in
                 relay.handle?(event)
             }
             index = try ComponentSearch(spec: document.specJSON)
@@ -174,7 +178,7 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
         hintLabel.textColor = .tertiaryLabelColor
         hintLabel.font = .systemFont(ofSize: 12)
         hintLabel.isSelectable = true
-        for view in [requestLabel, hintLabel, codeTitle, code, status, componentPicker, details] { left.addArrangedSubview(view) }
+        for view in [requestLabel, hintLabel, codeTitle, code, status, componentPicker, appearancePicker, details] { left.addArrangedSubview(view) }
         left.orientation = .vertical
         left.alignment = .leading
         left.distribution = .fill
@@ -282,6 +286,7 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
             requestLabel.widthAnchor.constraint(equalTo: left.widthAnchor, constant: -32),
             hintLabel.widthAnchor.constraint(equalTo: left.widthAnchor, constant: -32),
             code.widthAnchor.constraint(equalTo: left.widthAnchor, constant: -32),
+            appearancePicker.widthAnchor.constraint(equalTo: left.widthAnchor, constant: -32),
             componentPicker.widthAnchor.constraint(equalTo: left.widthAnchor, constant: -32),
             details.widthAnchor.constraint(equalTo: left.widthAnchor, constant: -32),
             details.heightAnchor.constraint(equalTo: left.heightAnchor, multiplier: 0.28)
@@ -360,8 +365,9 @@ final class Studio: NSObject, NSApplicationDelegate, NSTextViewDelegate, NSMenuI
     @objc func loadExample() {
         leaveLiveAnswer()
         inspectedKey = nil
+        appearances.removeAll()
         appliedPatch = nil
-        compare.state = Example.all[sample].title == "Catering order" ? .on : .off
+        compare.state = Example.all[sample].title == "Catering order" || Example.all[sample].title == "Workshop plan" ? .on : .off
         selectSidebarRow()
         requestLabel.stringValue = "“" + Example.all[sample].request + "”"
         hintLabel.stringValue = "Try this: " + Example.all[sample].hint
