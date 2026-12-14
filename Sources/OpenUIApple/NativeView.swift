@@ -305,8 +305,13 @@ public final class AnswerMap: MKMapView, MKMapViewDelegate {
 
 final class Grid: NSScrollView, NSTableViewDataSource, NSTableViewDelegate {
     let table = NSTableView()
-    private var source: [[String]] = []
-    private(set) var data: [[String]] = []
+    // NSTableView requests visible cells. Keep source rows unformatted until a cell,
+    // filter or sort asks for one. A nil permutation is the entire original order.
+    private var source: [PropValue] = []
+    private var order: [Int]?
+    private var rowCount: Int { order?.count ?? source.count }
+    private func values(at index: Int) -> [PropValue] { source[order?[index] ?? index].array }
+    var data: [[String]] { (0..<rowCount).map { values(at: $0).map(\.text) } }
     let search = NSSearchField()
 
     func tableView(_ tableView: NSTableView, sortDescriptorsDidChange oldDescriptors: [NSSortDescriptor]) {
@@ -315,26 +320,27 @@ final class Grid: NSScrollView, NSTableViewDataSource, NSTableViewDelegate {
 
     @objc func refresh() {
         let query = search.stringValue
-        let filtered = source.filter { row in query.isEmpty || row.contains { $0.localizedCaseInsensitiveContains(query) } }
-        guard let descriptor = table.sortDescriptors.first, let key = descriptor.key, let column = Int(key) else {
-            data = filtered
-            table.reloadData()
-            return
+        order = query.isEmpty ? nil : source.indices.filter { index in
+            source[index].array.contains { $0.text.localizedCaseInsensitiveContains(query) }
         }
-        data = filtered.sorted { lhs, rhs in
-            guard lhs.indices.contains(column), rhs.indices.contains(column) else {
-                return lhs.indices.contains(column)
+        if let descriptor = table.sortDescriptors.first, let key = descriptor.key, let column = Int(key) {
+            // Compute only the requested sort column once, including for multi-thousand-row tables.
+            let keys = source.map { row -> String in
+                let cells = row.array
+                return cells.indices.contains(column) ? cells[column].text : ""
             }
-            let a = lhs[column], b = rhs[column]
-            if let x = Double(a), let y = Double(b), x.isFinite, y.isFinite {
-                return descriptor.ascending ? x < y : x > y
+            order = (order ?? Array(source.indices)).sorted { lhs, rhs in
+                let a = keys[lhs], b = keys[rhs]
+                if let x = Double(a), let y = Double(b), x.isFinite, y.isFinite {
+                    return descriptor.ascending ? x < y : x > y
+                }
+                return a.localizedStandardCompare(b) == (descriptor.ascending ? .orderedAscending : .orderedDescending)
             }
-            return a.localizedStandardCompare(b) == (descriptor.ascending ? .orderedAscending : .orderedDescending)
         }
         table.reloadData()
     }
     var headers: [String] = []
-    /// Columns that hold only numbers or amounts, aligned on the trailing edge.
+    /// Columns whose sampled rows hold only numbers or amounts, aligned on the trailing edge.
     private var numeric: [Bool] = []
     var fittedHeight: NSLayoutConstraint?
     // Legacy scrollbars consume space inside the viewport. AppKit can tile
@@ -362,7 +368,8 @@ final class Grid: NSScrollView, NSTableViewDataSource, NSTableViewDelegate {
 
     func update(_ block: Block) {
         let labels = block["headers"].array.map(\.text)
-        if labels != headers {
+        let changed = labels != headers
+        if changed {
             headers = labels
             table.sortDescriptors = []
             for column in table.tableColumns { table.removeTableColumn(column) }
@@ -380,36 +387,38 @@ final class Grid: NSScrollView, NSTableViewDataSource, NSTableViewDelegate {
                 table.addTableColumn(column)
             }
         }
-        let next = block["rows"].array.map { $0.array.map(\.text) }
-        if next != source {
+        let next = block["rows"].array
+        if changed || next != source {
             source = next
             numeric = labels.indices.map { c in
-                let values = next.compactMap { $0.indices.contains(c) ? $0[c] : nil }.filter { !$0.isEmpty }
+                let values = next.prefix(32).compactMap { $0.array.indices.contains(c) ? $0.array[c].text : nil }.filter { !$0.isEmpty }
                 return !values.isEmpty && values.allSatisfy { $0.wholeMatch(of: Self.amount) != nil }
             }
             for (i, column) in table.tableColumns.enumerated() where numeric.indices.contains(i) {
                 column.headerCell.alignment = numeric[i] ? .right : .natural
             }
+            if next.count <= 6 { search.stringValue = "" }
             search.isHidden = next.count <= 6
             fitRows()
             refresh()
         }
     }
-    func numberOfRows(in tableView: NSTableView) -> Int { data.count }
+    func numberOfRows(in tableView: NSTableView) -> Int { rowCount }
     func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int) -> NSView? {
         guard let column = tableColumn, let i = Int(column.identifier.rawValue),
-              data.indices.contains(row), data[row].indices.contains(i) else { return nil }
+              (0..<rowCount).contains(row), values(at: row).indices.contains(i) else { return nil }
+        let text = values(at: row)[i].text
         let identifier = NSUserInterfaceItemIdentifier("GridCell")
         let trailing = numeric.indices.contains(i) && numeric[i]
         if let cell = tableView.makeView(withIdentifier: identifier, owner: self) as? NSTableCellView {
-            cell.textField?.stringValue = data[row][i]
+            cell.textField?.stringValue = text
             cell.textField?.alignment = trailing ? .right : .natural
             cell.textField?.font = trailing ? .monospacedDigitSystemFont(ofSize: 13, weight: .regular) : .systemFont(ofSize: 13)
             return cell
         }
         let cell = NSTableCellView()
         cell.identifier = identifier
-        let label = NSTextField(labelWithString: data[row][i])
+        let label = NSTextField(labelWithString: text)
         label.alignment = trailing ? .right : .natural
         label.font = trailing ? .monospacedDigitSystemFont(ofSize: 13, weight: .regular) : .systemFont(ofSize: 13)
         label.lineBreakMode = .byTruncatingTail

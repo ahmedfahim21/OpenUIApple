@@ -77,7 +77,7 @@ struct StreamingTests {
         #expect(model.state.isEmpty)
     }
 
-    // Opt in so timings never gate CI. Include layout, exclude transport and screen presentation.
+    // Run release-mode budgets separately from functional tests. Include parsing and native layout.
     @Test(.enabled(if: ProcessInfo.processInfo.environment["OPENUI_BENCH"] == "1"))
     func benchmark() throws {
         for count in [12, 100] {
@@ -119,6 +119,11 @@ struct StreamingTests {
             func percentile(_ values: [Double], _ p: Double) -> String {
                 String(format: "%.2f", values.sorted()[Int(ceil(Double(values.count) * p)) - 1])
             }
+            // Leave headroom for shared CI machines without accepting a sustained stall.
+            let p95 = pushes.sorted()[Int(ceil(Double(pushes.count) * 0.95)) - 1]
+            #expect(p95 < (count == 12 ? 30 : 80), "p95 chunk time \(p95) ms for \(count) controls")
+            #expect(first.sorted()[first.count / 2] < 50)
+            #expect(total.sorted()[total.count / 2] < (count == 12 ? 150 : 2000))
             var usage = rusage()
             try #require(getrusage(RUSAGE_SELF, &usage) == 0)
             print("processPeakMiB=\(usage.ru_maxrss / 1_048_576) rows=\(count + 1) bytes=\(source.utf8.count) firstP50ms=\(percentile(first, 0.5)) pushP95ms=\(percentile(pushes, 0.95)) totalP50ms=\(percentile(total, 0.5))")

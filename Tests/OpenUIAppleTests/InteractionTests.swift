@@ -80,6 +80,30 @@ struct InteractionTests {
         #expect(try #require(grid.fittedHeight).constant < legacy)
     }
 
+    @Test func virtualTableFiltersBeyondViewportAndReusesCells() throws {
+        let doc = try load(#"root = Table(["ID","Batch"], @Each(@Range(0,2000), "n", [n, "Lot " + n]))"#)
+        try #require(doc.errors.isEmpty, "\(doc.errors)")
+        let view = AnswerView()
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 640, height: 450),
+                              styleMask: .titled, backing: .buffered, defer: false)
+        window.contentView = view
+        view.display(doc)
+        view.layoutSubtreeIfNeeded()
+        let grid = try #require(control(Grid.self, in: view))
+        #expect(grid.table.numberOfRows == 2000)
+        #expect(grid.table.view(atColumn: 0, row: 1999, makeIfNecessary: false) == nil)
+        grid.table.scrollRowToVisible(1999)
+        let last = try #require(grid.table.view(atColumn: 1, row: 1999, makeIfNecessary: true) as? NSTableCellView)
+        #expect(last.textField?.stringValue == "Lot 1999")
+        grid.search.stringValue = "Lot 1999"
+        grid.refresh()
+        #expect(grid.data == [["1999", "Lot 1999"]])
+        grid.search.stringValue = ""
+        grid.table.sortDescriptors = [NSSortDescriptor(key: "0", ascending: false)]
+        #expect(grid.data.first == ["1999", "Lot 1999"])
+        #expect(doc.blocks.first?["rows"].array.first?.array.first == .number(0))
+    }
+
     @Test func sortAndSearch() throws {
         let doc = try load(#"root = Table(["Name","Price"], [["Blue",20],["Red",4],["Bluebell",3]])"#)
         let view = AnswerView()
