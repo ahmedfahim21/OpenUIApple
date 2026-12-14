@@ -72,7 +72,7 @@ Your app stays in charge: where the answer shows, what data it gets, and which a
 
 ## Choose a starting point
 
-- On main. <doc:GettingStarted#Plan-a-workshop> follows a guest count through a seating diagram, fillable PDF, supply order and widget. These additions are unreleased.
+- <doc:GettingStarted#Plan-a-workshop> follows a guest count through a seating diagram, fillable PDF, supply order and widget.
 - Explore. <doc:Examples> has 35 everyday requests, from an invoice with a PAID stamp to a delivery run with drive times. Replay a saved response or generate one with your model. Map requests need internet access.
 - Build. <doc:GettingStarted> installs the package and shows an interactive checklist in AppKit or SwiftUI.
 - Connect a model. Stream with ``ChatCompletions`` from OpenUI Cloud or any OpenAI-compatible endpoint. <doc:Components> lists the signatures; <doc:Streaming> covers delivery and edits.
@@ -130,7 +130,7 @@ A silent iPhone simulator recording of the route from first stop to last. Each d
 
 @Image(source: "RunActivity.png", alt: "The iPhone checklist after completing Café Rosa and the Live Activity displaying Bookshop Mitte, one of four stops complete.")
 
-1. Create an iOS 17 or later SwiftUI app and a Widget Extension in Xcode. Add the [Swift package](https://github.com/ahmedfahim21/OpenUIApple) starting at version 1.0.0 and link only the OpenUIAppleWidgets product to both targets.
+1. Create an iOS 17 or later SwiftUI app and a Widget Extension in Xcode. Add the [Swift package](https://github.com/ahmedfahim21/OpenUIApple) starting at version 1.1.0 and link only the OpenUIAppleWidgets product to both targets.
 2. Replace the app entry point with [Demo.swift](https://github.com/ahmedfahim21/OpenUIApple/blob/main/Examples/Delivery/Demo.swift). Replace the extension’s generated widget and bundle with [Extension.swift](https://github.com/ahmedfahim21/OpenUIApple/blob/main/Examples/Delivery/Extension.swift). Each target needs exactly one entry point.
 3. Set Supports Live Activities (NSSupportsLiveActivities) to YES in the app’s Info settings. Run on an iPhone simulator with Dynamic Island. Choose Start delivery run and then Complete Café Rosa. Lock the simulator and allow Live Activities when prompted. You should see Bookshop Mitte and 1/4. Finish all four stops or choose End early to dismiss the activity.
 

@@ -12,7 +12,7 @@ Stack arranges children in a row or column with a configurable gap. Buttons grou
 
 ## How the Apple catalog maps to the standard library
 
-The [Solid registration list](https://github.com/MandalorianBatman/openui-solid/blob/main/packages/solid-ui/src/genui-lib/openuiLibrary.ts) contains 82 names, including child items and chart data types. The Apple catalog on main has 55. The two share 20 names. A shared name does not guarantee matching arguments. Generate from the Apple prompt and check the signatures below.
+The [Solid registration list](https://github.com/MandalorianBatman/openui-solid/blob/main/packages/solid-ui/src/genui-lib/openuiLibrary.ts) contains 82 names, including child items and chart data types. The Apple catalog has 55. The two share 20 names. A shared name does not guarantee matching arguments. Generate from the Apple prompt and check the signatures below.
 
 | Group | Shared names | No same-name Apple component |
 | --- | --- | --- |
@@ -498,7 +498,7 @@ LookAround(label: string, latitude: number, longitude: number)
 
 Use the [plain text prompt](https://ahmedfahim21.github.io/OpenUIApple/prompt.txt) with your model or copy it from the playground.
 
-## Calculations on main
+## Calculations
 
 Use these 59 functions in expressions. The Apple catalog calls the list operation `@ToggleItem` because `Toggle` is a control. Remove null entries before using `@Stats` with a numeric array. The Swift implementation rejects them. See [Register a calculation](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/gettingstarted/#Register-a-calculation) to add a domain rule.
 

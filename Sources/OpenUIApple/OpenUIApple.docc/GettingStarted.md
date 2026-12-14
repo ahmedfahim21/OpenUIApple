@@ -10,7 +10,7 @@ There are two objects to keep alive. The document holds the answer and the chang
 
 ## Install with Swift Package Manager
 
-In Xcode, choose File → Add Package Dependencies, paste the repository URL and choose Up to Next Major Version starting at 1.0.0. Add the OpenUIApple product to your app target. Use macOS 14 or later and Swift 6.4 with Xcode 27.
+In Xcode, choose File → Add Package Dependencies, paste the repository URL and choose Up to Next Major Version starting at 1.1.0. Add the OpenUIApple product to your app target. Use macOS 14 or later and Swift 6.4 with Xcode 27.
 
 ```
 https://github.com/ahmedfahim21/OpenUIApple.git
@@ -19,7 +19,7 @@ https://github.com/ahmedfahim21/OpenUIApple.git
 For a package, add the following entries to the dependencies of your package and target respectively.
 
 ```swift
-.package(url: "https://github.com/ahmedfahim21/OpenUIApple.git", from: "1.0.0")
+.package(url: "https://github.com/ahmedfahim21/OpenUIApple.git", from: "1.1.0")
 ```
 
 ```swift
@@ -273,14 +273,12 @@ Read ``AppleDocument/pendingTools`` to show progress and ``AppleDocument/toolFai
 
 ## Optional playground
 
-These guides track `main`. For the unreleased examples and APIs below, use this checkout or select Branch and enter `main` in Xcode. Keep the version rule above for the stable release.
-
 The repository includes a standalone Mac app with 35 examples, from a freelance invoice to a lease review and a delivery run. Only the OpenUIApple library belongs in your target.
 
 @Image(source: "Studio.png", alt: "The Mac playground showing podcast metrics for the selected week.")
 
 ```sh
-git clone https://github.com/ahmedfahim21/OpenUIApple.git
+git clone --branch 1.1.0 https://github.com/ahmedfahim21/OpenUIApple.git
 cd OpenUIApple
 ./scripts/playground.sh
 ```
@@ -305,7 +303,7 @@ The playground streams local example programs, so no model key is required. To w
 
 A bookbinding class has six seats per table. The organizer wants to see who fits, the supplier needs a purchase order, and the person at the door needs a count. Generate one plan. Keep the guest count in `$guests` and calculate every output from that value.
 
-Run `./scripts/playground.sh --pdfkit --example "Workshop plan"` on main. Widen the window and close the inspector to show AppKit beside the PDF.
+Run `./scripts/playground.sh --pdfkit --example "Workshop plan"` from the checkout. Widen the window and close the inspector to show AppKit beside the PDF.
 
 @Image(source: "Workshop.png", alt: "Six tables open for 31 guests, with one seat occupied at the sixth table. The order totals $156.")
 

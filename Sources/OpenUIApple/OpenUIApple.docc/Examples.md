@@ -4,7 +4,7 @@ Try 35 everyday requests and the native interfaces they produce.
 
 ## Overview
 
-Use the main branch for Workshop plan, Café rehearsal, Market countdown, Dispatch ledger and Studio equipment. Start with <doc:GettingStarted#Plan-a-workshop> for the full PDF round trip. Dispatch ledger uses the host function in <doc:GettingStarted#Register-a-calculation>.
+Version 1.1.0 adds Workshop plan, Café rehearsal, Market countdown, Dispatch ledger and Studio equipment. Start with <doc:GettingStarted#Plan-a-workshop> for the full PDF round trip. Dispatch ledger uses the host function in <doc:GettingStarted#Register-a-calculation>.
 
 For progress rings, comparison bars, countdowns, lists and metrics, try the WidgetKit examples in <doc:GettingStarted#Choose-a-widget-layout>.
 

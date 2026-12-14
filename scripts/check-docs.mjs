@@ -93,7 +93,7 @@ for (const badge of ['AppKit-macOS 14+', 'WidgetKit-macOS 14+', 'WidgetKit-iOS &
 }
 assert.ok(overview.includes('### Use an answer in Shortcuts'))
 assert.ok(overview.includes('IntentPair.png'))
-const version = '1.0.0'
+const version = '1.1.0'
 const dependency = '.package(url: "https://github.com/ahmedfahim21/OpenUIApple.git", from: "' + version + '")'
 assert.ok(readme.includes(dependency) && readme.includes('/releases/tag/' + version))
 assert.ok(pages['documentation/openuiapple/gettingstarted'].includes(dependency))

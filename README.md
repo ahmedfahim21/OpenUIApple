@@ -7,7 +7,7 @@
 <p align="center">Render streaming OpenUI Lang as native AppKit controls.<br>Turn the same answer into an editable PDF, a widget or a Live Activity.</p>
 
 <p align="center">
-  <a href="https://github.com/ahmedfahim21/OpenUIApple/releases/tag/1.0.0"><img src="https://img.shields.io/badge/release-1.0.0-1671e8" alt="Release 1.0.0"></a>
+  <a href="https://github.com/ahmedfahim21/OpenUIApple/releases/tag/1.1.0"><img src="https://img.shields.io/badge/release-1.1.0-1671e8" alt="Release 1.1.0"></a>
   <img src="https://img.shields.io/badge/Swift-6.4%2B-F05138" alt="Swift 6.4 or later">
   <img src="https://img.shields.io/badge/SwiftPM-compatible-248a3d" alt="Swift Package Manager">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-666666" alt="MIT license"></a>
@@ -34,10 +34,10 @@ A podcast producer asks how the show did this week. Your Mac app renders the cha
 
 ## Install
 
-In Xcode 27, choose File → Add Package Dependencies and enter `https://github.com/ahmedfahim21/OpenUIApple.git`. Select Up to Next Major Version from `1.0.0`. In `Package.swift`, use Swift 6.4 or later and add this dependency.
+In Xcode 27, choose File → Add Package Dependencies and enter `https://github.com/ahmedfahim21/OpenUIApple.git`. Select Up to Next Major Version from `1.1.0`. In `Package.swift`, use Swift 6.4 or later and add this dependency.
 
 ```swift
-.package(url: "https://github.com/ahmedfahim21/OpenUIApple.git", from: "1.0.0")
+.package(url: "https://github.com/ahmedfahim21/OpenUIApple.git", from: "1.1.0")
 ```
 
 Link the product your target needs.
@@ -89,10 +89,10 @@ Keep the same view mounted when the model revises an answer. `applyPatch(_:)` up
 
 ## Examples
 
-The Mac playground is an optional sample host. Saved examples run without a model key. The catalog and examples track `main`. The new diagrams, flashcards and calculations are unreleased.
+The Mac playground is an optional sample host. Saved examples run without a model key. Try Workshop plan to edit a guest count in a PDF and watch the seating diagram and order total change.
 
 ```sh
-git clone https://github.com/ahmedfahim21/OpenUIApple.git
+git clone --branch 1.1.0 https://github.com/ahmedfahim21/OpenUIApple.git
 cd OpenUIApple
 ./scripts/playground.sh
 ```
@@ -114,4 +114,4 @@ Press ⌘F to find examples by component. Option-click a control to inspect its 
 
 Run `bash scripts/check.sh` to build, test and type-check the examples. The OpenUI Lang 1.0 suite covers 59 program fixtures and 12 interaction fixtures. Run `bash scripts/check-extensions.sh` to check the widget library against each platform SDK.
 
-[Release notes](https://github.com/ahmedfahim21/OpenUIApple/releases/tag/1.0.0) · [MIT license](LICENSE) · [Image credits](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/examples/#Exhibit-cover) · [Ahmed Fahim](https://ahmedfahim.dev/) · [GitHub](https://github.com/ahmedfahim21)
+[Release notes](https://github.com/ahmedfahim21/OpenUIApple/releases/tag/1.1.0) · [MIT license](LICENSE) · [Image credits](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/examples/#Exhibit-cover) · [Ahmed Fahim](https://ahmedfahim.dev/) · [GitHub](https://github.com/ahmedfahim21)

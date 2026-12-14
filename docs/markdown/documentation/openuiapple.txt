@@ -70,7 +70,7 @@ Your app stays in charge: where the answer shows, what data it gets, and which a
 
 ## Choose a starting point
 
-- On main. [Plan a workshop](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/gettingstarted/#Plan-a-workshop) follows a guest count through a seating diagram, fillable PDF, supply order and widget. These additions are unreleased.
+- [Plan a workshop](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/gettingstarted/#Plan-a-workshop) follows a guest count through a seating diagram, fillable PDF, supply order and widget.
 - Explore. [Explore the playground](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/examples/) has 35 everyday requests, from an invoice with a PAID stamp to a delivery run with drive times. Replay a saved response or generate one with your model. Map requests need internet access.
 - Build. [Build your first answer](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/gettingstarted/) installs the package and shows an interactive checklist in AppKit or SwiftUI.
 - Connect a model. Stream with [ChatCompletions](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/chatcompletions/) from OpenUI Cloud or any OpenAI-compatible endpoint. [Component reference](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/components/) lists the signatures; [Streaming, bindings and recovery](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/streaming/) covers delivery and edits.
@@ -128,7 +128,7 @@ A silent iPhone simulator recording of the route from first stop to last. Each d
 
 ![The iPhone checklist after completing Café Rosa and the Live Activity displaying Bookshop Mitte, one of four stops complete.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/RunActivity.png?v=2c859cc58bb4)
 
-- Create an iOS 17 or later SwiftUI app and a Widget Extension in Xcode. Add the [Swift package](https://github.com/ahmedfahim21/OpenUIApple) starting at version 1.0.0 and link only the OpenUIAppleWidgets product to both targets.
+- Create an iOS 17 or later SwiftUI app and a Widget Extension in Xcode. Add the [Swift package](https://github.com/ahmedfahim21/OpenUIApple) starting at version 1.1.0 and link only the OpenUIAppleWidgets product to both targets.
 - Replace the app entry point with [Demo.swift](https://github.com/ahmedfahim21/OpenUIApple/blob/main/Examples/Delivery/Demo.swift). Replace the extension’s generated widget and bundle with [Extension.swift](https://github.com/ahmedfahim21/OpenUIApple/blob/main/Examples/Delivery/Extension.swift). Each target needs exactly one entry point.
 - Set Supports Live Activities (NSSupportsLiveActivities) to YES in the app’s Info settings. Run on an iPhone simulator with Dynamic Island. Choose Start delivery run and then Complete Café Rosa. Lock the simulator and allow Live Activities when prompted. You should see Bookshop Mitte and 1/4. Finish all four stops or choose End early to dismiss the activity.
 

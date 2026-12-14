@@ -6,7 +6,7 @@ Try 35 everyday requests and the native interfaces they produce.
 
 ## Overview
 
-Use the main branch for Workshop plan, Café rehearsal, Market countdown, Dispatch ledger and Studio equipment. Start with [Plan a workshop](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/gettingstarted/#Plan-a-workshop) for the full PDF round trip. Dispatch ledger uses the host function in [Register a calculation](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/gettingstarted/#Register-a-calculation).
+Version 1.1.0 adds Workshop plan, Café rehearsal, Market countdown, Dispatch ledger and Studio equipment. Start with [Plan a workshop](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/gettingstarted/#Plan-a-workshop) for the full PDF round trip. Dispatch ledger uses the host function in [Register a calculation](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/gettingstarted/#Register-a-calculation).
 
 For progress rings, comparison bars, countdowns, lists and metrics, try the WidgetKit examples in [Choose a widget layout](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/gettingstarted/#Choose-a-widget-layout).
 

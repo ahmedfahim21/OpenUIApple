@@ -70,7 +70,7 @@ Your app stays in charge: where the answer shows, what data it gets, and which a
 
 ## Choose a starting point
 
-- On main. [Plan a workshop](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/gettingstarted/#Plan-a-workshop) follows a guest count through a seating diagram, fillable PDF, supply order and widget. These additions are unreleased.
+- [Plan a workshop](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/gettingstarted/#Plan-a-workshop) follows a guest count through a seating diagram, fillable PDF, supply order and widget.
 - Explore. [Explore the playground](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/examples/) has 35 everyday requests, from an invoice with a PAID stamp to a delivery run with drive times. Replay a saved response or generate one with your model. Map requests need internet access.
 - Build. [Build your first answer](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/gettingstarted/) installs the package and shows an interactive checklist in AppKit or SwiftUI.
 - Connect a model. Stream with [ChatCompletions](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/chatcompletions/) from OpenUI Cloud or any OpenAI-compatible endpoint. [Component reference](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/components/) lists the signatures; [Streaming, bindings and recovery](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/streaming/) covers delivery and edits.
@@ -128,7 +128,7 @@ A silent iPhone simulator recording of the route from first stop to last. Each d
 
 ![The iPhone checklist after completing Café Rosa and the Live Activity displaying Bookshop Mitte, one of four stops complete.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/RunActivity.png?v=2c859cc58bb4)
 
-- Create an iOS 17 or later SwiftUI app and a Widget Extension in Xcode. Add the [Swift package](https://github.com/ahmedfahim21/OpenUIApple) starting at version 1.0.0 and link only the OpenUIAppleWidgets product to both targets.
+- Create an iOS 17 or later SwiftUI app and a Widget Extension in Xcode. Add the [Swift package](https://github.com/ahmedfahim21/OpenUIApple) starting at version 1.1.0 and link only the OpenUIAppleWidgets product to both targets.
 - Replace the app entry point with [Demo.swift](https://github.com/ahmedfahim21/OpenUIApple/blob/main/Examples/Delivery/Demo.swift). Replace the extension’s generated widget and bundle with [Extension.swift](https://github.com/ahmedfahim21/OpenUIApple/blob/main/Examples/Delivery/Extension.swift). Each target needs exactly one entry point.
 - Set Supports Live Activities (NSSupportsLiveActivities) to YES in the app’s Info settings. Run on an iPhone simulator with Dynamic Island. Choose Start delivery run and then Complete Café Rosa. Lock the simulator and allow Live Activities when prompted. You should see Bookshop Mitte and 1/4. Finish all four stops or choose End early to dismiss the activity.
 
@@ -1667,7 +1667,7 @@ Stack arranges children in a row or column with a configurable gap. Buttons grou
 
 ## How the Apple catalog maps to the standard library
 
-The [Solid registration list](https://github.com/MandalorianBatman/openui-solid/blob/main/packages/solid-ui/src/genui-lib/openuiLibrary.ts) contains 82 names, including child items and chart data types. The Apple catalog on main has 55. The two share 20 names. A shared name does not guarantee matching arguments. Generate from the Apple prompt and check the signatures below.
+The [Solid registration list](https://github.com/MandalorianBatman/openui-solid/blob/main/packages/solid-ui/src/genui-lib/openuiLibrary.ts) contains 82 names, including child items and chart data types. The Apple catalog has 55. The two share 20 names. A shared name does not guarantee matching arguments. Generate from the Apple prompt and check the signatures below.
 
 | Group | Shared names | No same-name Apple component |
 | --- | --- | --- |
@@ -2153,7 +2153,7 @@ LookAround(label: string, latitude: number, longitude: number)
 
 Use the [plain text prompt](https://ahmedfahim21.github.io/OpenUIApple/prompt.txt) with your model or copy it from the playground.
 
-## Calculations on main
+## Calculations
 
 Use these 59 functions in expressions. The Apple catalog calls the list operation `@ToggleItem` because `Toggle` is a control. Remove null entries before using `@Stats` with a numeric array. The Swift implementation rejects them. See [Register a calculation](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/gettingstarted/#Register-a-calculation) to add a domain rule.
 
@@ -2266,7 +2266,7 @@ Try 35 everyday requests and the native interfaces they produce.
 
 ## Overview
 
-Use the main branch for Workshop plan, Café rehearsal, Market countdown, Dispatch ledger and Studio equipment. Start with [Plan a workshop](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/gettingstarted/#Plan-a-workshop) for the full PDF round trip. Dispatch ledger uses the host function in [Register a calculation](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/gettingstarted/#Register-a-calculation).
+Version 1.1.0 adds Workshop plan, Café rehearsal, Market countdown, Dispatch ledger and Studio equipment. Start with [Plan a workshop](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/gettingstarted/#Plan-a-workshop) for the full PDF round trip. Dispatch ledger uses the host function in [Register a calculation](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/gettingstarted/#Register-a-calculation).
 
 For progress rings, comparison bars, countdowns, lists and metrics, try the WidgetKit examples in [Choose a widget layout](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/gettingstarted/#Choose-a-widget-layout).
 
@@ -3134,7 +3134,7 @@ There are two objects to keep alive. The document holds the answer and the chang
 
 ## Install with Swift Package Manager
 
-In Xcode, choose File → Add Package Dependencies, paste the repository URL and choose Up to Next Major Version starting at 1.0.0. Add the OpenUIApple product to your app target. Use macOS 14 or later and Swift 6.4 with Xcode 27.
+In Xcode, choose File → Add Package Dependencies, paste the repository URL and choose Up to Next Major Version starting at 1.1.0. Add the OpenUIApple product to your app target. Use macOS 14 or later and Swift 6.4 with Xcode 27.
 
 ```
 https://github.com/ahmedfahim21/OpenUIApple.git
@@ -3143,7 +3143,7 @@ https://github.com/ahmedfahim21/OpenUIApple.git
 For a package, add the following entries to the dependencies of your package and target respectively.
 
 ```swift
-.package(url: "https://github.com/ahmedfahim21/OpenUIApple.git", from: "1.0.0")
+.package(url: "https://github.com/ahmedfahim21/OpenUIApple.git", from: "1.1.0")
 ```
 
 ```swift
@@ -3397,14 +3397,12 @@ Read [pendingTools](https://ahmedfahim21.github.io/OpenUIApple/documentation/ope
 
 ## Optional playground
 
-These guides track `main`. For the unreleased examples and APIs below, use this checkout or select Branch and enter `main` in Xcode. Keep the version rule above for the stable release.
-
 The repository includes a standalone Mac app with 35 examples, from a freelance invoice to a lease review and a delivery run. Only the OpenUIApple library belongs in your target.
 
 ![The Mac playground showing podcast metrics for the selected week.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/Studio.png?v=d1cc1ff51117)
 
 ```sh
-git clone https://github.com/ahmedfahim21/OpenUIApple.git
+git clone --branch 1.1.0 https://github.com/ahmedfahim21/OpenUIApple.git
 cd OpenUIApple
 ./scripts/playground.sh
 ```
@@ -3429,7 +3427,7 @@ The playground streams local example programs, so no model key is required. To w
 
 A bookbinding class has six seats per table. The organizer wants to see who fits, the supplier needs a purchase order, and the person at the door needs a count. Generate one plan. Keep the guest count in `$guests` and calculate every output from that value.
 
-Run `./scripts/playground.sh --pdfkit --example "Workshop plan"` on main. Widen the window and close the inspector to show AppKit beside the PDF.
+Run `./scripts/playground.sh --pdfkit --example "Workshop plan"` from the checkout. Widen the window and close the inspector to show AppKit beside the PDF.
 
 ![Six tables open for 31 guests, with one seat occupied at the sixth table. The order totals $156.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/Workshop.png?v=a49dfac42f7c)
 
