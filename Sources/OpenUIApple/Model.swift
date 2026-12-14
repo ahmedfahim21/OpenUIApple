@@ -158,7 +158,7 @@ extension AppleDocument {
         guard case .object(let object) = try PropValue(json: LangText(spec)).kind else {
             throw ModelError(status: nil, message: "The library specification is not a JSON object.")
         }
-        let library = PropValue.record(object.entries.filter { $0.key != "components" }.map { ($0.key, $0.value) })
+        let library = PropValue.record(object.entries.filter { $0.key != "components" && $0.key != "functions" }.map { ($0.key, $0.value) })
         return cloudMarker + PropValue.record([("chatLibrary", library)]).json().string + "\n" + prompt
     }
 }

@@ -117,7 +117,7 @@ public enum AppleCatalog {
     /// Give these instructions to the model alongside your app’s trusted data and a separate user request. For a trip estimate, supply the rates and ask for a control to change the number of nights.
     ///
     /// The model returns OpenUI Lang text. Send each new piece to ``AppleDocument/push(_:)`` and finish once. Use ``AppleDocument/prompt`` instead when your app registers extra controls, tools or external actions.
-    public static let prompt = instructions(actions: "Only @Set and @Reset are allowed.")
+    public static let prompt = instructions(actions: "Only @Set and @Reset are allowed.") + "\n" + FunctionRegistry([], environment: .init()).prompt
 
     /// The base instructions with one line describing which actions the program may use.
     static func instructions(actions: String) -> String {
@@ -149,9 +149,10 @@ public enum AppleCatalog {
     // JSONEncoder does not preserve positional property order. OpenUILang records do.
     static var names: Set<String> { Set(components.map(\.name)) }
 
-    @MainActor static func spec(_ additions: [NativeComponent], actions: [CustomAction] = []) -> LangText {
+    @MainActor static func spec(_ additions: [NativeComponent], actions: [CustomAction], functions: FunctionRegistry) -> LangText {
         let all = components + additions.map { Component(name: $0.name, arguments: $0.arguments, description: $0.description) }
         var schema: [(String, PropValue)] = [("$defs", .record(all.map { ($0.name, $0.definition) }))]
+        schema.append(("functions", functions.definitions))
         if !actions.isEmpty {
             schema.append(("actions", .record(actions.map { action in
                 (action.name, .record([
@@ -166,6 +167,7 @@ public enum AppleCatalog {
         }
         return PropValue.record([
             ("root", .string("Card")),
+            ("functions", functions.metadata),
             ("components", .record(all.map { ($0.name, .record([
                 ("signature", .string($0.signature)), ("description", .string($0.description))
             ])) })),

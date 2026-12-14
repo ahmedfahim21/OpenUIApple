@@ -1,0 +1,3418 @@
+{
+  "clock": 1791581400000,
+  "cases": [
+    {
+      "function": "Append",
+      "args": [
+        [],
+        [
+          1
+        ]
+      ],
+      "source": "$a0 = []\n$a1 = [1]\nroot = Probe(@Append($a0, $a1))",
+      "value": [
+        [
+          1
+        ]
+      ],
+      "errors": []
+    },
+    {
+      "function": "Append",
+      "args": [
+        [
+          1
+        ],
+        [
+          1
+        ]
+      ],
+      "source": "$a0 = [1]\n$a1 = [1]\nroot = Probe(@Append($a0, $a1))",
+      "value": [
+        1,
+        [
+          1
+        ]
+      ],
+      "errors": []
+    },
+    {
+      "function": "Append",
+      "args": [
+        [
+          null,
+          1,
+          true,
+          "a",
+          [
+            1,
+            2
+          ],
+          {
+            "id": 3
+          }
+        ],
+        [
+          1
+        ]
+      ],
+      "source": "$a0 = [null, 1, true, \"a\", [1, 2], {id: 3}]\n$a1 = [1]\nroot = Probe(@Append($a0, $a1))",
+      "value": [
+        null,
+        1,
+        true,
+        "a",
+        [
+          1,
+          2
+        ],
+        {
+          "id": 3
+        },
+        [
+          1
+        ]
+      ],
+      "errors": []
+    },
+    {
+      "function": "Prepend",
+      "args": [
+        [],
+        {
+          "id": 1
+        }
+      ],
+      "source": "$a0 = []\n$a1 = {id: 1}\nroot = Probe(@Prepend($a0, $a1))",
+      "value": [
+        {
+          "id": 1
+        }
+      ],
+      "errors": []
+    },
+    {
+      "function": "Prepend",
+      "args": [
+        [
+          1
+        ],
+        {
+          "id": 1
+        }
+      ],
+      "source": "$a0 = [1]\n$a1 = {id: 1}\nroot = Probe(@Prepend($a0, $a1))",
+      "value": [
+        {
+          "id": 1
+        },
+        1
+      ],
+      "errors": []
+    },
+    {
+      "function": "Prepend",
+      "args": [
+        [
+          null,
+          1,
+          true,
+          "a",
+          [
+            1,
+            2
+          ],
+          {
+            "id": 3
+          }
+        ],
+        {
+          "id": 1
+        }
+      ],
+      "source": "$a0 = [null, 1, true, \"a\", [1, 2], {id: 3}]\n$a1 = {id: 1}\nroot = Probe(@Prepend($a0, $a1))",
+      "value": [
+        {
+          "id": 1
+        },
+        null,
+        1,
+        true,
+        "a",
+        [
+          1,
+          2
+        ],
+        {
+          "id": 3
+        }
+      ],
+      "errors": []
+    },
+    {
+      "function": "Concat",
+      "args": [
+        [],
+        []
+      ],
+      "source": "$a0 = []\n$a1 = []\nroot = Probe(@Concat($a0, $a1))",
+      "value": [],
+      "errors": []
+    },
+    {
+      "function": "Concat",
+      "args": [
+        [
+          1
+        ],
+        []
+      ],
+      "source": "$a0 = [1]\n$a1 = []\nroot = Probe(@Concat($a0, $a1))",
+      "value": [
+        1
+      ],
+      "errors": []
+    },
+    {
+      "function": "Concat",
+      "args": [
+        [],
+        [
+          2
+        ]
+      ],
+      "source": "$a0 = []\n$a1 = [2]\nroot = Probe(@Concat($a0, $a1))",
+      "value": [
+        2
+      ],
+      "errors": []
+    },
+    {
+      "function": "Remove",
+      "args": [
+        [
+          1.0000000000000002,
+          8,
+          "1.0000000000000002"
+        ],
+        "",
+        "1.0000000000000002"
+      ],
+      "source": "$a0 = [1.0000000000000002, 8, \"1.0000000000000002\"]\n$a1 = \"\"\n$a2 = \"1.0000000000000002\"\nroot = Probe(@Remove($a0, $a1, $a2))",
+      "value": [
+        8
+      ],
+      "errors": []
+    },
+    {
+      "function": "Remove",
+      "args": [
+        [
+          1e+100,
+          8,
+          "1e+100"
+        ],
+        "",
+        "1e+100"
+      ],
+      "source": "$a0 = [1e+100, 8, \"1e+100\"]\n$a1 = \"\"\n$a2 = \"1e+100\"\nroot = Probe(@Remove($a0, $a1, $a2))",
+      "value": [
+        8
+      ],
+      "errors": []
+    },
+    {
+      "function": "Remove",
+      "args": [
+        [
+          1,
+          8,
+          "1"
+        ],
+        "",
+        "1"
+      ],
+      "source": "$a0 = [1, 8, \"1\"]\n$a1 = \"\"\n$a2 = \"1\"\nroot = Probe(@Remove($a0, $a1, $a2))",
+      "value": [
+        8
+      ],
+      "errors": []
+    },
+    {
+      "function": "RemoveAt",
+      "args": [
+        [
+          1,
+          2,
+          3
+        ],
+        -1e+300
+      ],
+      "source": "$a0 = [1, 2, 3]\n$a1 = -1e+300\nroot = Probe(@RemoveAt($a0, $a1))",
+      "value": [
+        1,
+        2,
+        3
+      ],
+      "errors": []
+    },
+    {
+      "function": "RemoveAt",
+      "args": [
+        [
+          1,
+          2,
+          3
+        ],
+        -5
+      ],
+      "source": "$a0 = [1, 2, 3]\n$a1 = -5\nroot = Probe(@RemoveAt($a0, $a1))",
+      "value": [
+        1,
+        2,
+        3
+      ],
+      "errors": []
+    },
+    {
+      "function": "RemoveAt",
+      "args": [
+        [
+          1,
+          2,
+          3
+        ],
+        -3
+      ],
+      "source": "$a0 = [1, 2, 3]\n$a1 = -3\nroot = Probe(@RemoveAt($a0, $a1))",
+      "value": [
+        2,
+        3
+      ],
+      "errors": []
+    },
+    {
+      "function": "Update",
+      "args": [
+        [
+          {
+            "id": 1.0000000000000002,
+            "kept": true
+          }
+        ],
+        "id",
+        "1.0000000000000002",
+        "id",
+        false
+      ],
+      "source": "$a0 = [{id: 1.0000000000000002, kept: true}]\n$a1 = \"id\"\n$a2 = \"1.0000000000000002\"\n$a3 = \"id\"\n$a4 = false\nroot = Probe(@Update($a0, $a1, $a2, $a3, $a4))",
+      "value": [
+        {
+          "id": false,
+          "kept": true
+        }
+      ],
+      "errors": []
+    },
+    {
+      "function": "Update",
+      "args": [
+        [
+          {
+            "id": 1e+100,
+            "kept": true
+          }
+        ],
+        "id",
+        "1e+100",
+        "id",
+        false
+      ],
+      "source": "$a0 = [{id: 1e+100, kept: true}]\n$a1 = \"id\"\n$a2 = \"1e+100\"\n$a3 = \"id\"\n$a4 = false\nroot = Probe(@Update($a0, $a1, $a2, $a3, $a4))",
+      "value": [
+        {
+          "id": false,
+          "kept": true
+        }
+      ],
+      "errors": []
+    },
+    {
+      "function": "Update",
+      "args": [
+        [
+          {
+            "id": 1,
+            "kept": true
+          }
+        ],
+        "id",
+        "1",
+        "id",
+        false
+      ],
+      "source": "$a0 = [{id: 1, kept: true}]\n$a1 = \"id\"\n$a2 = \"1\"\n$a3 = \"id\"\n$a4 = false\nroot = Probe(@Update($a0, $a1, $a2, $a3, $a4))",
+      "value": [
+        {
+          "id": false,
+          "kept": true
+        }
+      ],
+      "errors": []
+    },
+    {
+      "function": "Toggle",
+      "args": [
+        [
+          1.0000000000000002,
+          8,
+          1.0000000000000002
+        ],
+        "1.0000000000000002"
+      ],
+      "source": "$a0 = [1.0000000000000002, 8, 1.0000000000000002]\n$a1 = \"1.0000000000000002\"\nroot = Probe(@Toggle($a0, $a1))",
+      "value": [
+        8
+      ],
+      "errors": []
+    },
+    {
+      "function": "Toggle",
+      "args": [
+        [
+          1e+100,
+          8,
+          1e+100
+        ],
+        "1e+100"
+      ],
+      "source": "$a0 = [1e+100, 8, 1e+100]\n$a1 = \"1e+100\"\nroot = Probe(@Toggle($a0, $a1))",
+      "value": [
+        8
+      ],
+      "errors": []
+    },
+    {
+      "function": "Toggle",
+      "args": [
+        [
+          1,
+          8,
+          1
+        ],
+        "1"
+      ],
+      "source": "$a0 = [1, 8, 1]\n$a1 = \"1\"\nroot = Probe(@Toggle($a0, $a1))",
+      "value": [
+        8
+      ],
+      "errors": []
+    },
+    {
+      "function": "Includes",
+      "args": [
+        [
+          1.0000000000000002
+        ],
+        "1.0000000000000002"
+      ],
+      "source": "$a0 = [1.0000000000000002]\n$a1 = \"1.0000000000000002\"\nroot = Probe(@Includes($a0, $a1))",
+      "value": true,
+      "errors": []
+    },
+    {
+      "function": "Includes",
+      "args": [
+        [
+          1e+100
+        ],
+        "1e+100"
+      ],
+      "source": "$a0 = [1e+100]\n$a1 = \"1e+100\"\nroot = Probe(@Includes($a0, $a1))",
+      "value": true,
+      "errors": []
+    },
+    {
+      "function": "Includes",
+      "args": [
+        [
+          1
+        ],
+        "1"
+      ],
+      "source": "$a0 = [1]\n$a1 = \"1\"\nroot = Probe(@Includes($a0, $a1))",
+      "value": true,
+      "errors": []
+    },
+    {
+      "function": "Find",
+      "args": [
+        [
+          {
+            "id": 1.0000000000000002
+          },
+          {
+            "id": "1.0000000000000002"
+          }
+        ],
+        "id",
+        "1.0000000000000002"
+      ],
+      "source": "$a0 = [{id: 1.0000000000000002}, {id: \"1.0000000000000002\"}]\n$a1 = \"id\"\n$a2 = \"1.0000000000000002\"\nroot = Probe(@Find($a0, $a1, $a2))",
+      "value": {
+        "id": 1.0000000000000002
+      },
+      "errors": []
+    },
+    {
+      "function": "Find",
+      "args": [
+        [
+          {
+            "id": 1e+100
+          },
+          {
+            "id": "1e+100"
+          }
+        ],
+        "id",
+        "1e+100"
+      ],
+      "source": "$a0 = [{id: 1e+100}, {id: \"1e+100\"}]\n$a1 = \"id\"\n$a2 = \"1e+100\"\nroot = Probe(@Find($a0, $a1, $a2))",
+      "value": {
+        "id": 1e+100
+      },
+      "errors": []
+    },
+    {
+      "function": "Find",
+      "args": [
+        [
+          {
+            "id": 1
+          },
+          {
+            "id": "1"
+          }
+        ],
+        "id",
+        "1"
+      ],
+      "source": "$a0 = [{id: 1}, {id: \"1\"}]\n$a1 = \"id\"\n$a2 = \"1\"\nroot = Probe(@Find($a0, $a1, $a2))",
+      "value": {
+        "id": 1
+      },
+      "errors": []
+    },
+    {
+      "function": "IndexOf",
+      "args": [
+        [
+          0,
+          1.0000000000000002,
+          "1.0000000000000002"
+        ],
+        "1.0000000000000002"
+      ],
+      "source": "$a0 = [0, 1.0000000000000002, \"1.0000000000000002\"]\n$a1 = \"1.0000000000000002\"\nroot = Probe(@IndexOf($a0, $a1))",
+      "value": 1,
+      "errors": []
+    },
+    {
+      "function": "IndexOf",
+      "args": [
+        [
+          0,
+          1e+100,
+          "1e+100"
+        ],
+        "1e+100"
+      ],
+      "source": "$a0 = [0, 1e+100, \"1e+100\"]\n$a1 = \"1e+100\"\nroot = Probe(@IndexOf($a0, $a1))",
+      "value": 1,
+      "errors": []
+    },
+    {
+      "function": "IndexOf",
+      "args": [
+        [
+          0,
+          1,
+          "1"
+        ],
+        "1"
+      ],
+      "source": "$a0 = [0, 1, \"1\"]\n$a1 = \"1\"\nroot = Probe(@IndexOf($a0, $a1))",
+      "value": 1,
+      "errors": []
+    },
+    {
+      "function": "Take",
+      "args": [
+        [
+          1,
+          2,
+          3
+        ],
+        -1e+300
+      ],
+      "source": "$a0 = [1, 2, 3]\n$a1 = -1e+300\nroot = Probe(@Take($a0, $a1))",
+      "value": [
+        1,
+        2,
+        3
+      ],
+      "errors": []
+    },
+    {
+      "function": "Take",
+      "args": [
+        [
+          1,
+          2,
+          3
+        ],
+        -5
+      ],
+      "source": "$a0 = [1, 2, 3]\n$a1 = -5\nroot = Probe(@Take($a0, $a1))",
+      "value": [
+        1,
+        2,
+        3
+      ],
+      "errors": []
+    },
+    {
+      "function": "Take",
+      "args": [
+        [
+          1,
+          2,
+          3
+        ],
+        -3
+      ],
+      "source": "$a0 = [1, 2, 3]\n$a1 = -3\nroot = Probe(@Take($a0, $a1))",
+      "value": [
+        1,
+        2,
+        3
+      ],
+      "errors": []
+    },
+    {
+      "function": "Slice",
+      "args": [
+        [
+          1,
+          2,
+          3
+        ],
+        -1e+300
+      ],
+      "source": "$a0 = [1, 2, 3]\n$a1 = -1e+300\nroot = Probe(@Slice($a0, $a1))",
+      "value": [
+        1,
+        2,
+        3
+      ],
+      "errors": []
+    },
+    {
+      "function": "Slice",
+      "args": [
+        [
+          1,
+          2,
+          3
+        ],
+        -5
+      ],
+      "source": "$a0 = [1, 2, 3]\n$a1 = -5\nroot = Probe(@Slice($a0, $a1))",
+      "value": [
+        1,
+        2,
+        3
+      ],
+      "errors": []
+    },
+    {
+      "function": "Slice",
+      "args": [
+        [
+          1,
+          2,
+          3
+        ],
+        -3
+      ],
+      "source": "$a0 = [1, 2, 3]\n$a1 = -3\nroot = Probe(@Slice($a0, $a1))",
+      "value": [
+        1,
+        2,
+        3
+      ],
+      "errors": []
+    },
+    {
+      "function": "Unique",
+      "args": [
+        [
+          1.0000000000000002,
+          "1.0000000000000002",
+          1.0000000000000002
+        ]
+      ],
+      "source": "$a0 = [1.0000000000000002, \"1.0000000000000002\", 1.0000000000000002]\nroot = Probe(@Unique($a0))",
+      "value": [
+        1.0000000000000002
+      ],
+      "errors": []
+    },
+    {
+      "function": "Unique",
+      "args": [
+        [
+          1e+100,
+          "1e+100",
+          1e+100
+        ]
+      ],
+      "source": "$a0 = [1e+100, \"1e+100\", 1e+100]\nroot = Probe(@Unique($a0))",
+      "value": [
+        1e+100
+      ],
+      "errors": []
+    },
+    {
+      "function": "Unique",
+      "args": [
+        [
+          1,
+          "1",
+          1
+        ]
+      ],
+      "source": "$a0 = [1, \"1\", 1]\nroot = Probe(@Unique($a0))",
+      "value": [
+        1
+      ],
+      "errors": []
+    },
+    {
+      "function": "Reverse",
+      "args": [
+        []
+      ],
+      "source": "$a0 = []\nroot = Probe(@Reverse($a0))",
+      "value": [],
+      "errors": []
+    },
+    {
+      "function": "Reverse",
+      "args": [
+        [
+          1
+        ]
+      ],
+      "source": "$a0 = [1]\nroot = Probe(@Reverse($a0))",
+      "value": [
+        1
+      ],
+      "errors": []
+    },
+    {
+      "function": "Reverse",
+      "args": [
+        [
+          null,
+          1,
+          true,
+          "a",
+          [
+            1,
+            2
+          ],
+          {
+            "id": 3
+          }
+        ]
+      ],
+      "source": "$a0 = [null, 1, true, \"a\", [1, 2], {id: 3}]\nroot = Probe(@Reverse($a0))",
+      "value": [
+        {
+          "id": 3
+        },
+        [
+          1,
+          2
+        ],
+        "a",
+        true,
+        1,
+        null
+      ],
+      "errors": []
+    },
+    {
+      "function": "Range",
+      "rule": "optional null",
+      "args": [
+        0,
+        3,
+        null
+      ],
+      "source": "$a0 = 0\n$a1 = 3\n$a2 = null\nroot = Probe(@Range($a0, $a1, $a2))",
+      "value": [
+        0,
+        1,
+        2
+      ],
+      "errors": []
+    },
+    {
+      "function": "Range",
+      "rule": "optional null",
+      "args": [
+        0,
+        3
+      ],
+      "source": "$a0 = 0\n$a1 = 3\nroot = Probe(@Range($a0, $a1))",
+      "value": [
+        0,
+        1,
+        2
+      ],
+      "errors": []
+    },
+    {
+      "function": "Range",
+      "args": [
+        0,
+        0
+      ],
+      "source": "$a0 = 0\n$a1 = 0\nroot = Probe(@Range($a0, $a1))",
+      "value": [],
+      "errors": []
+    },
+    {
+      "function": "Pick",
+      "args": [
+        [
+          1
+        ]
+      ],
+      "source": "$a0 = [1]\nroot = Probe(@Pick($a0))",
+      "value": 1,
+      "errors": [],
+      "draws": [
+        0.7100320369936526
+      ]
+    },
+    {
+      "function": "Pick",
+      "args": [
+        [
+          null,
+          1,
+          true,
+          "a",
+          [
+            1,
+            2
+          ],
+          {
+            "id": 3
+          }
+        ]
+      ],
+      "source": "$a0 = [null, 1, true, \"a\", [1, 2], {id: 3}]\nroot = Probe(@Pick($a0))",
+      "value": [
+        1,
+        2
+      ],
+      "errors": [],
+      "draws": [
+        0.7100320369936526
+      ]
+    },
+    {
+      "function": "Pick",
+      "args": [
+        [
+          1,
+          2
+        ]
+      ],
+      "source": "$a0 = [1, 2]\nroot = Probe(@Pick($a0))",
+      "value": 2,
+      "errors": [],
+      "draws": [
+        0.7100320369936526
+      ]
+    },
+    {
+      "function": "Shuffle",
+      "args": [
+        []
+      ],
+      "source": "$a0 = []\nroot = Probe(@Shuffle($a0))",
+      "value": [],
+      "errors": []
+    },
+    {
+      "function": "Shuffle",
+      "args": [
+        [
+          1
+        ]
+      ],
+      "source": "$a0 = [1]\nroot = Probe(@Shuffle($a0))",
+      "value": [
+        1
+      ],
+      "errors": []
+    },
+    {
+      "function": "Shuffle",
+      "args": [
+        [
+          null,
+          1,
+          true,
+          "a",
+          [
+            1,
+            2
+          ],
+          {
+            "id": 3
+          }
+        ]
+      ],
+      "source": "$a0 = [null, 1, true, \"a\", [1, 2], {id: 3}]\nroot = Probe(@Shuffle($a0))",
+      "value": [
+        {
+          "id": 3
+        },
+        true,
+        null,
+        "a",
+        1,
+        [
+          1,
+          2
+        ]
+      ],
+      "errors": [],
+      "draws": [
+        0.7100320369936526,
+        0.286336648510769,
+        0.9519026265479624,
+        0.10175976227037609,
+        0.3784139291383326
+      ]
+    },
+    {
+      "function": "Flatten",
+      "args": [
+        []
+      ],
+      "source": "$a0 = []\nroot = Probe(@Flatten($a0))",
+      "value": [],
+      "errors": []
+    },
+    {
+      "function": "Flatten",
+      "args": [
+        [
+          1
+        ]
+      ],
+      "source": "$a0 = [1]\nroot = Probe(@Flatten($a0))",
+      "value": [
+        1
+      ],
+      "errors": []
+    },
+    {
+      "function": "Flatten",
+      "args": [
+        [
+          null,
+          1,
+          true,
+          "a",
+          [
+            1,
+            2
+          ],
+          {
+            "id": 3
+          }
+        ]
+      ],
+      "source": "$a0 = [null, 1, true, \"a\", [1, 2], {id: 3}]\nroot = Probe(@Flatten($a0))",
+      "value": [
+        null,
+        1,
+        true,
+        "a",
+        1,
+        2,
+        {
+          "id": 3
+        }
+      ],
+      "errors": []
+    },
+    {
+      "function": "Chunk",
+      "args": [
+        [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        1.9
+      ],
+      "source": "$a0 = [1, 2, 3, 4, 5]\n$a1 = 1.9\nroot = Probe(@Chunk($a0, $a1))",
+      "value": [
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ],
+        [
+          4
+        ],
+        [
+          5
+        ]
+      ],
+      "errors": []
+    },
+    {
+      "function": "Chunk",
+      "args": [
+        [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        3
+      ],
+      "source": "$a0 = [1, 2, 3, 4, 5]\n$a1 = 3\nroot = Probe(@Chunk($a0, $a1))",
+      "value": [
+        [
+          1,
+          2,
+          3
+        ],
+        [
+          4,
+          5
+        ]
+      ],
+      "errors": []
+    },
+    {
+      "function": "Chunk",
+      "args": [
+        [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        5
+      ],
+      "source": "$a0 = [1, 2, 3, 4, 5]\n$a1 = 5\nroot = Probe(@Chunk($a0, $a1))",
+      "value": [
+        [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      ],
+      "errors": []
+    },
+    {
+      "function": "Pow",
+      "args": [
+        2,
+        10
+      ],
+      "source": "$a0 = 2\n$a1 = 10\nroot = Probe(@Pow($a0, $a1))",
+      "value": 1024,
+      "errors": []
+    },
+    {
+      "function": "Pow",
+      "args": [
+        -2,
+        3
+      ],
+      "source": "$a0 = -2\n$a1 = 3\nroot = Probe(@Pow($a0, $a1))",
+      "value": -8,
+      "errors": []
+    },
+    {
+      "function": "Pow",
+      "args": [
+        0,
+        0
+      ],
+      "source": "$a0 = 0\n$a1 = 0\nroot = Probe(@Pow($a0, $a1))",
+      "value": 1,
+      "errors": []
+    },
+    {
+      "function": "Sqrt",
+      "args": [
+        0
+      ],
+      "source": "$a0 = 0\nroot = Probe(@Sqrt($a0))",
+      "value": 0,
+      "errors": []
+    },
+    {
+      "function": "Sqrt",
+      "args": [
+        2
+      ],
+      "source": "$a0 = 2\nroot = Probe(@Sqrt($a0))",
+      "value": 1.4142135623730951,
+      "errors": []
+    },
+    {
+      "function": "Sqrt",
+      "args": [
+        4
+      ],
+      "source": "$a0 = 4\nroot = Probe(@Sqrt($a0))",
+      "value": 2,
+      "errors": []
+    },
+    {
+      "function": "Random",
+      "args": [
+        1,
+        5
+      ],
+      "source": "$a0 = 1\n$a1 = 5\nroot = Probe(@Random($a0, $a1))",
+      "value": 3.8401281479746103,
+      "errors": [],
+      "draws": [
+        0.7100320369936526
+      ]
+    },
+    {
+      "function": "Random",
+      "args": [
+        5,
+        1
+      ],
+      "source": "$a0 = 5\n$a1 = 1\nroot = Probe(@Random($a0, $a1))",
+      "value": 3.8401281479746103,
+      "errors": [],
+      "draws": [
+        0.7100320369936526
+      ]
+    },
+    {
+      "function": "Random",
+      "args": [
+        2,
+        2
+      ],
+      "source": "$a0 = 2\n$a1 = 2\nroot = Probe(@Random($a0, $a1))",
+      "value": 2,
+      "errors": [],
+      "draws": [
+        0.7100320369936526
+      ]
+    },
+    {
+      "function": "Clamp",
+      "args": [
+        -2,
+        0,
+        4
+      ],
+      "source": "$a0 = -2\n$a1 = 0\n$a2 = 4\nroot = Probe(@Clamp($a0, $a1, $a2))",
+      "value": 0,
+      "errors": []
+    },
+    {
+      "function": "Clamp",
+      "args": [
+        2,
+        4,
+        0
+      ],
+      "source": "$a0 = 2\n$a1 = 4\n$a2 = 0\nroot = Probe(@Clamp($a0, $a1, $a2))",
+      "value": 2,
+      "errors": []
+    },
+    {
+      "function": "Clamp",
+      "args": [
+        5,
+        4,
+        0
+      ],
+      "source": "$a0 = 5\n$a1 = 4\n$a2 = 0\nroot = Probe(@Clamp($a0, $a1, $a2))",
+      "value": 4,
+      "errors": []
+    },
+    {
+      "function": "Percent",
+      "args": [
+        3,
+        4
+      ],
+      "source": "$a0 = 3\n$a1 = 4\nroot = Probe(@Percent($a0, $a1))",
+      "value": 75,
+      "errors": []
+    },
+    {
+      "function": "Percent",
+      "args": [
+        -2,
+        4
+      ],
+      "source": "$a0 = -2\n$a1 = 4\nroot = Probe(@Percent($a0, $a1))",
+      "value": -50,
+      "errors": []
+    },
+    {
+      "function": "Percent",
+      "args": [
+        1,
+        0
+      ],
+      "source": "$a0 = 1\n$a1 = 0\nroot = Probe(@Percent($a0, $a1))",
+      "value": 0,
+      "errors": []
+    },
+    {
+      "function": "Lerp",
+      "args": [
+        0,
+        10,
+        0.5
+      ],
+      "source": "$a0 = 0\n$a1 = 10\n$a2 = 0.5\nroot = Probe(@Lerp($a0, $a1, $a2))",
+      "value": 5,
+      "errors": []
+    },
+    {
+      "function": "Lerp",
+      "args": [
+        10,
+        0,
+        2
+      ],
+      "source": "$a0 = 10\n$a1 = 0\n$a2 = 2\nroot = Probe(@Lerp($a0, $a1, $a2))",
+      "value": -10,
+      "errors": []
+    },
+    {
+      "function": "Lerp",
+      "args": [
+        1,
+        3,
+        -1
+      ],
+      "source": "$a0 = 1\n$a1 = 3\n$a2 = -1\nroot = Probe(@Lerp($a0, $a1, $a2))",
+      "value": -1,
+      "errors": []
+    },
+    {
+      "function": "Allocate",
+      "args": [
+        100,
+        [
+          1,
+          1,
+          1
+        ]
+      ],
+      "source": "$a0 = 100\n$a1 = [1, 1, 1]\nroot = Probe(@Allocate($a0, $a1))",
+      "value": [
+        33.34,
+        33.33,
+        33.33
+      ],
+      "errors": []
+    },
+    {
+      "function": "Allocate",
+      "args": [
+        -100,
+        [
+          1,
+          1,
+          1
+        ]
+      ],
+      "source": "$a0 = -100\n$a1 = [1, 1, 1]\nroot = Probe(@Allocate($a0, $a1))",
+      "value": [
+        -33.34,
+        -33.33,
+        -33.33
+      ],
+      "errors": []
+    },
+    {
+      "function": "Allocate",
+      "args": [
+        2,
+        [
+          0,
+          0
+        ]
+      ],
+      "source": "$a0 = 2\n$a1 = [0, 0]\nroot = Probe(@Allocate($a0, $a1))",
+      "value": [
+        0,
+        0
+      ],
+      "errors": []
+    },
+    {
+      "function": "Payment",
+      "args": [
+        300000,
+        0.5,
+        360
+      ],
+      "source": "$a0 = 300000\n$a1 = 0.5\n$a2 = 360\nroot = Probe(@Payment($a0, $a1, $a2))",
+      "value": 1798.6515754582708,
+      "errors": []
+    },
+    {
+      "function": "Payment",
+      "args": [
+        12,
+        0,
+        4
+      ],
+      "source": "$a0 = 12\n$a1 = 0\n$a2 = 4\nroot = Probe(@Payment($a0, $a1, $a2))",
+      "value": 3,
+      "errors": []
+    },
+    {
+      "function": "Payment",
+      "args": [
+        -1,
+        0.01,
+        9
+      ],
+      "source": "$a0 = -1\n$a1 = 0.01\n$a2 = 9\nroot = Probe(@Payment($a0, $a1, $a2))",
+      "value": -0.11116667407372278,
+      "errors": []
+    },
+    {
+      "function": "Convert",
+      "args": [
+        4.125,
+        "mm",
+        "m"
+      ],
+      "source": "$a0 = 4.125\n$a1 = \"mm\"\n$a2 = \"m\"\nroot = Probe(@Convert($a0, $a1, $a2))",
+      "value": 0.004125,
+      "errors": []
+    },
+    {
+      "function": "Convert",
+      "args": [
+        -7.75,
+        "m",
+        "mm"
+      ],
+      "source": "$a0 = -7.75\n$a1 = \"m\"\n$a2 = \"mm\"\nroot = Probe(@Convert($a0, $a1, $a2))",
+      "value": -7750,
+      "errors": []
+    },
+    {
+      "function": "Convert",
+      "args": [
+        4.125,
+        "cm",
+        "m"
+      ],
+      "source": "$a0 = 4.125\n$a1 = \"cm\"\n$a2 = \"m\"\nroot = Probe(@Convert($a0, $a1, $a2))",
+      "value": 0.04125,
+      "errors": []
+    },
+    {
+      "function": "Format",
+      "args": [
+        0,
+        "number"
+      ],
+      "source": "$a0 = 0\n$a1 = \"number\"\nroot = Probe(@Format($a0, $a1))",
+      "value": "0",
+      "errors": []
+    },
+    {
+      "function": "Format",
+      "args": [
+        0,
+        "percent"
+      ],
+      "source": "$a0 = 0\n$a1 = \"percent\"\nroot = Probe(@Format($a0, $a1))",
+      "value": "0%",
+      "errors": []
+    },
+    {
+      "function": "Format",
+      "args": [
+        0,
+        "currency"
+      ],
+      "source": "$a0 = 0\n$a1 = \"currency\"\nroot = Probe(@Format($a0, $a1))",
+      "value": "$0.00",
+      "errors": []
+    },
+    {
+      "function": "Join",
+      "args": [
+        []
+      ],
+      "source": "$a0 = []\nroot = Probe(@Join($a0))",
+      "value": "",
+      "errors": []
+    },
+    {
+      "function": "Join",
+      "args": [
+        [
+          1e-7,
+          0.000001,
+          100000000000000000000,
+          1e+21
+        ],
+        "|"
+      ],
+      "source": "$a0 = [1e-7, 0.000001, 100000000000000000000, 1e+21]\n$a1 = \"|\"\nroot = Probe(@Join($a0, $a1))",
+      "value": "1e-7|0.000001|100000000000000000000|1e+21",
+      "errors": []
+    },
+    {
+      "function": "Join",
+      "args": [
+        [
+          {
+            "b": 0.00001,
+            "a": [
+              true,
+              null,
+              "\"\\\n"
+            ]
+          },
+          [
+            1,
+            2
+          ]
+        ],
+        ""
+      ],
+      "source": "$a0 = [{b: 0.00001, a: [true, null, \"\\\"\\\\\\n\"]}, [1, 2]]\n$a1 = \"\"\nroot = Probe(@Join($a0, $a1))",
+      "value": "{\"b\":0.00001,\"a\":[true,null,\"\\\"\\\\\\n\"]}[1,2]",
+      "errors": []
+    },
+    {
+      "function": "Plural",
+      "args": [
+        0,
+        "guest"
+      ],
+      "source": "$a0 = 0\n$a1 = \"guest\"\nroot = Probe(@Plural($a0, $a1))",
+      "value": "0 guests",
+      "errors": []
+    },
+    {
+      "function": "Plural",
+      "args": [
+        -1,
+        "guest"
+      ],
+      "source": "$a0 = -1\n$a1 = \"guest\"\nroot = Probe(@Plural($a0, $a1))",
+      "value": "-1 guest",
+      "errors": []
+    },
+    {
+      "function": "Plural",
+      "args": [
+        1,
+        "guest"
+      ],
+      "source": "$a0 = 1\n$a1 = \"guest\"\nroot = Probe(@Plural($a0, $a1))",
+      "value": "1 guest",
+      "errors": []
+    },
+    {
+      "function": "Pad",
+      "args": [
+        "x",
+        0
+      ],
+      "source": "$a0 = \"x\"\n$a1 = 0\nroot = Probe(@Pad($a0, $a1))",
+      "value": "x",
+      "errors": []
+    },
+    {
+      "function": "Pad",
+      "args": [
+        "😀",
+        2
+      ],
+      "source": "$a0 = \"😀\"\n$a1 = 2\nroot = Probe(@Pad($a0, $a1))",
+      "value": "😀",
+      "errors": []
+    },
+    {
+      "function": "Pad",
+      "args": [
+        "é",
+        3,
+        "ab"
+      ],
+      "source": "$a0 = \"é\"\n$a1 = 3\n$a2 = \"ab\"\nroot = Probe(@Pad($a0, $a1, $a2))",
+      "value": "aé",
+      "errors": []
+    },
+    {
+      "function": "Upper",
+      "args": [
+        ""
+      ],
+      "source": "$a0 = \"\"\nroot = Probe(@Upper($a0))",
+      "value": "",
+      "errors": []
+    },
+    {
+      "function": "Upper",
+      "args": [
+        "a"
+      ],
+      "source": "$a0 = \"a\"\nroot = Probe(@Upper($a0))",
+      "value": "A",
+      "errors": []
+    },
+    {
+      "function": "Upper",
+      "args": [
+        "Straße"
+      ],
+      "source": "$a0 = \"Straße\"\nroot = Probe(@Upper($a0))",
+      "value": "STRASSE",
+      "errors": []
+    },
+    {
+      "function": "Lower",
+      "args": [
+        ""
+      ],
+      "source": "$a0 = \"\"\nroot = Probe(@Lower($a0))",
+      "value": "",
+      "errors": []
+    },
+    {
+      "function": "Lower",
+      "args": [
+        "a"
+      ],
+      "source": "$a0 = \"a\"\nroot = Probe(@Lower($a0))",
+      "value": "a",
+      "errors": []
+    },
+    {
+      "function": "Lower",
+      "args": [
+        "Straße"
+      ],
+      "source": "$a0 = \"Straße\"\nroot = Probe(@Lower($a0))",
+      "value": "straße",
+      "errors": []
+    },
+    {
+      "function": "Trim",
+      "args": [
+        ""
+      ],
+      "source": "$a0 = \"\"\nroot = Probe(@Trim($a0))",
+      "value": "",
+      "errors": []
+    },
+    {
+      "function": "Trim",
+      "args": [
+        "a"
+      ],
+      "source": "$a0 = \"a\"\nroot = Probe(@Trim($a0))",
+      "value": "a",
+      "errors": []
+    },
+    {
+      "function": "Trim",
+      "args": [
+        "Straße"
+      ],
+      "source": "$a0 = \"Straße\"\nroot = Probe(@Trim($a0))",
+      "value": "Straße",
+      "errors": []
+    },
+    {
+      "function": "Capitalize",
+      "args": [
+        ""
+      ],
+      "source": "$a0 = \"\"\nroot = Probe(@Capitalize($a0))",
+      "value": "",
+      "errors": []
+    },
+    {
+      "function": "Capitalize",
+      "args": [
+        "a"
+      ],
+      "source": "$a0 = \"a\"\nroot = Probe(@Capitalize($a0))",
+      "value": "A",
+      "errors": []
+    },
+    {
+      "function": "Capitalize",
+      "args": [
+        "Straße"
+      ],
+      "source": "$a0 = \"Straße\"\nroot = Probe(@Capitalize($a0))",
+      "value": "Straße",
+      "errors": []
+    },
+    {
+      "function": "Split",
+      "args": [
+        ""
+      ],
+      "source": "$a0 = \"\"\nroot = Probe(@Split($a0))",
+      "value": [],
+      "errors": []
+    },
+    {
+      "function": "Split",
+      "args": [
+        ", a,,b , "
+      ],
+      "source": "$a0 = \", a,,b , \"\nroot = Probe(@Split($a0))",
+      "value": [
+        "a",
+        "b"
+      ],
+      "errors": []
+    },
+    {
+      "function": "Split",
+      "args": [
+        "﻿a,b"
+      ],
+      "source": "$a0 = \"﻿a,b\"\nroot = Probe(@Split($a0))",
+      "value": [
+        "a",
+        "b"
+      ],
+      "errors": []
+    },
+    {
+      "function": "Replace",
+      "args": [
+        "",
+        "",
+        "a"
+      ],
+      "source": "$a0 = \"\"\n$a1 = \"\"\n$a2 = \"a\"\nroot = Probe(@Replace($a0, $a1, $a2))",
+      "value": "",
+      "errors": []
+    },
+    {
+      "function": "Replace",
+      "args": [
+        "aba",
+        "",
+        "x"
+      ],
+      "source": "$a0 = \"aba\"\n$a1 = \"\"\n$a2 = \"x\"\nroot = Probe(@Replace($a0, $a1, $a2))",
+      "value": "aba",
+      "errors": []
+    },
+    {
+      "function": "Replace",
+      "args": [
+        "aaa",
+        "aa",
+        "$&"
+      ],
+      "source": "$a0 = \"aaa\"\n$a1 = \"aa\"\n$a2 = \"$&\"\nroot = Probe(@Replace($a0, $a1, $a2))",
+      "value": "$&a",
+      "errors": []
+    },
+    {
+      "function": "Duration",
+      "args": [
+        -0.4
+      ],
+      "source": "$a0 = -0.4\nroot = Probe(@Duration($a0))",
+      "value": "-0s",
+      "errors": []
+    },
+    {
+      "function": "Duration",
+      "args": [
+        -0.4,
+        "clock"
+      ],
+      "source": "$a0 = -0.4\n$a1 = \"clock\"\nroot = Probe(@Duration($a0, $a1))",
+      "value": "-0:00",
+      "errors": []
+    },
+    {
+      "function": "Duration",
+      "args": [
+        -0.5
+      ],
+      "source": "$a0 = -0.5\nroot = Probe(@Duration($a0))",
+      "value": "-1s",
+      "errors": []
+    },
+    {
+      "function": "Default",
+      "rule": "optional null",
+      "args": [
+        null,
+        1
+      ],
+      "source": "$a0 = null\n$a1 = 1\nroot = Probe(@Default($a0, $a1))",
+      "value": 1,
+      "errors": []
+    },
+    {
+      "function": "Default",
+      "args": [
+        null,
+        "fallback"
+      ],
+      "source": "$a0 = null\n$a1 = \"fallback\"\nroot = Probe(@Default($a0, $a1))",
+      "value": "fallback",
+      "errors": []
+    },
+    {
+      "function": "Default",
+      "args": [
+        "",
+        1
+      ],
+      "source": "$a0 = \"\"\n$a1 = 1\nroot = Probe(@Default($a0, $a1))",
+      "value": 1,
+      "errors": []
+    },
+    {
+      "function": "MixColor",
+      "args": [
+        "#ffffff",
+        "#0285ff",
+        0.5
+      ],
+      "source": "$a0 = \"#ffffff\"\n$a1 = \"#0285ff\"\n$a2 = 0.5\nroot = Probe(@MixColor($a0, $a1, $a2))",
+      "value": "#81c2ff",
+      "errors": []
+    },
+    {
+      "function": "MixColor",
+      "args": [
+        "#000000",
+        "#ffffff",
+        0
+      ],
+      "source": "$a0 = \"#000000\"\n$a1 = \"#ffffff\"\n$a2 = 0\nroot = Probe(@MixColor($a0, $a1, $a2))",
+      "value": "#000000",
+      "errors": []
+    },
+    {
+      "function": "MixColor",
+      "args": [
+        "#000000",
+        "#ffffff",
+        1
+      ],
+      "source": "$a0 = \"#000000\"\n$a1 = \"#ffffff\"\n$a2 = 1\nroot = Probe(@MixColor($a0, $a1, $a2))",
+      "value": "#ffffff",
+      "errors": []
+    },
+    {
+      "function": "Now",
+      "args": [],
+      "source": "root = Probe(@Now())",
+      "value": "2026-10-09T21:30:00.000Z",
+      "errors": []
+    },
+    {
+      "function": "Today",
+      "args": [],
+      "source": "root = Probe(@Today())",
+      "zone": "UTC",
+      "value": "2026-10-09",
+      "errors": []
+    },
+    {
+      "function": "Today",
+      "args": [],
+      "source": "root = Probe(@Today())",
+      "zone": "America/New_York",
+      "value": "2026-10-09",
+      "errors": []
+    },
+    {
+      "function": "Today",
+      "args": [],
+      "source": "root = Probe(@Today())",
+      "zone": "Asia/Kolkata",
+      "value": "2026-10-10",
+      "errors": []
+    },
+    {
+      "function": "FormatDate",
+      "args": [
+        "2026-10-09",
+        "date"
+      ],
+      "source": "$a0 = \"2026-10-09\"\n$a1 = \"date\"\nroot = Probe(@FormatDate($a0, $a1))",
+      "value": "Oct 9, 2026",
+      "errors": []
+    },
+    {
+      "function": "FormatDate",
+      "args": [
+        "2026-10-09",
+        "short"
+      ],
+      "source": "$a0 = \"2026-10-09\"\n$a1 = \"short\"\nroot = Probe(@FormatDate($a0, $a1))",
+      "value": "Oct 9",
+      "errors": []
+    },
+    {
+      "function": "FormatDate",
+      "args": [
+        "2026-10-09",
+        "long"
+      ],
+      "source": "$a0 = \"2026-10-09\"\n$a1 = \"long\"\nroot = Probe(@FormatDate($a0, $a1))",
+      "value": "Friday, October 9, 2026",
+      "errors": []
+    },
+    {
+      "function": "AddDays",
+      "args": [
+        "2026-10-09",
+        -1.9
+      ],
+      "source": "$a0 = \"2026-10-09\"\n$a1 = -1.9\nroot = Probe(@AddDays($a0, $a1))",
+      "value": "2026-10-08",
+      "errors": []
+    },
+    {
+      "function": "AddDays",
+      "args": [
+        "  0001-01-01﻿",
+        -1.9
+      ],
+      "source": "$a0 = \"  0001-01-01﻿\"\n$a1 = -1.9\nroot = Probe(@AddDays($a0, $a1))",
+      "value": "1900-12-31",
+      "errors": []
+    },
+    {
+      "function": "AddDays",
+      "args": [
+        "0099-12-31",
+        -1.9
+      ],
+      "source": "$a0 = \"0099-12-31\"\n$a1 = -1.9\nroot = Probe(@AddDays($a0, $a1))",
+      "value": "1999-12-30",
+      "errors": []
+    },
+    {
+      "function": "AddMonths",
+      "args": [
+        "2026-10-09",
+        1.9
+      ],
+      "source": "$a0 = \"2026-10-09\"\n$a1 = 1.9\nroot = Probe(@AddMonths($a0, $a1))",
+      "value": "2026-11-09",
+      "errors": []
+    },
+    {
+      "function": "AddMonths",
+      "args": [
+        "  0001-01-01﻿",
+        1.9
+      ],
+      "source": "$a0 = \"  0001-01-01﻿\"\n$a1 = 1.9\nroot = Probe(@AddMonths($a0, $a1))",
+      "value": "1901-02-01",
+      "errors": []
+    },
+    {
+      "function": "AddMonths",
+      "args": [
+        "0099-12-31",
+        1.9
+      ],
+      "source": "$a0 = \"0099-12-31\"\n$a1 = 1.9\nroot = Probe(@AddMonths($a0, $a1))",
+      "value": "2000-01-31",
+      "errors": []
+    },
+    {
+      "function": "DaysBetween",
+      "args": [
+        "2026-10-09",
+        "2026-10-09"
+      ],
+      "source": "$a0 = \"2026-10-09\"\n$a1 = \"2026-10-09\"\nroot = Probe(@DaysBetween($a0, $a1))",
+      "value": 0,
+      "errors": []
+    },
+    {
+      "function": "DaysBetween",
+      "args": [
+        "  0001-01-01﻿",
+        "2026-10-09"
+      ],
+      "source": "$a0 = \"  0001-01-01﻿\"\n$a1 = \"2026-10-09\"\nroot = Probe(@DaysBetween($a0, $a1))",
+      "value": 45937,
+      "errors": []
+    },
+    {
+      "function": "DaysBetween",
+      "args": [
+        "0099-12-31",
+        "2026-10-09"
+      ],
+      "source": "$a0 = \"0099-12-31\"\n$a1 = \"2026-10-09\"\nroot = Probe(@DaysBetween($a0, $a1))",
+      "value": 9779,
+      "errors": []
+    },
+    {
+      "function": "MonthsBetween",
+      "args": [
+        "2026-10-09",
+        "2026-10-09"
+      ],
+      "source": "$a0 = \"2026-10-09\"\n$a1 = \"2026-10-09\"\nroot = Probe(@MonthsBetween($a0, $a1))",
+      "value": 0,
+      "errors": []
+    },
+    {
+      "function": "MonthsBetween",
+      "args": [
+        "2026-10-09",
+        "  0001-01-01﻿"
+      ],
+      "source": "$a0 = \"2026-10-09\"\n$a1 = \"  0001-01-01﻿\"\nroot = Probe(@MonthsBetween($a0, $a1))",
+      "value": -1509,
+      "errors": []
+    },
+    {
+      "function": "MonthsBetween",
+      "args": [
+        "2026-10-09",
+        "0099-12-31"
+      ],
+      "source": "$a0 = \"2026-10-09\"\n$a1 = \"0099-12-31\"\nroot = Probe(@MonthsBetween($a0, $a1))",
+      "value": -321,
+      "errors": []
+    },
+    {
+      "function": "StartOf",
+      "args": [
+        "2026-10-09",
+        "week"
+      ],
+      "source": "$a0 = \"2026-10-09\"\n$a1 = \"week\"\nroot = Probe(@StartOf($a0, $a1))",
+      "value": "2026-10-05",
+      "errors": []
+    },
+    {
+      "function": "StartOf",
+      "args": [
+        "2026-10-09",
+        "month"
+      ],
+      "source": "$a0 = \"2026-10-09\"\n$a1 = \"month\"\nroot = Probe(@StartOf($a0, $a1))",
+      "value": "2026-10-01",
+      "errors": []
+    },
+    {
+      "function": "StartOf",
+      "args": [
+        "2026-10-09",
+        "year"
+      ],
+      "source": "$a0 = \"2026-10-09\"\n$a1 = \"year\"\nroot = Probe(@StartOf($a0, $a1))",
+      "value": "2026-01-01",
+      "errors": []
+    },
+    {
+      "function": "GroupBy",
+      "args": [
+        [
+          {
+            "g": 2,
+            "c": "10",
+            "a": {
+              "n": " 0x10 "
+            }
+          },
+          {
+            "g": "2",
+            "c": "2",
+            "a": {
+              "n": true
+            }
+          },
+          {
+            "g": 2,
+            "c": "01",
+            "a": {
+              "n": 3
+            }
+          },
+          {
+            "g": "",
+            "c": "key"
+          },
+          {
+            "c": "__proto__"
+          },
+          {
+            "g": "é",
+            "c": 2,
+            "a": {
+              "n": -4
+            }
+          },
+          {
+            "g": "é",
+            "c": "2",
+            "a": {
+              "n": "0b11"
+            }
+          },
+          {
+            "g": 2,
+            "c": 10,
+            "a": {
+              "n": null
+            }
+          },
+          {
+            "g": [
+              "a",
+              null,
+              2
+            ],
+            "c": false
+          },
+          null
+        ],
+        "g",
+        null,
+        null
+      ],
+      "source": "$a0 = [{g: 2, c: \"10\", a: {n: \" 0x10 \"}}, {g: \"2\", c: \"2\", a: {n: true}}, {g: 2, c: \"01\", a: {n: 3}}, {g: \"\", c: \"key\"}, {c: \"__proto__\"}, {g: \"é\", c: 2, a: {n: -4}}, {g: \"é\", c: \"2\", a: {n: \"0b11\"}}, {g: 2, c: 10, a: {n: null}}, {g: [\"a\", null, 2], c: false}, null]\n$a1 = \"g\"\n$a2 = null\n$a3 = null\nroot = Probe(@GroupBy($a0, $a1, $a2, $a3))",
+      "value": [
+        {
+          "key": 2,
+          "value": 3
+        },
+        {
+          "key": "2",
+          "value": 1
+        },
+        {
+          "key": "Unknown",
+          "value": 3
+        },
+        {
+          "key": "é",
+          "value": 1
+        },
+        {
+          "key": "é",
+          "value": 1
+        },
+        {
+          "key": "a,,2",
+          "value": 1
+        }
+      ],
+      "errors": []
+    },
+    {
+      "function": "GroupBy",
+      "args": [
+        [
+          {
+            "g": 2,
+            "c": "10",
+            "a": {
+              "n": " 0x10 "
+            }
+          },
+          {
+            "g": "2",
+            "c": "2",
+            "a": {
+              "n": true
+            }
+          },
+          {
+            "g": 2,
+            "c": "01",
+            "a": {
+              "n": 3
+            }
+          },
+          {
+            "g": "",
+            "c": "key"
+          },
+          {
+            "c": "__proto__"
+          },
+          {
+            "g": "é",
+            "c": 2,
+            "a": {
+              "n": -4
+            }
+          },
+          {
+            "g": "é",
+            "c": "2",
+            "a": {
+              "n": "0b11"
+            }
+          },
+          {
+            "g": 2,
+            "c": 10,
+            "a": {
+              "n": null
+            }
+          },
+          {
+            "g": [
+              "a",
+              null,
+              2
+            ],
+            "c": false
+          },
+          null
+        ],
+        "g",
+        "",
+        null
+      ],
+      "source": "$a0 = [{g: 2, c: \"10\", a: {n: \" 0x10 \"}}, {g: \"2\", c: \"2\", a: {n: true}}, {g: 2, c: \"01\", a: {n: 3}}, {g: \"\", c: \"key\"}, {c: \"__proto__\"}, {g: \"é\", c: 2, a: {n: -4}}, {g: \"é\", c: \"2\", a: {n: \"0b11\"}}, {g: 2, c: 10, a: {n: null}}, {g: [\"a\", null, 2], c: false}, null]\n$a1 = \"g\"\n$a2 = \"\"\n$a3 = null\nroot = Probe(@GroupBy($a0, $a1, $a2, $a3))",
+      "value": [
+        {
+          "key": 2,
+          "value": 3
+        },
+        {
+          "key": "2",
+          "value": 1
+        },
+        {
+          "key": "Unknown",
+          "value": 3
+        },
+        {
+          "key": "é",
+          "value": 1
+        },
+        {
+          "key": "é",
+          "value": 1
+        },
+        {
+          "key": "a,,2",
+          "value": 1
+        }
+      ],
+      "errors": []
+    },
+    {
+      "function": "GroupBy",
+      "args": [
+        [
+          {
+            "g": 2,
+            "c": "10",
+            "a": {
+              "n": " 0x10 "
+            }
+          },
+          {
+            "g": "2",
+            "c": "2",
+            "a": {
+              "n": true
+            }
+          },
+          {
+            "g": 2,
+            "c": "01",
+            "a": {
+              "n": 3
+            }
+          },
+          {
+            "g": "",
+            "c": "key"
+          },
+          {
+            "c": "__proto__"
+          },
+          {
+            "g": "é",
+            "c": 2,
+            "a": {
+              "n": -4
+            }
+          },
+          {
+            "g": "é",
+            "c": "2",
+            "a": {
+              "n": "0b11"
+            }
+          },
+          {
+            "g": 2,
+            "c": 10,
+            "a": {
+              "n": null
+            }
+          },
+          {
+            "g": [
+              "a",
+              null,
+              2
+            ],
+            "c": false
+          },
+          null
+        ],
+        "g",
+        "a.n",
+        null
+      ],
+      "source": "$a0 = [{g: 2, c: \"10\", a: {n: \" 0x10 \"}}, {g: \"2\", c: \"2\", a: {n: true}}, {g: 2, c: \"01\", a: {n: 3}}, {g: \"\", c: \"key\"}, {c: \"__proto__\"}, {g: \"é\", c: 2, a: {n: -4}}, {g: \"é\", c: \"2\", a: {n: \"0b11\"}}, {g: 2, c: 10, a: {n: null}}, {g: [\"a\", null, 2], c: false}, null]\n$a1 = \"g\"\n$a2 = \"a.n\"\n$a3 = null\nroot = Probe(@GroupBy($a0, $a1, $a2, $a3))",
+      "value": [
+        {
+          "key": 2,
+          "value": 19
+        },
+        {
+          "key": "2",
+          "value": 0
+        },
+        {
+          "key": "Unknown",
+          "value": 0
+        },
+        {
+          "key": "é",
+          "value": -4
+        },
+        {
+          "key": "é",
+          "value": 3
+        },
+        {
+          "key": "a,,2",
+          "value": 0
+        }
+      ],
+      "errors": []
+    },
+    {
+      "function": "Pivot",
+      "args": [
+        [
+          {
+            "g": 2,
+            "c": "10",
+            "a": {
+              "n": " 0x10 "
+            }
+          },
+          {
+            "g": "2",
+            "c": "2",
+            "a": {
+              "n": true
+            }
+          },
+          {
+            "g": 2,
+            "c": "01",
+            "a": {
+              "n": 3
+            }
+          },
+          {
+            "g": "",
+            "c": "key"
+          },
+          {
+            "c": "__proto__"
+          },
+          {
+            "g": "é",
+            "c": 2,
+            "a": {
+              "n": -4
+            }
+          },
+          {
+            "g": "é",
+            "c": "2",
+            "a": {
+              "n": "0b11"
+            }
+          },
+          {
+            "g": 2,
+            "c": 10,
+            "a": {
+              "n": null
+            }
+          },
+          {
+            "g": [
+              "a",
+              null,
+              2
+            ],
+            "c": false
+          },
+          null
+        ],
+        "g",
+        "c",
+        null,
+        null
+      ],
+      "source": "$a0 = [{g: 2, c: \"10\", a: {n: \" 0x10 \"}}, {g: \"2\", c: \"2\", a: {n: true}}, {g: 2, c: \"01\", a: {n: 3}}, {g: \"\", c: \"key\"}, {c: \"__proto__\"}, {g: \"é\", c: 2, a: {n: -4}}, {g: \"é\", c: \"2\", a: {n: \"0b11\"}}, {g: 2, c: 10, a: {n: null}}, {g: [\"a\", null, 2], c: false}, null]\n$a1 = \"g\"\n$a2 = \"c\"\n$a3 = null\n$a4 = null\nroot = Probe(@Pivot($a0, $a1, $a2, $a3, $a4))",
+      "value": [
+        {
+          "2": 0,
+          "10": 1,
+          "key": 0,
+          "01": 1,
+          "false": 0,
+          "Unknown": 0
+        },
+        {
+          "2": 1,
+          "10": 0,
+          "key": 0,
+          "01": 0,
+          "false": 0,
+          "Unknown": 0
+        },
+        {
+          "2": 0,
+          "10": 0,
+          "key": 1,
+          "01": 0,
+          "false": 0,
+          "Unknown": 1
+        },
+        {
+          "2": 1,
+          "10": 0,
+          "key": 0,
+          "01": 0,
+          "false": 0,
+          "Unknown": 0
+        },
+        {
+          "2": 1,
+          "10": 0,
+          "key": 0,
+          "01": 0,
+          "false": 0,
+          "Unknown": 0
+        },
+        {
+          "2": 0,
+          "10": 0,
+          "key": 0,
+          "01": 0,
+          "false": 1,
+          "Unknown": 0
+        }
+      ],
+      "errors": []
+    },
+    {
+      "function": "Pivot",
+      "args": [
+        [
+          {
+            "g": 2,
+            "c": "10",
+            "a": {
+              "n": " 0x10 "
+            }
+          },
+          {
+            "g": "2",
+            "c": "2",
+            "a": {
+              "n": true
+            }
+          },
+          {
+            "g": 2,
+            "c": "01",
+            "a": {
+              "n": 3
+            }
+          },
+          {
+            "g": "",
+            "c": "key"
+          },
+          {
+            "c": "__proto__"
+          },
+          {
+            "g": "é",
+            "c": 2,
+            "a": {
+              "n": -4
+            }
+          },
+          {
+            "g": "é",
+            "c": "2",
+            "a": {
+              "n": "0b11"
+            }
+          },
+          {
+            "g": 2,
+            "c": 10,
+            "a": {
+              "n": null
+            }
+          },
+          {
+            "g": [
+              "a",
+              null,
+              2
+            ],
+            "c": false
+          },
+          null
+        ],
+        "g",
+        "c",
+        "",
+        null
+      ],
+      "source": "$a0 = [{g: 2, c: \"10\", a: {n: \" 0x10 \"}}, {g: \"2\", c: \"2\", a: {n: true}}, {g: 2, c: \"01\", a: {n: 3}}, {g: \"\", c: \"key\"}, {c: \"__proto__\"}, {g: \"é\", c: 2, a: {n: -4}}, {g: \"é\", c: \"2\", a: {n: \"0b11\"}}, {g: 2, c: 10, a: {n: null}}, {g: [\"a\", null, 2], c: false}, null]\n$a1 = \"g\"\n$a2 = \"c\"\n$a3 = \"\"\n$a4 = null\nroot = Probe(@Pivot($a0, $a1, $a2, $a3, $a4))",
+      "value": [
+        {
+          "2": 0,
+          "10": 1,
+          "key": 0,
+          "01": 1,
+          "false": 0,
+          "Unknown": 0
+        },
+        {
+          "2": 1,
+          "10": 0,
+          "key": 0,
+          "01": 0,
+          "false": 0,
+          "Unknown": 0
+        },
+        {
+          "2": 0,
+          "10": 0,
+          "key": 1,
+          "01": 0,
+          "false": 0,
+          "Unknown": 1
+        },
+        {
+          "2": 1,
+          "10": 0,
+          "key": 0,
+          "01": 0,
+          "false": 0,
+          "Unknown": 0
+        },
+        {
+          "2": 1,
+          "10": 0,
+          "key": 0,
+          "01": 0,
+          "false": 0,
+          "Unknown": 0
+        },
+        {
+          "2": 0,
+          "10": 0,
+          "key": 0,
+          "01": 0,
+          "false": 1,
+          "Unknown": 0
+        }
+      ],
+      "errors": []
+    },
+    {
+      "function": "Pivot",
+      "args": [
+        [
+          {
+            "g": 2,
+            "c": "10",
+            "a": {
+              "n": " 0x10 "
+            }
+          },
+          {
+            "g": "2",
+            "c": "2",
+            "a": {
+              "n": true
+            }
+          },
+          {
+            "g": 2,
+            "c": "01",
+            "a": {
+              "n": 3
+            }
+          },
+          {
+            "g": "",
+            "c": "key"
+          },
+          {
+            "c": "__proto__"
+          },
+          {
+            "g": "é",
+            "c": 2,
+            "a": {
+              "n": -4
+            }
+          },
+          {
+            "g": "é",
+            "c": "2",
+            "a": {
+              "n": "0b11"
+            }
+          },
+          {
+            "g": 2,
+            "c": 10,
+            "a": {
+              "n": null
+            }
+          },
+          {
+            "g": [
+              "a",
+              null,
+              2
+            ],
+            "c": false
+          },
+          null
+        ],
+        "g",
+        "c",
+        "a.n",
+        null
+      ],
+      "source": "$a0 = [{g: 2, c: \"10\", a: {n: \" 0x10 \"}}, {g: \"2\", c: \"2\", a: {n: true}}, {g: 2, c: \"01\", a: {n: 3}}, {g: \"\", c: \"key\"}, {c: \"__proto__\"}, {g: \"é\", c: 2, a: {n: -4}}, {g: \"é\", c: \"2\", a: {n: \"0b11\"}}, {g: 2, c: 10, a: {n: null}}, {g: [\"a\", null, 2], c: false}, null]\n$a1 = \"g\"\n$a2 = \"c\"\n$a3 = \"a.n\"\n$a4 = null\nroot = Probe(@Pivot($a0, $a1, $a2, $a3, $a4))",
+      "value": [
+        {
+          "2": 0,
+          "10": 0,
+          "key": 0,
+          "01": 3,
+          "false": 0,
+          "Unknown": 0
+        },
+        {
+          "2": 0,
+          "10": 0,
+          "key": 0,
+          "01": 0,
+          "false": 0,
+          "Unknown": 0
+        },
+        {
+          "2": 0,
+          "10": 0,
+          "key": 0,
+          "01": 0,
+          "false": 0,
+          "Unknown": 0
+        },
+        {
+          "2": -4,
+          "10": 0,
+          "key": 0,
+          "01": 0,
+          "false": 0,
+          "Unknown": 0
+        },
+        {
+          "2": 3,
+          "10": 0,
+          "key": 0,
+          "01": 0,
+          "false": 0,
+          "Unknown": 0
+        },
+        {
+          "2": 0,
+          "10": 0,
+          "key": 0,
+          "01": 0,
+          "false": 0,
+          "Unknown": 0
+        }
+      ],
+      "errors": []
+    },
+    {
+      "function": "Top",
+      "args": [
+        [
+          null,
+          true,
+          false,
+          3,
+          "3",
+          "03",
+          "0x10",
+          "-0x10",
+          "0O7",
+          "0b101",
+          "1.e+2",
+          "1_2",
+          "﻿2",
+          "2",
+          "Infinity",
+          "",
+          {},
+          [
+            1
+          ]
+        ],
+        "",
+        -1e+300,
+        "asc"
+      ],
+      "source": "$a0 = [null, true, false, 3, \"3\", \"03\", \"0x10\", \"-0x10\", \"0O7\", \"0b101\", \"1.e+2\", \"1_2\", \"﻿2\", \"2\", \"Infinity\", \"\", {}, [1]]\n$a1 = \"\"\n$a2 = -1e+300\n$a3 = \"asc\"\nroot = Probe(@Top($a0, $a1, $a2, $a3))",
+      "value": [],
+      "errors": []
+    },
+    {
+      "function": "Top",
+      "args": [
+        [
+          null,
+          true,
+          false,
+          3,
+          "3",
+          "03",
+          "0x10",
+          "-0x10",
+          "0O7",
+          "0b101",
+          "1.e+2",
+          "1_2",
+          "﻿2",
+          "2",
+          "Infinity",
+          "",
+          {},
+          [
+            1
+          ]
+        ],
+        "",
+        -1e+300,
+        "desc"
+      ],
+      "source": "$a0 = [null, true, false, 3, \"3\", \"03\", \"0x10\", \"-0x10\", \"0O7\", \"0b101\", \"1.e+2\", \"1_2\", \"﻿2\", \"2\", \"Infinity\", \"\", {}, [1]]\n$a1 = \"\"\n$a2 = -1e+300\n$a3 = \"desc\"\nroot = Probe(@Top($a0, $a1, $a2, $a3))",
+      "value": [],
+      "errors": []
+    },
+    {
+      "function": "Top",
+      "args": [
+        [
+          null,
+          true,
+          false,
+          3,
+          "3",
+          "03",
+          "0x10",
+          "-0x10",
+          "0O7",
+          "0b101",
+          "1.e+2",
+          "1_2",
+          "﻿2",
+          "2",
+          "Infinity",
+          "",
+          {},
+          [
+            1
+          ]
+        ],
+        "",
+        -1,
+        "asc"
+      ],
+      "source": "$a0 = [null, true, false, 3, \"3\", \"03\", \"0x10\", \"-0x10\", \"0O7\", \"0b101\", \"1.e+2\", \"1_2\", \"﻿2\", \"2\", \"Infinity\", \"\", {}, [1]]\n$a1 = \"\"\n$a2 = -1\n$a3 = \"asc\"\nroot = Probe(@Top($a0, $a1, $a2, $a3))",
+      "value": [],
+      "errors": []
+    },
+    {
+      "function": "Between",
+      "args": [
+        [
+          null,
+          true,
+          false,
+          3,
+          "3",
+          "03",
+          "0x10",
+          "-0x10",
+          "0O7",
+          "0b101",
+          "1.e+2",
+          "1_2",
+          "﻿2",
+          "2",
+          "Infinity",
+          "",
+          {},
+          [
+            1
+          ]
+        ],
+        "",
+        null,
+        null
+      ],
+      "source": "$a0 = [null, true, false, 3, \"3\", \"03\", \"0x10\", \"-0x10\", \"0O7\", \"0b101\", \"1.e+2\", \"1_2\", \"﻿2\", \"2\", \"Infinity\", \"\", {}, [1]]\n$a1 = \"\"\n$a2 = null\n$a3 = null\nroot = Probe(@Between($a0, $a1, $a2, $a3))",
+      "value": [
+        true,
+        false,
+        3,
+        "3",
+        "03",
+        "0x10",
+        "-0x10",
+        "0O7",
+        "0b101",
+        "1.e+2",
+        "1_2",
+        "﻿2",
+        "2",
+        "Infinity",
+        "",
+        {},
+        [
+          1
+        ]
+      ],
+      "errors": []
+    },
+    {
+      "function": "Between",
+      "args": [
+        [
+          null,
+          true,
+          false,
+          3,
+          "3",
+          "03",
+          "0x10",
+          "-0x10",
+          "0O7",
+          "0b101",
+          "1.e+2",
+          "1_2",
+          "﻿2",
+          "2",
+          "Infinity",
+          "",
+          {},
+          [
+            1
+          ]
+        ],
+        "",
+        "2",
+        "11"
+      ],
+      "source": "$a0 = [null, true, false, 3, \"3\", \"03\", \"0x10\", \"-0x10\", \"0O7\", \"0b101\", \"1.e+2\", \"1_2\", \"﻿2\", \"2\", \"Infinity\", \"\", {}, [1]]\n$a1 = \"\"\n$a2 = \"2\"\n$a3 = \"11\"\nroot = Probe(@Between($a0, $a1, $a2, $a3))",
+      "value": [
+        3,
+        "3",
+        "03",
+        "0O7",
+        "0b101",
+        "﻿2"
+      ],
+      "errors": []
+    },
+    {
+      "function": "Between",
+      "args": [
+        [
+          null,
+          true,
+          false,
+          3,
+          "3",
+          "03",
+          "0x10",
+          "-0x10",
+          "0O7",
+          "0b101",
+          "1.e+2",
+          "1_2",
+          "﻿2",
+          "2",
+          "Infinity",
+          "",
+          {},
+          [
+            1
+          ]
+        ],
+        "",
+        3,
+        3
+      ],
+      "source": "$a0 = [null, true, false, 3, \"3\", \"03\", \"0x10\", \"-0x10\", \"0O7\", \"0b101\", \"1.e+2\", \"1_2\", \"﻿2\", \"2\", \"Infinity\", \"\", {}, [1]]\n$a1 = \"\"\n$a2 = 3\n$a3 = 3\nroot = Probe(@Between($a0, $a1, $a2, $a3))",
+      "value": [
+        3,
+        "3",
+        "03"
+      ],
+      "errors": []
+    },
+    {
+      "function": "Bucket",
+      "args": [
+        [
+          "2024-02-29",
+          "2024-03-04",
+          "2024-02-28",
+          "2024-02-30",
+          null,
+          "bad"
+        ],
+        "",
+        "day",
+        null,
+        null
+      ],
+      "source": "$a0 = [\"2024-02-29\", \"2024-03-04\", \"2024-02-28\", \"2024-02-30\", null, \"bad\"]\n$a1 = \"\"\n$a2 = \"day\"\n$a3 = null\n$a4 = null\nroot = Probe(@Bucket($a0, $a1, $a2, $a3, $a4))",
+      "value": [
+        {
+          "key": "2024-02-28",
+          "value": 1
+        },
+        {
+          "key": "2024-02-29",
+          "value": 1
+        },
+        {
+          "key": "2024-03-01",
+          "value": 0
+        },
+        {
+          "key": "2024-03-02",
+          "value": 0
+        },
+        {
+          "key": "2024-03-03",
+          "value": 0
+        },
+        {
+          "key": "2024-03-04",
+          "value": 1
+        }
+      ],
+      "errors": []
+    },
+    {
+      "function": "Bucket",
+      "args": [
+        [
+          "2024-02-29",
+          "2024-03-04",
+          "2024-02-28",
+          "2024-02-30",
+          null,
+          "bad"
+        ],
+        "",
+        "day",
+        null,
+        "sum"
+      ],
+      "source": "$a0 = [\"2024-02-29\", \"2024-03-04\", \"2024-02-28\", \"2024-02-30\", null, \"bad\"]\n$a1 = \"\"\n$a2 = \"day\"\n$a3 = null\n$a4 = \"sum\"\nroot = Probe(@Bucket($a0, $a1, $a2, $a3, $a4))",
+      "value": [
+        {
+          "key": "2024-02-28",
+          "value": 0
+        },
+        {
+          "key": "2024-02-29",
+          "value": 0
+        },
+        {
+          "key": "2024-03-01",
+          "value": 0
+        },
+        {
+          "key": "2024-03-02",
+          "value": 0
+        },
+        {
+          "key": "2024-03-03",
+          "value": 0
+        },
+        {
+          "key": "2024-03-04",
+          "value": 0
+        }
+      ],
+      "errors": []
+    },
+    {
+      "function": "Bucket",
+      "args": [
+        [
+          "2024-02-29",
+          "2024-03-04",
+          "2024-02-28",
+          "2024-02-30",
+          null,
+          "bad"
+        ],
+        "",
+        "day",
+        null,
+        "count"
+      ],
+      "source": "$a0 = [\"2024-02-29\", \"2024-03-04\", \"2024-02-28\", \"2024-02-30\", null, \"bad\"]\n$a1 = \"\"\n$a2 = \"day\"\n$a3 = null\n$a4 = \"count\"\nroot = Probe(@Bucket($a0, $a1, $a2, $a3, $a4))",
+      "value": [
+        {
+          "key": "2024-02-28",
+          "value": 1
+        },
+        {
+          "key": "2024-02-29",
+          "value": 1
+        },
+        {
+          "key": "2024-03-01",
+          "value": 0
+        },
+        {
+          "key": "2024-03-02",
+          "value": 0
+        },
+        {
+          "key": "2024-03-03",
+          "value": 0
+        },
+        {
+          "key": "2024-03-04",
+          "value": 1
+        }
+      ],
+      "errors": []
+    },
+    {
+      "function": "Cumulative",
+      "args": [
+        [
+          10000000000000000,
+          1,
+          -10000000000000000,
+          " 1.5 ",
+          null,
+          true,
+          [],
+          -2
+        ],
+        ""
+      ],
+      "source": "$a0 = [10000000000000000, 1, -10000000000000000, \" 1.5 \", null, true, [], -2]\n$a1 = \"\"\nroot = Probe(@Cumulative($a0, $a1))",
+      "value": [
+        10000000000000000,
+        10000000000000000,
+        0,
+        1.5,
+        1.5,
+        1.5,
+        1.5,
+        -0.5
+      ],
+      "errors": []
+    },
+    {
+      "function": "Cumulative",
+      "args": [
+        [
+          {
+            "g": 2,
+            "c": "10",
+            "a": {
+              "n": " 0x10 "
+            }
+          },
+          {
+            "g": "2",
+            "c": "2",
+            "a": {
+              "n": true
+            }
+          },
+          {
+            "g": 2,
+            "c": "01",
+            "a": {
+              "n": 3
+            }
+          },
+          {
+            "g": "",
+            "c": "key"
+          },
+          {
+            "c": "__proto__"
+          },
+          {
+            "g": "é",
+            "c": 2,
+            "a": {
+              "n": -4
+            }
+          },
+          {
+            "g": "é",
+            "c": "2",
+            "a": {
+              "n": "0b11"
+            }
+          },
+          {
+            "g": 2,
+            "c": 10,
+            "a": {
+              "n": null
+            }
+          },
+          {
+            "g": [
+              "a",
+              null,
+              2
+            ],
+            "c": false
+          },
+          null
+        ],
+        "a.n"
+      ],
+      "source": "$a0 = [{g: 2, c: \"10\", a: {n: \" 0x10 \"}}, {g: \"2\", c: \"2\", a: {n: true}}, {g: 2, c: \"01\", a: {n: 3}}, {g: \"\", c: \"key\"}, {c: \"__proto__\"}, {g: \"é\", c: 2, a: {n: -4}}, {g: \"é\", c: \"2\", a: {n: \"0b11\"}}, {g: 2, c: 10, a: {n: null}}, {g: [\"a\", null, 2], c: false}, null]\n$a1 = \"a.n\"\nroot = Probe(@Cumulative($a0, $a1))",
+      "value": [
+        {
+          "g": 2,
+          "c": "10",
+          "a": {
+            "n": " 0x10 "
+          },
+          "a.n": 16
+        },
+        {
+          "g": "2",
+          "c": "2",
+          "a": {
+            "n": true
+          },
+          "a.n": 16
+        },
+        {
+          "g": 2,
+          "c": "01",
+          "a": {
+            "n": 3
+          },
+          "a.n": 19
+        },
+        {
+          "g": "",
+          "c": "key",
+          "a.n": 19
+        },
+        {
+          "c": "__proto__",
+          "a.n": 19
+        },
+        {
+          "g": "é",
+          "c": 2,
+          "a": {
+            "n": -4
+          },
+          "a.n": 15
+        },
+        {
+          "g": "é",
+          "c": "2",
+          "a": {
+            "n": "0b11"
+          },
+          "a.n": 18
+        },
+        {
+          "g": 2,
+          "c": 10,
+          "a": {
+            "n": null
+          },
+          "a.n": 18
+        },
+        {
+          "g": [
+            "a",
+            null,
+            2
+          ],
+          "c": false,
+          "a.n": 18
+        },
+        {
+          "a.n": 18
+        }
+      ],
+      "errors": []
+    },
+    {
+      "function": "Cumulative",
+      "args": [
+        [
+          [
+            "a",
+            "b"
+          ],
+          "xy"
+        ],
+        "1"
+      ],
+      "source": "$a0 = [[\"a\", \"b\"], \"xy\"]\n$a1 = \"1\"\nroot = Probe(@Cumulative($a0, $a1))",
+      "value": [
+        {
+          "0": "a",
+          "1": 0
+        },
+        {
+          "0": "x",
+          "1": 0
+        }
+      ],
+      "errors": []
+    },
+    {
+      "function": "MovingAvg",
+      "args": [
+        [
+          10000000000000000,
+          1,
+          -10000000000000000,
+          " 1.5 ",
+          null,
+          true,
+          [],
+          -2
+        ],
+        "",
+        1
+      ],
+      "source": "$a0 = [10000000000000000, 1, -10000000000000000, \" 1.5 \", null, true, [], -2]\n$a1 = \"\"\n$a2 = 1\nroot = Probe(@MovingAvg($a0, $a1, $a2))",
+      "value": [
+        10000000000000000,
+        1,
+        -10000000000000000,
+        1.5,
+        0,
+        0,
+        0,
+        -2
+      ],
+      "errors": []
+    },
+    {
+      "function": "MovingAvg",
+      "args": [
+        [
+          10000000000000000,
+          1,
+          -10000000000000000,
+          " 1.5 ",
+          null,
+          true,
+          [],
+          -2
+        ],
+        "",
+        2.9
+      ],
+      "source": "$a0 = [10000000000000000, 1, -10000000000000000, \" 1.5 \", null, true, [], -2]\n$a1 = \"\"\n$a2 = 2.9\nroot = Probe(@MovingAvg($a0, $a1, $a2))",
+      "value": [
+        10000000000000000,
+        5000000000000000,
+        -5000000000000000,
+        -4999999999999999,
+        0.75,
+        0,
+        0,
+        -1
+      ],
+      "errors": []
+    },
+    {
+      "function": "MovingAvg",
+      "args": [
+        [
+          10000000000000000,
+          1,
+          -10000000000000000,
+          " 1.5 ",
+          null,
+          true,
+          [],
+          -2
+        ],
+        "",
+        4
+      ],
+      "source": "$a0 = [10000000000000000, 1, -10000000000000000, \" 1.5 \", null, true, [], -2]\n$a1 = \"\"\n$a2 = 4\nroot = Probe(@MovingAvg($a0, $a1, $a2))",
+      "value": [
+        10000000000000000,
+        5000000000000000,
+        0,
+        0.375,
+        -2499999999999999.5,
+        -2499999999999999.5,
+        0.375,
+        -0.5
+      ],
+      "errors": []
+    },
+    {
+      "function": "Change",
+      "args": [
+        120,
+        100
+      ],
+      "source": "$a0 = 120\n$a1 = 100\nroot = Probe(@Change($a0, $a1))",
+      "value": 20,
+      "errors": []
+    },
+    {
+      "function": "Change",
+      "args": [
+        -20,
+        -10
+      ],
+      "source": "$a0 = -20\n$a1 = -10\nroot = Probe(@Change($a0, $a1))",
+      "value": -100,
+      "errors": []
+    },
+    {
+      "function": "Change",
+      "args": [
+        15,
+        -10
+      ],
+      "source": "$a0 = 15\n$a1 = -10\nroot = Probe(@Change($a0, $a1))",
+      "value": 250,
+      "errors": []
+    },
+    {
+      "function": "Histogram",
+      "args": [
+        [
+          1,
+          2,
+          3
+        ],
+        1
+      ],
+      "source": "$a0 = [1, 2, 3]\n$a1 = 1\nroot = Probe(@Histogram($a0, $a1))",
+      "value": [
+        {
+          "key": "1",
+          "value": 3
+        }
+      ],
+      "errors": []
+    },
+    {
+      "function": "Histogram",
+      "args": [
+        [
+          1,
+          2,
+          3
+        ],
+        2
+      ],
+      "source": "$a0 = [1, 2, 3]\n$a1 = 2\nroot = Probe(@Histogram($a0, $a1))",
+      "value": [
+        {
+          "key": "1",
+          "value": 1
+        },
+        {
+          "key": "2",
+          "value": 2
+        }
+      ],
+      "errors": []
+    },
+    {
+      "function": "Histogram",
+      "args": [
+        [
+          1,
+          2,
+          3
+        ],
+        2.9
+      ],
+      "source": "$a0 = [1, 2, 3]\n$a1 = 2.9\nroot = Probe(@Histogram($a0, $a1))",
+      "value": [
+        {
+          "key": "1",
+          "value": 1
+        },
+        {
+          "key": "2",
+          "value": 2
+        }
+      ],
+      "errors": []
+    },
+    {
+      "function": "Stats",
+      "args": [
+        []
+      ],
+      "source": "$a0 = []\nroot = Probe(@Stats($a0))",
+      "value": {
+        "count": 0,
+        "min": 0,
+        "max": 0,
+        "mean": 0,
+        "median": 0,
+        "stdev": 0
+      },
+      "errors": []
+    },
+    {
+      "function": "Stats",
+      "args": [
+        [
+          null
+        ]
+      ],
+      "source": "$a0 = [null]\nroot = Probe(@Stats($a0))",
+      "value": {
+        "count": 0,
+        "min": 0,
+        "max": 0,
+        "mean": 0,
+        "median": 0,
+        "stdev": 0
+      },
+      "errors": []
+    },
+    {
+      "function": "Stats",
+      "args": [
+        [
+          -2
+        ]
+      ],
+      "source": "$a0 = [-2]\nroot = Probe(@Stats($a0))",
+      "value": {
+        "count": 1,
+        "min": -2,
+        "max": -2,
+        "mean": -2,
+        "median": -2,
+        "stdev": 0
+      },
+      "errors": []
+    }
+  ]
+}

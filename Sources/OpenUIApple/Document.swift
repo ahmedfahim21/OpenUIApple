@@ -437,8 +437,25 @@ public final class AppleDocument {
     /// - Throws: ``RegistrationError`` for an invalid or duplicate name, or for custom actions without a handler.
     public convenience init(components: [NativeComponent], tools registrations: [AppleTool], actions: [CustomAction],
                             onAction: ((HostAction) -> Void)? = nil) throws {
+        try self.init(functions: [], components: components, tools: registrations, actions: actions, onAction: onAction)
+    }
+
+    /// Add pure calculations and optionally provide a document-local clock, time zone and random source.
+    public convenience init(functions: [AppleFunction], environment: FunctionEnvironment = .init(),
+                            components: [NativeComponent] = [], tools registrations: [AppleTool] = [],
+                            actions: [CustomAction] = [], onAction: ((HostAction) -> Void)? = nil) throws {
         let identifier = #/[A-Z][A-Za-z0-9_]*/#, parameter = #/[A-Za-z][A-Za-z0-9_]*/#
-        let reserved: Set<String> = ["Action", "Query", "Mutation", "Set", "Reset", "Run", "ToAssistant", "OpenUrl", "Each"]
+        var reserved: Set<String> = ["Count", "First", "Last", "Sum", "Avg", "Min", "Max", "Sort", "Filter", "Round", "Abs", "Floor", "Ceil", "Action", "Query", "Mutation", "Set", "Reset", "Run", "ToAssistant", "OpenUrl", "Each"]
+        reserved.formUnion(IntelligentFunctions.calls.keys)
+        for function in functions {
+            guard function.name.wholeMatch(of: identifier) != nil, reserved.insert(function.name).inserted,
+                  !AppleCatalog.names.contains(function.name),
+                  Set(function.parameters.map(\.name)).count == function.parameters.count,
+                  function.parameters.allSatisfy({ $0.name.wholeMatch(of: parameter) != nil }) else {
+                throw RegistrationError(name: function.name, reason: "Invalid or duplicate function")
+            }
+        }
+        let calculations = FunctionRegistry(functions, environment: environment)
         var registry: [String: NativeComponent] = [:]
         for item in components {
             guard item.name.wholeMatch(of: identifier) != nil, !AppleCatalog.names.contains(item.name),
@@ -472,8 +489,9 @@ public final class AppleDocument {
         }
         lines += components.map { $0.name + "(" + $0.arguments.joined(separator: ", ") + ") — " + $0.description }
         lines += actions.map { "@" + $0.name + "(" + $0.parameters.joined(separator: ", ") + ") — " + $0.description }
-        try self.init(schema: AppleCatalog.spec(components, actions: actions), prompt: lines.joined(separator: "\n"),
-                      components: registry, tools: registrations, onAction: onAction)
+        lines.append(calculations.prompt)
+        try self.init(schema: AppleCatalog.spec(components, actions: actions, functions: calculations), prompt: lines.joined(separator: "\n"),
+                      components: registry, tools: registrations, functions: calculations.implementations, onAction: onAction)
     }
 
     // OpenUILang 1.3 validates unions more strictly than Lang 1.0 §6.3. Preserve
