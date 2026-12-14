@@ -50,7 +50,19 @@ import OpenUIAppleWidgets
         _ = AnswerWidgetView(decoded)
         let pdf = try AnswerPDF(document.pdf(), filename: "Route.pdf")
         precondition(pdf.data.starts(with: Data("%PDF-".utf8)))
-        print("Consumer verified AppKit rendering, widget round trip and PDF output")
+        document.reset()
+        document.push(#"$guests = 37"# + "\n")
+        document.push(#"root = Column([Metric("Tables", @Ceil($guests / 6)), Diagram("Room", [["text","ink",20,50,"Workshop"]])])"#)
+        document.finish()
+        precondition(document.errors.isEmpty)
+        let saved = try document.storedMessage(fields: ["$guests"])
+        let restored = try AppleDocument()
+        try restored.restore(StoredAnswer(reading: saved.encoded))
+        let plan = try restored.widgetEntry(title: "Workshop", primary: "Tables")
+        precondition(plan.primary == .init(label: "Tables", value: "7"))
+        let printable = try restored.pdf()
+        precondition(printable.string?.contains("Workshop") == true)
+        print("Consumer verified AppKit, widgets, calculations, restored state and vector PDF output")
     }
 }
 SWIFT
