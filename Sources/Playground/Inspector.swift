@@ -71,7 +71,7 @@ extension Studio {
             if !answer.isHidden { groups.append(["Option-click a control to inspect it."]) }
             groups.append(document.state.sorted { $0.key < $1.key }.map { "\($0.key) = \($0.value)" })
         }
-        if !document.errors.isEmpty { groups.append(["Document diagnostics"] + document.errors) }
+        if !document.issues.isEmpty { groups.append(["Document diagnostics"] + document.issues.map { $0.severity.rawValue + " · " + $0.description }) }
         if let patch = appliedPatch { groups.append(["Applied follow-up", patch]) }
         if let lastEvent { groups.append(["Last host event", lastEvent]) }
         if inspectedKey == nil { groups.append(document.nodes) }

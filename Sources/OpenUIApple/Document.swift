@@ -165,6 +165,11 @@ final class Diagnostics: @unchecked Sendable {
 /// ```
 public struct Issue: Equatable, Sendable, CustomStringConvertible {
     /// An OpenUI Lang error code, or `renderer` for this package's own checks.
+    /// Warnings describe recoverable fallback rendering. Only errors block actions.
+    public enum Severity: String, Sendable { case warning, error }
+    /// How the host should treat this diagnostic.
+    public let severity: Severity
+    /// Stable diagnostic code.
     public let code: String
     /// The statement the problem belongs to, when known.
     public let statementId: String?
@@ -175,14 +180,15 @@ public struct Issue: Equatable, Sendable, CustomStringConvertible {
 
     static let renderer = "renderer"
 
-    init(code: String = Issue.renderer, statementId: String? = nil, _ message: String) {
+    init(code: String = Issue.renderer, severity: Severity = .error, statementId: String? = nil, _ message: String) {
+        self.severity = severity
         self.code = code
         self.statementId = statementId
         self.message = message
     }
 
     init(_ error: OpenUIError) {
-        self.init(code: error.code.rawValue, statementId: error.statementId, error.message)
+        self.init(code: error.code.rawValue, severity: error.severity == .warning ? .warning : .error, statementId: error.statementId, error.message)
     }
 }
 
@@ -329,7 +335,7 @@ public final class AppleDocument {
     /// ```
     ///
     /// A valid answer can still encounter a network error. Inspect ``toolFailures`` for registered operations and catch transport errors from ``consume(_:)``. Use ``issues`` for codes and statements.
-    public var errors: [String] { issues.map(\.description) }
+    public var errors: [String] { issues.filter { $0.severity == .error }.map(\.description) }
     /// Called after a stream update, reset or local edit.
     ///
     /// Capture the document weakly to avoid a retain cycle.
@@ -505,6 +511,23 @@ public final class AppleDocument {
         tools.changed = { [weak self] in self?.render(streaming: false) }
     }
 
+    /// Encode this program with only the fields the host explicitly approves for persistence.
+    public func storedMessage(fields: Set<String>, library: String? = nil) throws -> StoredAnswer {
+        let values = store.snapshot.entries.filter { fields.contains($0.key) }.map { ($0.key, $0.value) }
+        guard fields.count == values.count else { throw StoredAnswer.Failure.missingField }
+        let context = PropValue.record([("formState", .record(values))]).json().string
+        return try StoredAnswer(content: source, library: library, context: context, finished: !streaming)
+    }
+
+    /// Restore a trusted saved answer. Incomplete messages keep tools paused until finish().
+    public func restore(_ message: StoredAnswer) throws {
+        let state = try message.formState()
+        reset()
+        store.initialize(defaults: .empty, persisted: state)
+        push(message.content)
+        if message.finished { finish() }
+    }
+
     /// Discards the program, all edits and diagnostics, then notifies the view.
     ///
     /// Call this before feeding an unrelated answer into an existing window. Cancel the old producer first, otherwise it can keep delivering text to the new answer.
@@ -580,10 +603,12 @@ public final class AppleDocument {
     }
 
     func canRun(_ id: String) -> Bool {
-        !streaming && issues.isEmpty && !tools.pending.contains(id)
+        !streaming && !hasErrors && !tools.pending.contains(id)
     }
 
-    var hostReady: Bool { !streaming && issues.isEmpty && onAction != nil }
+    private var hasErrors: Bool { issues.contains { $0.severity == .error } }
+
+    var hostReady: Bool { !streaming && !hasErrors && onAction != nil }
     private var streaming = false
     /// Completes parsing and publishes final diagnostics without discarding local edits.
     ///
@@ -657,7 +682,7 @@ public final class AppleDocument {
             case .reset(let keys):
                 for key in keys { next.set(key, result.stateDeclarations[key] ?? .null, pristine: true) }
             case .run(let id, let kind):
-                guard !streaming, issues.isEmpty, diagnostics.errors.isEmpty, !tools.pending.contains(id) else { return }
+                guard !streaming, !hasErrors, diagnostics.errors.isEmpty, !tools.pending.contains(id) else { return }
                 if kind == .query {
                     tools.refetch(id)
                     continue
@@ -689,7 +714,7 @@ public final class AppleDocument {
         }
         if diagnostics.errors.isEmpty { commit(next) }
         render(streaming: streaming, additional: diagnostics.issues)
-        if issues.isEmpty { for event in events { onAction?(event) } }
+        if !hasErrors { for event in events { onAction?(event) } }
     }
 
     private func commit(_ next: Store) {
@@ -701,12 +726,15 @@ public final class AppleDocument {
         self.streaming = streaming
         store.initialize(defaults: result.stateDeclarations, persisted: .empty)
         let diagnostics = Diagnostics()
-        issues = additional + result.meta.errors.map(Issue.init)
-        if !streaming && !result.meta.incomplete && issues.isEmpty && result.meta.unresolved.isEmpty {
+        issues = additional + result.meta.errors.filter { !streaming || $0.code != .noRoot }.map(Issue.init)
+        if !streaming && !result.meta.incomplete && !hasErrors && result.meta.unresolved.isEmpty {
             issues += tools.sync(result, state: store.snapshot)
         }
         let root = result.evaluateRoot(tools.context(store.snapshot, report: { diagnostics.log($0) }))
-        issues += diagnostics.issues
+        for issue in diagnostics.issues {
+            if issue.code == "no-root" && (streaming || issues.contains(where: { $0.code == issue.code })) { continue }
+            issues.append(issue)
+        }
         blocks = []
         visited = 0
         layout = []
@@ -716,7 +744,7 @@ public final class AppleDocument {
             } else { layout = [element] }
         }
         if !streaming {
-            if root == nil { issues.append(Issue(code: "no-root", "Expected a root component.")) }
+            if root == nil && !issues.contains(where: { $0.code == "no-root" }) { issues.append(Issue(code: "no-root", "Expected a root component.")) }
             if result.meta.incomplete { issues.append(Issue(code: "incomplete", "Incomplete program.")) }
             for name in result.meta.unresolved { issues.append(Issue(code: "unresolved", statementId: name, "Unresolved reference: \(name)")) }
         }
@@ -864,7 +892,7 @@ extension AppleDocument {
     }
 
     func requireSettled() throws {
-        guard !streaming, issues.isEmpty, pendingTools.isEmpty, toolFailures.isEmpty else {
+        guard !streaming, !hasErrors, pendingTools.isEmpty, toolFailures.isEmpty else {
             throw ExportError.unsettled
         }
     }
