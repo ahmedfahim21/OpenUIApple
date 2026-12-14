@@ -1,0 +1,7 @@
+# finished
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/storedanswer/finished/
+
+Whether the message ended and can resume query evaluation on restore.
+
+let finished: Bool

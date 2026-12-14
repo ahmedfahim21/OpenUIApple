@@ -70,7 +70,8 @@ Your app stays in charge: where the answer shows, what data it gets, and which a
 
 ## Choose a starting point
 
-- Explore. [Explore the playground](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/examples/) has 30 everyday requests, from an invoice with a PAID stamp to a delivery run with drive times. Replay a saved response or generate one with your model. Map requests need internet access.
+- On main. [Plan a workshop](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/gettingstarted/#Plan-a-workshop) follows a guest count through a seating diagram, fillable PDF, supply order and widget. These additions are unreleased.
+- Explore. [Explore the playground](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/examples/) has 35 everyday requests, from an invoice with a PAID stamp to a delivery run with drive times. Replay a saved response or generate one with your model. Map requests need internet access.
 - Build. [Build your first answer](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/gettingstarted/) installs the package and shows an interactive checklist in AppKit or SwiftUI.
 - Connect a model. Stream with [ChatCompletions](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/chatcompletions/) from OpenUI Cloud or any OpenAI-compatible endpoint. [Component reference](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/components/) lists the signatures; [Streaming, bindings and recovery](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/streaming/) covers delivery and edits.
 - Go beyond the Mac. [Where the answer can go](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/#Where-the-answer-can-go) runs a Live Activity, saves a widget snapshot for Apple Watch and shares PDFs with iPhone and iPad.
@@ -457,6 +458,16 @@ Call [display(_:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/open
 Each leaf view’s `identifier` is its node identifier from [nodes](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/nodes/), such as `root.0:email`, so UI tests can find a control by the statement that created it.
 
 See [Explore the playground](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/examples/) for a travel budget with bound controls and a live total.
+
+---
+
+# componentAppearance
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answerview/componentappearance/
+
+Override a leaf’s appearance by statement and component name. Return nil to inherit the window. Reusing a control preserves its editor and focus when the appearance changes.
+
+@MainActor var componentAppearance: ((_ statement: String, _ component: String) -> NSAppearance?)? { get set }
 
 ---
 
@@ -873,6 +884,16 @@ The Print quote example registers a query to calculate a total and a mutation to
 
 ---
 
+# init(functions:environment:components:tools:actions:onAction:)
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/init(functions:environment:components:tools:actions:onaction:)/
+
+Add pure calculations and optionally provide a document-local clock, time zone and random source.
+
+@MainActor convenience init(functions: [[AppleFunction](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/applefunction/)], environment: [FunctionEnvironment](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/functionenvironment/) = .init(), components: [[NativeComponent](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/nativecomponent/)] = [], tools registrations: [[AppleTool](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appletool/)] = [], actions: [[CustomAction](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/customaction/)] = [], onAction: (([HostAction](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/hostaction/)) -> Void)? = nil) throws
+
+---
+
 # issues
 
 https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/issues/
@@ -1078,6 +1099,16 @@ Reset cancels pending operations. It cannot undo work a service has already comp
 
 ---
 
+# restore(_:)
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/restore(_:)/
+
+Restore a trusted saved answer. Incomplete messages keep tools paused until finish().
+
+@MainActor func restore(_ message: [StoredAnswer](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/storedanswer/)) throws
+
+---
+
 # retryQueries()
 
 https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/retryqueries()/
@@ -1151,6 +1182,16 @@ Current bindings and local fields as JSON-formatted strings keyed by variable na
 For a checked control bound to `$packed`, `state["$packed"] == "true"`. A field without a binding is keyed by its name, prefixed with its form’s name inside a named `Form`: `contact/email`.
 
 Use [value(_:as:)](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/value(_:as:)/) to read a decoded value. A snapshot may include private form data. Send only the fields needed by the receiving service.
+
+---
+
+# storedMessage(fields:library:)
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/storedmessage(fields:library:)/
+
+Encode this program with only the fields the host explicitly approves for persistence.
+
+@MainActor func storedMessage(fields: Set<String>, library: String? = nil) throws -> [StoredAnswer](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/storedanswer/)
 
 ---
 
@@ -1242,6 +1283,126 @@ https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocume
 Unique metric labels in display order. Ambiguous labels cannot identify an export.
 
 @MainActor var widgetMetricLabels: [String] { get }
+
+---
+
+# AppleFunction
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/applefunction/
+
+A synchronous, side-effect-free calculation. Keep network or disk operations in AppleTool.
+
+struct AppleFunction
+
+---
+
+# init(_:parameters:returns:description:call:)
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/applefunction/init(_:parameters:returns:description:call:)/
+
+Declare parameters in OpenUI positional order. The handler receives validated arguments by name.
+
+init(_ name: String, parameters: [[AppleFunction.Parameter](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/applefunction/parameter/)], returns: [AppleFunction.Kind](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/applefunction/kind/), description: String, call: @escaping @Sendable (PropObject) throws -> PropValue)
+
+---
+
+# AppleFunction.Kind
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/applefunction/kind/
+
+A value type shared by the generated function schema and runtime validator.
+
+enum Kind
+
+---
+
+# AppleFunction.Kind.any
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/applefunction/kind/any/
+
+A polymorphic value. Inspect its kind before use.
+
+case any
+
+---
+
+# AppleFunction.Kind.array
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/applefunction/kind/array/
+
+An ordered list. Validate its elements in your handler.
+
+case array
+
+---
+
+# AppleFunction.Kind.boolean
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/applefunction/kind/boolean/
+
+A true or false flag.
+
+case boolean
+
+---
+
+# init(rawValue:)
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/applefunction/kind/init(rawvalue:)/
+
+Inherited from `RawRepresentable.init(rawValue:)`.
+
+init?(rawValue: String)
+
+---
+
+# AppleFunction.Kind.number
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/applefunction/kind/number/
+
+A numeric argument such as a quantity. Check domain limits in your handler.
+
+case number
+
+---
+
+# AppleFunction.Kind.object
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/applefunction/kind/object/
+
+A record keyed by field name.
+
+case object
+
+---
+
+# AppleFunction.Kind.string
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/applefunction/kind/string/
+
+A text value such as a product identifier.
+
+case string
+
+---
+
+# AppleFunction.Parameter
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/applefunction/parameter/
+
+One positional argument in a generated function call.
+
+struct Parameter
+
+---
+
+# init(_:_:optional:)
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/applefunction/parameter/init(_:_:optional:)/
+
+Supply a unique name for lookup in the handler. Put optional arguments last.
+
+init(_ name: String, _ kind: [AppleFunction.Kind](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/applefunction/kind/), optional: Bool = false)
 
 ---
 
@@ -1496,7 +1657,7 @@ The stream throws [ModelError](https://ahmedfahim21.github.io/OpenUIApple/docume
 
 https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/components/
 
-Use these 52 signatures in your OpenUI Lang program. Arguments are positional.
+Use these 55 signatures in your OpenUI Lang program. Arguments are positional.
 
 ## Choosing a component library
 
@@ -1506,7 +1667,7 @@ Stack arranges children in a row or column with a configurable gap. Buttons grou
 
 ## How the Apple catalog maps to the standard library
 
-The [Solid registration list](https://github.com/MandalorianBatman/openui-solid/blob/main/packages/solid-ui/src/genui-lib/openuiLibrary.ts) contains 82 names, including child items and chart data types. This Apple catalog has 52. The two share 20 names. A shared name does not guarantee matching arguments. Generate from the Apple prompt and check the signatures below.
+The [Solid registration list](https://github.com/MandalorianBatman/openui-solid/blob/main/packages/solid-ui/src/genui-lib/openuiLibrary.ts) contains 82 names, including child items and chart data types. The Apple catalog on main has 55. The two share 20 names. A shared name does not guarantee matching arguments. Generate from the Apple prompt and check the signatures below.
 
 | Group | Shared names | No same-name Apple component |
 | --- | --- | --- |
@@ -1548,6 +1709,30 @@ $n = 1
 root = Stack([body, Metric("Copies", $n), actions], "column", "s")
 body = TextContent("Prints", "large")
 actions = Buttons([Button("Add", @Set($n, $n + 1))], "row")
+```
+
+## Diagram
+
+Vector drawing on a 600 by 240 canvas. Marks are [kind, color, coordinates…] with rect or ellipse x y w h, circle x y r, line x1 y1 x2 y2, polygon or polyline xy pairs, curve four xy pairs, text x y string. Colors ink, muted, paper, white, blue, teal, green, orange, indigo, pink, gray. Up to 128 marks. Try [Workshop plan](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/examples/#Workshop-plan) in the playground.
+
+```
+Diagram(label: string, marks: any[][])
+```
+
+## Symbol
+
+Accessible status with a semantic SF Symbol. Use calendar, clock, delivery, check, warning, book, location, chart, budget or ticket. Try [Café rehearsal](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/examples/#Café-rehearsal) in the playground.
+
+```
+Symbol(name: string, label: string)
+```
+
+## Flashcard
+
+Study prompt with hint and optional Boolean binding for the revealed side. Try [Café rehearsal](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/examples/#Café-rehearsal) in the playground.
+
+```
+Flashcard(front: string, back: string, hint: string, value: $binding<boolean>)
 ```
 
 ## ImageGallery
@@ -1792,7 +1977,7 @@ Segmented(label: string, options: string[], value: $binding<string>)
 
 ## DatePicker
 
-Calendar day as YYYY-MM-DD. Try [Freelance invoice](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/examples/#Freelance-invoice) in the playground.
+Calendar day as YYYY-MM-DD. Try [Market countdown](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/examples/#Market-countdown) in the playground.
 
 ```
 DatePicker(label: string, value: $binding<string>)
@@ -1848,7 +2033,7 @@ Button(label: string, action: ActionExpression)
 
 ## Progress
 
-Percentage from 0 to 100. Try [Kyoto trip pack](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/examples/#Kyoto-trip-pack) in the playground.
+Percentage from 0 to 100. Try [Dispatch ledger](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/examples/#Dispatch-ledger) in the playground.
 
 ```
 Progress(value: number)
@@ -1968,6 +2153,70 @@ LookAround(label: string, latitude: number, longitude: number)
 
 Use the [plain text prompt](https://ahmedfahim21.github.io/OpenUIApple/prompt.txt) with your model or copy it from the playground.
 
+## Calculations on main
+
+Use these 59 functions in expressions. The Apple catalog calls the list operation `@ToggleItem` because `Toggle` is a control. Remove null entries before using `@Stats` with a numeric array. The Swift implementation rejects them. See [Register a calculation](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/gettingstarted/#Register-a-calculation) to add a domain rule.
+
+- `@Append(list: any[], item: any) → any[]` Copy of the list with item added at the end
+- `@Prepend(list: any[], item: any) → any[]` Copy of the list with item added at the start
+- `@Concat(list: any[], more: any[]) → any[]` Joins two lists
+- `@Remove(list: any[], field: string, value: any) → any[]` Copy without the items whose field equals value; field “” compares the items themselves
+- `@RemoveAt(list: any[], index: number) → any[]` Copy without the item at index (0-based; negative counts from the end)
+- `@Update(list: any[], field: string, value: any, setField: string, setValue: any) → any[]` Copy where items whose field equals value get setField set to setValue
+- `@ToggleItem(list: any[], item: any) → any[]` Adds item if missing, removes it if present (a set of strings or numbers)
+- `@Includes(list: any[] | string, item: any) → boolean` True if the list has item, or the text contains it
+- `@Find(list: any[], field: string, value: any) → any` First item whose field equals value, or null
+- `@IndexOf(list: any[], item: any) → number` Index of item in the list, or -1
+- `@Take(list: any[], n: number) → any[]` The first n items; a negative n takes the last n
+- `@Slice(list: any[] | string, start: number, end?: number) → any[] | string` Items, or characters of text, from start up to end (not included); negative counts from the end
+- `@Unique(list: any[]) → any[]` Distinct items in first-seen order
+- `@Reverse(list: any[]) → any[]` Copy in reverse order
+- `@Range(start: number, end: number, step?: number) → number[]` Numbers from start up to end (not included) by step (default 1), e.g. @Range(0, 3) is [0, 1, 2]
+- `@Pick(list: any[]) → any` A random item, or null for an empty list; draws anew each time, so call it inside @Set
+- `@Shuffle(list: any[]) → any[]` Copy in random order; call it inside @Set
+- `@Flatten(list: any[]) → any[]` One list from a list of lists, e.g. [[1, 2], [3]] is [1, 2, 3]
+- `@Chunk(list: any[], size: number) → any[][]` The list cut into lists of size items, e.g. for weeks of 7 days or pages
+- `@Pow(base: number, exponent: number) → number` base raised to exponent
+- `@Sqrt(number: number) → number` Square root; null for a negative number
+- `@Random(min: number, max: number, integer?: boolean) → number` Random number from min to max (integer true: a whole number, max included); draws anew each time, so call it inside @Set
+- `@Clamp(number: number, min: number, max: number) → number` number kept between min and max
+- `@Percent(part: number, total: number) → number` part / total * 100, e.g. @Percent(3, 4) is 75; 0 when total is 0
+- `@Lerp(a: number, b: number, t: number) → number` The value a fraction t of the way from a to b
+- `@Allocate(total: number, weights: number[], decimals?: number) → number[]` Splits total in proportion to weights, rounded to decimals (default 2), so the parts add up to exactly total, e.g. @Allocate(100, [1, 1, 1]) is [33.34, 33.33, 33.33]
+- `@Payment(principal: number, rate: number, periods: number) → number` Payment per period that repays principal over periods at rate percent per period, e.g. a 30-year loan at 6% a year: @Payment(300000, 6 / 12, 360)
+- `@Convert(value: number, from: string, to: string) → number` value from one unit to another: mm cm m km in ft yd mi; mg g kg oz lb st; ml l tsp tbsp floz cup pt qt gal (US); m/s km/h mph kn; m2 km2 ft2 ha acre; c f k
+- `@Format(value: number, kind?: "number" | "currency" | "percent" | "compact", decimals?: number, currency?: string) → string` Number as text: “number” 12,345.6, “currency” $12,345.68 (currency is a code like “EUR”), “percent” 45 -> 45%, “compact” 1.2M ($1.2M with a currency)
+- `@Join(list: any[], sep?: string, field?: string) → string` Joins the items (or their field) into text with sep (default “, “), skipping nulls
+- `@Plural(n: number, word: string, plural?: string) → string` Count and word: @Plural(1, “guest”) is “1 guest”, 3 gives “3 guests”; plural defaults to word + “s”
+- `@Pad(value: string | number, length: number, char?: string) → string` Pads the start of value to length with char (default “0”), e.g. 7 -> “07”
+- `@Upper(text: string) → string` Text in upper case
+- `@Lower(text: string) → string` Text in lower case
+- `@Trim(text: string) → string` Text without spaces at the start and end
+- `@Capitalize(text: string) → string` Each word with a capital first letter, e.g. “new york” is “New York”
+- `@Split(text: string, sep?: string) → string[]` List of the parts of text between sep (default “,”), each trimmed, empty parts dropped, e.g. @Split(“a, b,,c”) is [“a”, “b”, “c”]
+- `@Replace(text: string, find: string, replacement: string) → string` Text with every find replaced by replacement
+- `@Duration(seconds: number, style?: "short" | "clock") → string` Seconds as text: “short” 1h 20m, 4m 05s, 45s (default); “clock” 1:20:00, 4:05
+- `@Default(value?: any, fallback: any) → any` value, or fallback when value is null, “” or not a number, e.g. an empty number input: @Default($weight, 0)
+- `@MixColor(from: string, to: string, t: number) → string` The hex color a fraction t of the way from one hex color to another, e.g. @MixColor(”#ffffff”, “#0285ff”, 0.5) for a heatmap or a tint
+- `@Now() → string` The current date and time as an ISO string
+- `@Today() → string` Today’s date in the viewer’s time zone, as “YYYY-MM-DD”
+- `@FormatDate(date: string | number, style?: "date" | "short" | "long" | "weekday" | "month" | "time" | "datetime" | "iso") → string` A date as text: “date” Oct 9, 2026 (default), “short” Oct 9, “long” Friday, October 9, 2026, “weekday” Fri, “month” Oct 2026, “time” 9:30 PM, “datetime”, “iso” 2026-10-09. Dates are “YYYY-MM-DD”, ISO or a timestamp; “time” and “datetime” need a timestamp or an ISO date-time, as a plain date has no time
+- `@AddDays(date: string | number, days: number) → string` The date days later (negative: earlier), as “YYYY-MM-DD”
+- `@AddMonths(date: string | number, months: number) → string` The date months later (negative: earlier), kept within the month (Jan 31 + 1 is Feb 28), as “YYYY-MM-DD”; 12 months is a year
+- `@DaysBetween(from: string | number, to: string | number) → number` Calendar days from one date to another (negative if to is earlier)
+- `@MonthsBetween(from: string | number, to: string | number) → number` Whole months from one date to another (negative if to is earlier); @Floor(@MonthsBetween(birthday, @Today()) / 12) is an age
+- `@StartOf(date: string | number, unit: "week" | "month" | "year") → string` First day of the date’s “week” (Monday), “month” or “year”, as “YYYY-MM-DD”
+- `@GroupBy(rows: any[], key: string, field?: string, agg?: "sum" | "avg" | "count" | "min" | "max") → {key: string | number, value: number}[]` One row per distinct key, in first-seen order; value is agg of field (default “sum”), or the row count without a field
+- `@Pivot(rows: any[], rowKey: string, colKey: string, field?: string, agg?: "sum" | "avg" | "count" | "min" | "max") → Record<string, string | number>[]` One row per rowKey value, under key, with a column per colKey value holding agg of field, for stacked or grouped charts
+- `@Top(rows: any[], field: string, n: number, direction?: "desc" | "asc") → any[]` The n rows with the largest field (“asc”: the smallest)
+- `@Between(rows: any[], field: string, min?: any, max?: any) → any[]` Rows whose field is from min to max, both included; compares numbers, dates by day (“YYYY-MM-DD”, ISO or a timestamp), or text. Leave min or max null for an open end
+- `@Bucket(rows: any[], dateField: string, unit: "day" | "week" | "month", field?: string, agg?: "sum" | "avg" | "count" | "min" | "max") → {key: string | number, value: number}[]` Rows per day, week (from Monday) or month of dateField, in date order, empty periods 0 for sum and count; key is “YYYY-MM-DD”, or “YYYY-MM” for months
+- `@Cumulative(rows: any[], field: string) → any[]` Copy of the rows with field replaced by its running total (field “” for a list of numbers)
+- `@MovingAvg(rows: any[], field: string, window: number) → any[]` Copy of the rows with field replaced by the average of its last window values (field “” for a list of numbers)
+- `@Change(current: number, previous: number) → number` Percent change from previous to current, e.g. @Change(120, 100) is 20; null when previous is 0
+- `@Histogram(values: number[], bins: number, min?: number, max?: number) → {key: string, value: number}[]` Counts numbers into equal-width bins as {key, value} rows: key is the bin’s start, value the count; min and max fix the range, default the data’s
+- `@Stats(values: number[]) → {count: number, min: number, max: number, mean: number, median: number, stdev: number}` Summary of numbers, all zeros for an empty list
+
 ---
 
 # CustomAction
@@ -2013,11 +2262,13 @@ description: Instructions for the model prompt.
 
 https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/examples/
 
-Try 30 everyday requests and the native interfaces they produce.
+Try 35 everyday requests and the native interfaces they produce.
 
 ## Overview
 
-For progress rings, comparison bars, countdowns, lists and metrics, try the five WidgetKit examples in [Choose a widget layout](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/gettingstarted/#Choose-a-widget-layout).
+Use the main branch for Workshop plan, Café rehearsal, Market countdown, Dispatch ledger and Studio equipment. Start with [Plan a workshop](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/gettingstarted/#Plan-a-workshop) for the full PDF round trip. Dispatch ledger uses the host function in [Register a calculation](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/gettingstarted/#Register-a-calculation).
+
+For progress rings, comparison bars, countdowns, lists and metrics, try the WidgetKit examples in [Choose a widget layout](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/gettingstarted/#Choose-a-widget-layout).
 
 This 15-second recording uses scripted edits with the real controls and a saved model response.
 
@@ -2466,6 +2717,101 @@ bags = (beans + 999 - ((beans + 999) % 1000)) / 1000
 root = Column([Heading("Weekend coffee order"), Text("18 g per cup · 1 kg bags · no stock on hand"), Row([Card([Metric("Bags to order", bags)]), Card([Metric("Coffee needed", beans + " g")])]), Card([Slider("Cups per day", 20, 160, $cups), Stepper("Trading days", 1, 7, $days)]), Table(["Supply", "Quantity", "Unit"], [["Coffee", bags, "kg bags"], ["Cups", $cups * $days, "each"], ["Lids", $cups * $days, "each"]])])
 ```
 
+### Café rehearsal
+
+“Help me practise ordering at a café in Paris. Let me check the answer before moving on, and save the phrases I need to repeat.”
+
+With it: Espresso please → Un café, s’il vous plaît. The bill please → L’addition, s’il vous plaît. Can I pay by card? → Je peux payer par carte ?
+
+Reveal the French, then mark a phrase for review. Save a checkpoint from Use answer and restore your revision list later in this session.
+
+![An English café order with a hint, a reveal button and a review queue.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/Rehearsal.png?v=754cfe55271e)
+
+```
+$i = 0
+$flip = false
+$review = []
+questions = ["An espresso, please.", "The bill, please.", "Can I pay by card?"]
+answers = ["Un café, s’il vous plaît.", "L’addition, s’il vous plaît.", "Je peux payer par carte ?"]
+hints = ["Start with Un…", "Start with L’…", "Start with Je peux…"]
+front = @First(@Slice(questions, $i))
+back = @First(@Slice(answers, $i))
+root = Column([status, phrase, actions, list])
+status = Symbol("book", "Paris café   ·   Phrase " + ($i + 1) + " of 3")
+phrase = Flashcard(front, back, @First(@Slice(hints, $i)), $flip)
+actions = Buttons([Button(@Includes($review, front) ? "Remove from review" : "Practise again", @Set($review, @ToggleItem($review, front))), Button("Next phrase", Action([@Set($flip, false), @Set($i, ($i + 1) % 3)]))])
+list = Card([Metric("Review queue", @Count($review)), Text(@Count($review) == 0 ? "Flag any phrase you want to repeat." : @Join($review, "   •   "))])
+```
+
+### Dispatch ledger
+
+“Which orders are still waiting for dispatch? I need a searchable packing list and a count for the evening shift.”
+
+With it: Synthetic run of 2,000 consecutive order numbers from 1001 to 3000. The first 1,640 parcels are out. Each of four lanes takes every fourth order. Cartons hold 12 parcels.
+
+Filter the table for 3000, then sort by lane. Increase the dispatched count and see the remaining order IDs and carton count change. CSV includes the full remaining workload.
+
+![A searchable shift ledger with 360 parcels waiting and 30 cartons needed.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/Dispatch.png?v=22fc35546f5e)
+
+```
+$sent = 1640
+remaining = 2000 - @Round($sent, 0)
+ids = @Range(1001 + @Round($sent, 0), 3001)
+root = Column([status, summary, progress, controls, ledger])
+status = Symbol("delivery", "Evening dispatch   ·   2,000 parcels")
+summary = Row([Card([Metric("Waiting", remaining)]), Card([Metric("Cartons needed", @Cartons(remaining, 12))])])
+progress = Progress(@Percent(@Round($sent, 0), 2000))
+controls = Slider("Dispatched", 0, 2000, $sent)
+ledger = Table(["Order", "Lane", "Status"], @Each(ids, "n", ["PK-" + n, 1 + (n - 1001) % 4, "Waiting"]))
+```
+
+### Market countdown
+
+“Plan the print deadline, packing day and opening shift for our street market. What changes if the printer needs a longer lead time?”
+
+With it: The market opens May 16, 2027. Print takes ten calendar days. Allow two days after printing for packing. Doors open at 10:00 local time.
+
+Change the opening day and lead time. The deadlines move together. Select WidgetKit for the countdown or EventKit for an unsaved opening shift.
+
+![A May 16 market opening moves the artwork deadline to May 4 and packing to May 14.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/Market.png?v=aa57800f93a8)
+
+```
+$day = "2027-05-16"
+$lead = 10
+$hour = 10
+printDay = @AddDays($day, 0 - $lead - 2)
+packDay = @AddDays($day, -2)
+root = Column([title, controls, summary, dates])
+title = Symbol("calendar", "Market day   ·   " + @FormatDate($day, "long"))
+controls = Form([DatePicker("Opening day", $day), Stepper("Print lead time in days", 1, 30, $lead), Stepper("Opening hour", 6, 18, $hour)])
+summary = Row([Card([Metric("Send to print", @FormatDate(printDay, "short"))]), Card([Metric("Days to opening", @DaysBetween(@Today(), $day))])])
+dates = Table(["Milestone", "Date"], [["Artwork deadline", printDay], ["Pack stock", packDay], ["Open market", $day]])
+```
+
+### Studio equipment
+
+“Compare three repayment terms for a workshop printer. How much extra does the lowest monthly payment cost?”
+
+With it: Example printer costs $6,000. We have $1,200 available up front. Compare 12, 24 and 36 payments at 6% annual interest, compounded monthly, without fees.
+
+Move the deposit and compare monthly cost with total interest. In Charts, switch between the two columns to see how the decision reverses.
+
+![Three repayment schedules reveal how monthly payments fall while total interest rises.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/Equipment.png?v=a314789ce5ff)
+
+```
+$deposit = 1200
+balance = 6000 - $deposit
+terms = [12,24,36]
+payment = @Payment(balance, 6 / 12, 36)
+extra = payment * 36 - @Payment(balance, 6 / 12, 12) * 12
+root = Column([title, cash, summary, comparison, graph])
+title = Symbol("budget", "Printer financing   ·   $6,000 at 6% APR")
+cash = Slider("Deposit in USD", 0, 5000, $deposit)
+summary = Row([Card([Metric("36 months · monthly", @Format(payment, "currency", 2, "USD"))]), Card([Metric("Extra vs 12 months", @Format(extra, "currency", 2, "USD"))])])
+comparison = Table(["Term", "Monthly USD", "Interest USD"], @Each(terms, "n", [n + " months", @Round(@Payment(balance, 0.5, n), 2), @Round(@Payment(balance, 0.5, n) * n - balance, 2)]))
+graph = Card([Text("Interest paid by term"), BarChart(["12 months","24 months","36 months"], @Each(terms, "n", @Round(@Payment(balance, 0.5, n) * n - balance, 2)))])
+```
+
 ## PDFKit
 
 ### Freelance invoice
@@ -2494,6 +2840,34 @@ vat = $vat ? @Round(subtotal * 0.2, 2) : 0
 total = subtotal + vat
 totals = Form([Metric("Subtotal", "$" + subtotal), Metric("VAT", "$" + vat), Metric("Amount due by " + $due, "$" + total)])
 actions = Buttons([Button("Copy summary", @CopyToClipboard("INV-2041 · " + $client + " · $" + total + " due " + $due)), Button("Draft a payment reminder", @ToAssistant("Draft a friendly payment reminder", {invoice: "INV-2041", client: $client, total: total, due: $due}))])
+```
+
+### Workshop plan
+
+“Lay out the bookbinding workshop. How many tables and material packs do we need? Give me a floor plan I can correct in the printed order.”
+
+With it: Eight tables seat six people each. We expect 31 people at 14:00. Open tables left to right in two rows of four. Paper comes in packs of ten. Hire is $18 per table and each pack costs $12.
+
+Change guests from 31 to 37 in the PDF and apply. A seventh table opens and hire rises by $18. Use Charts for costs, WidgetKit for capacity or EventKit to draft the start.
+
+![The editable PDF beside a six-table seating plan for 31 guests and a $156 order.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/Workshop.png?v=a49dfac42f7c)
+
+```
+$guests = 31
+$hour = 14
+tables = @Ceil($guests / 6)
+packs = @Ceil($guests / 10)
+cost = tables * 18 + packs * 12
+root = Column([heading, plan, controls, totals, supplies])
+heading = Heading("Bookbinding workshop")
+layout = [["rect","indigo",24,16,552,34],["text","white",233,39,"Demonstration desk"],["text","muted",26,223,"One dot per guest"],["text","muted",380,223,"Six seats per table"]]
+desks = @Each(@Range(0,8), "n", ["rect", n < tables ? "teal" : "gray", 24 + n % 4 * 142, 66 + @Floor(n / 4) * 71, 126, 55])
+labels = @Each(@Range(0,8), "n", ["text", "white", 46 + n % 4 * 142, 89 + @Floor(n / 4) * 71, n < tables ? "Table " + (n + 1) + "   ·   " + @Clamp($guests - n * 6, 0, 6) : "Closed"])
+seats = @Each(@Range(0, $guests), "i", ["circle", "white", 47 + @Floor(i / 6) % 4 * 142 + i % 6 * 16, 106 + @Floor(i / 24) * 71, 4])
+plan = Diagram(tables + " tables open for " + $guests + " people", @Concat(layout, @Concat(desks, @Concat(labels, seats))))
+controls = Form([Stepper("Guests", 1, 48, $guests), Stepper("Start hour", 8, 20, $hour)])
+totals = Row([Card([Metric("Guests", $guests)]), Card([Metric("Seats left", 48 - $guests)]), Card([Metric("Order total", "$" + cost)])])
+supplies = Table(["Supply", "Units", "Cost USD"], [["Tables", tables, tables * 18], ["Paper packs", packs, packs * 12]])
 ```
 
 ### Lease review
@@ -2723,6 +3097,26 @@ root = Column([Heading("Apartment shortlist"), Form([Segmented("Flat", ["Canal f
 compare = Table(["Flat", "Rent", "Size"], [["Canal flat", "$1,950", "58 m²"], ["Park studio", "$1,480", "38 m²"], ["Harbour loft", "$2,200", "72 m²"]])
 viewing = Button("Ask the agent for a viewing", @ToAssistant("Request a viewing for the " + $pick, {flat: $pick, rent: rent}))
 ```
+
+---
+
+# FunctionEnvironment
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/functionenvironment/
+
+Per-document sources for calendar calculations, previews and reproducible replays.
+
+struct FunctionEnvironment
+
+---
+
+# init(clock:timeZone:random:)
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/functionenvironment/init(clock:timezone:random:)/
+
+Random draws must be in 0..<1. Pass fixed closures to replay an answer deterministically.
+
+init(clock: @escaping @Sendable () -> Date = { Date() }, timeZone: TimeZone = .autoupdatingCurrent, random: @escaping @Sendable () -> Double = { Double.random(in: 0..<1) })
 
 ---
 
@@ -3003,12 +3397,14 @@ Read [pendingTools](https://ahmedfahim21.github.io/OpenUIApple/documentation/ope
 
 ## Optional playground
 
-The repository includes a standalone Mac app with 30 examples, from a freelance invoice to a lease review and a delivery run. Only the OpenUIApple library belongs in your target.
+These guides track `main`. For the unreleased examples and APIs below, use this checkout or select Branch and enter `main` in Xcode. Keep the version rule above for the stable release.
+
+The repository includes a standalone Mac app with 35 examples, from a freelance invoice to a lease review and a delivery run. Only the OpenUIApple library belongs in your target.
 
 ![The Mac playground showing podcast metrics for the selected week.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/Studio.png?v=d1cc1ff51117)
 
 ```sh
-git clone --branch 1.0.0 https://github.com/ahmedfahim21/OpenUIApple.git
+git clone https://github.com/ahmedfahim21/OpenUIApple.git
 cd OpenUIApple
 ./scripts/playground.sh
 ```
@@ -3029,6 +3425,68 @@ To open the inspector from the terminal, run `./scripts/playground.sh --example 
 
 The playground streams local example programs, so no model key is required. To watch a real model build the answer, choose OpenUI Cloud or an OpenAI-compatible endpoint in Settings (Command-Comma), then switch the toolbar from Saved to Live. Each example is generated afresh from its request and the facts that come with it, and the Ask field takes your own request. Keys are kept in your Keychain. Map tiles need an internet connection.
 
+## Plan a workshop
+
+A bookbinding class has six seats per table. The organizer wants to see who fits, the supplier needs a purchase order, and the person at the door needs a count. Generate one plan. Keep the guest count in `$guests` and calculate every output from that value.
+
+Run `./scripts/playground.sh --pdfkit --example "Workshop plan"` on main. Widen the window and close the inspector to show AppKit beside the PDF.
+
+![Six tables open for 31 guests, with one seat occupied at the sixth table. The order totals $156.](https://ahmedfahim21.github.io/OpenUIApple/images/com.ahmedfahim.OpenUIApple/Workshop.png?v=a49dfac42f7c)
+
+- Choose Use answer → Save Session Checkpoint. Each dot on the plan represents a guest.
+- In the shaded PDF field, replace 31 with 37 and choose Apply Changes. Table seven opens. Four paper packs still cover the class, so the total increases by exactly one table hire, from $156 to $174.
+- Switch to Charts to compare supply costs. In WidgetKit the ring shows 37 of 48 seats. EventKit prepares a draft using the start hour. Check the date and time zone before sharing it.
+- Return to PDFKit and choose Use answer → Restore Session Checkpoint. Table seven closes again. The checkpoint lives in this Playground session.
+
+The answer uses `@Each` to place each guest, `@Ceil` to round up orders and a `Diagram` to draw the plan. The PDF contains vector marks and selectable labels. In AppKit, Option-click the diagram and try light or dark appearance independently of the window. In your host, set `answer.componentAppearance = { id, _ in id == "plan" ? NSAppearance(named: .darkAqua) : nil }` to override this statement only.
+
+## Register a calculation
+
+Dispatch ledger takes a different route. A warehouse supplies a packing rule, and the model uses it to show how many cartons the evening shift needs. With 360 orders left, try filtering for PK-3000. Filtering changes the visible rows while the calculation and CSV still cover all 360. Move the slider and open ActivityKit to preview progress.
+
+Use the document’s prompt when generating with custom functions. The downloadable catalog contains only built-ins. Keep functions deterministic and free of side effects because the renderer can evaluate them again after each edit. Here the host supplies a fixed clock and random draw for repeatable tests.
+
+```swift
+@MainActor
+func packingDocument() throws -> AppleDocument {
+    let cartons = AppleFunction("Cartons", parameters: [
+        .init("units", .number), .init("capacity", .number)
+    ], returns: .number, description: "Whole cartons for the remaining parcels.") { args in
+        guard case .number(let units)? = args["units"]?.kind,
+              case .number(let capacity)? = args["capacity"]?.kind,
+              units.isFinite, capacity.isFinite,
+              units >= 0, capacity >= 1,
+              units.rounded() == units, capacity.rounded() == capacity
+        else { throw CocoaError(.coderInvalidValue) }
+        return .number(ceil(units / capacity))
+    }
+    let model = try AppleDocument(functions: [cartons], environment: .init(
+        clock: { Date(timeIntervalSince1970: 1_800_000_000) },
+        timeZone: .gmt, random: { 0.5 }))
+    model.push("$sent = 1640\nroot = Metric(\"Cartons\", @Cartons(2000 - $sent, 12))")
+    model.finish()
+    return model
+}
+```
+
+### Keep a review queue
+
+In Café rehearsal, reveal the French phrase, mark it for practice and save a checkpoint. Move on and restore. The current phrase, visible side and queue return together. Your app decides which edits to preserve.
+
+```swift
+@MainActor
+func resumeLesson(_ lesson: AppleDocument) throws -> AppleDocument {
+    let saved = try lesson.storedMessage(fields: ["$i", "$flip", "$review"])
+    let copy = try AppleDocument()
+    try copy.restore(StoredAnswer(reading: saved.encoded))
+    return copy
+}
+```
+
+The field list limits saved edits. The message still contains the entire original program, including literal values. Store it as private content. Only restore trusted messages with the same registered functions and tools. Finishing a restored answer can run its queries. A partial message waits for `finish()`.
+
+For date arithmetic, change the lead time in Market countdown. Only the artwork deadline should move. For a comparison with competing goals, change the deposit in Studio equipment and compare monthly payments against total interest. Find the complete programs in [Explore the playground](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/examples/) and the expression signatures in [Component reference](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/components/).
+
 ## Try the same answer in another destination
 
 The destination bar sits above the answer. Switching views keeps the current example when it is compatible. Otherwise the sidebar selects the last compatible example you used. Start in Saved mode to try the following without a model key.
@@ -3041,10 +3499,12 @@ A rider returning a bike wants to see how many items are still missing. The rent
 
 Run `./scripts/playground.sh --widgetkit --example "Bike return"` from the checkout. Choose Edit in AppKit, check the helmet, then switch back to WidgetKit. The ring fills and the refund rises from $55 to $75. Choose Metrics to see the amounts instead.
 
-Try the first five saved answers in the sidebar. Use Small + Medium to compare sizes side by side, then switch to Large or Extra large to see which details fit.
+Choose a saved answer in the sidebar. Use Small + Medium to compare sizes side by side, then switch to Large or Extra large to see which details fit.
 
 | Saved answer | Change in AppKit | What to look for in WidgetKit |
 | --- | --- | --- |
+| Workshop plan | Change guests to 37 | The ring fills to 37 of 48 seats. |
+| Market countdown | Move the opening date | The countdown follows opening day, independent of the printing deadline. |
 | Bike return | Return the helmet | Progress moves from 67% to 100% as the last check clears. |
 | Venue capacity | Raise walk-ins from 8 to 12 | The bars show each group’s share of 112 occupied seats. Even the unchanged groups get shorter bars. |
 | Coffee stock | Plan for four days at 64 cups a day | The list calls for five bags of coffee, 256 cups and 256 lids. The small widget counts the hidden item. |
@@ -3267,7 +3727,7 @@ for issue in document.issues where issue.code == "unknown-component" {
 
 https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/issue/code/
 
-An OpenUI Lang error code, or `renderer` for this package’s own checks.
+Stable diagnostic code.
 
 let code: String
 
@@ -3290,6 +3750,56 @@ https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/issue/messa
 Text for a developer or a model. Review it before showing it to a customer.
 
 let message: String
+
+---
+
+# Issue.Severity
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/issue/severity-swift.enum/
+
+An OpenUI Lang error code, or `renderer` for this package’s own checks. Warnings describe recoverable fallback rendering. Only errors block actions.
+
+enum Severity
+
+---
+
+# Issue.Severity.error
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/issue/severity-swift.enum/error/
+
+The program needs a correction before the host can act on it.
+
+case error
+
+---
+
+# init(rawValue:)
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/issue/severity-swift.enum/init(rawvalue:)/
+
+Inherited from `RawRepresentable.init(rawValue:)`.
+
+init?(rawValue: String)
+
+---
+
+# Issue.Severity.warning
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/issue/severity-swift.enum/warning/
+
+The renderer can display a fallback and continue accepting actions.
+
+case warning
+
+---
+
+# severity
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/issue/severity-swift.property/
+
+How the host should treat this diagnostic.
+
+let severity: [Issue.Severity](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/issue/severity-swift.enum/)
 
 ---
 
@@ -3507,6 +4017,126 @@ https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/savedanswer
 The saved PDF location.
 
 let url: URL
+
+---
+
+# StoredAnswer
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/storedanswer/
+
+An OpenUI stored message. Keep its host context out of model prompts.
+
+struct StoredAnswer
+
+---
+
+# content
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/storedanswer/content/
+
+Original OpenUI Lang program, including any literals supplied by the model.
+
+let content: String
+
+---
+
+# context
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/storedanswer/context/
+
+Host metadata. Documents save approved edits in a JSON formState object.
+
+let context: String?
+
+---
+
+# encoded
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/storedanswer/encoded/
+
+Encode library metadata as form URL data. Only completed messages get an end marker.
+
+var encoded: String { get }
+
+---
+
+# StoredAnswer.Failure
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/storedanswer/failure/
+
+A message could not preserve the selected program or state.
+
+enum Failure
+
+---
+
+# StoredAnswer.Failure.embeddedMarker
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/storedanswer/failure/embeddedmarker/
+
+The supplied sections change when serialized and parsed again.
+
+case embeddedMarker
+
+---
+
+# StoredAnswer.Failure.invalidState
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/storedanswer/failure/invalidstate/
+
+The formState key must hold a JSON object keyed by binding name.
+
+case invalidState
+
+---
+
+# StoredAnswer.Failure.missingField
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/storedanswer/failure/missingfield/
+
+A requested binding was absent from the document snapshot.
+
+case missingField
+
+---
+
+# finished
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/storedanswer/finished/
+
+Whether the message ended and can resume query evaluation on restore.
+
+let finished: Bool
+
+---
+
+# init(content:library:context:finished:)
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/storedanswer/init(content:library:context:finished:)/
+
+Create a message and check that its contents survive a wire format round trip.
+
+init(content: String, library: String? = nil, context: String? = nil, finished: Bool) throws
+
+---
+
+# init(reading:streaming:)
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/storedanswer/init(reading:streaming:)/
+
+Parse a complete message or a cumulative stream prefix. A retry replaces all old sections.
+
+init(reading text: String, streaming: Bool = false)
+
+---
+
+# library
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/storedanswer/library/
+
+Optional catalog identifier. The host chooses the matching document configuration.
+
+let library: String?
 
 ---
 

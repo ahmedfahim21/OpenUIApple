@@ -1,0 +1,7 @@
+# StoredAnswer
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/storedanswer/
+
+An OpenUI stored message. Keep its host context out of model prompts.
+
+struct StoredAnswer

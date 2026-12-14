@@ -70,7 +70,8 @@ Your app stays in charge: where the answer shows, what data it gets, and which a
 
 ## Choose a starting point
 
-- Explore. [Explore the playground](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/examples/) has 30 everyday requests, from an invoice with a PAID stamp to a delivery run with drive times. Replay a saved response or generate one with your model. Map requests need internet access.
+- On main. [Plan a workshop](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/gettingstarted/#Plan-a-workshop) follows a guest count through a seating diagram, fillable PDF, supply order and widget. These additions are unreleased.
+- Explore. [Explore the playground](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/examples/) has 35 everyday requests, from an invoice with a PAID stamp to a delivery run with drive times. Replay a saved response or generate one with your model. Map requests need internet access.
 - Build. [Build your first answer](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/gettingstarted/) installs the package and shows an interactive checklist in AppKit or SwiftUI.
 - Connect a model. Stream with [ChatCompletions](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/chatcompletions/) from OpenUI Cloud or any OpenAI-compatible endpoint. [Component reference](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/components/) lists the signatures; [Streaming, bindings and recovery](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/streaming/) covers delivery and edits.
 - Go beyond the Mac. [Where the answer can go](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/#Where-the-answer-can-go) runs a Live Activity, saves a widget snapshot for Apple Watch and shares PDFs with iPhone and iPad.

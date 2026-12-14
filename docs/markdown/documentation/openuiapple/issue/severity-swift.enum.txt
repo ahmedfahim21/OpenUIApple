@@ -1,0 +1,7 @@
+# Issue.Severity
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/issue/severity-swift.enum/
+
+An OpenUI Lang error code, or `renderer` for this package’s own checks. Warnings describe recoverable fallback rendering. Only errors block actions.
+
+enum Severity

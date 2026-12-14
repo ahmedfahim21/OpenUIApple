@@ -1,0 +1,7 @@
+# storedMessage(fields:library:)
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/storedmessage(fields:library:)/
+
+Encode this program with only the fields the host explicitly approves for persistence.
+
+@MainActor func storedMessage(fields: Set<String>, library: String? = nil) throws -> [StoredAnswer](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/storedanswer/)

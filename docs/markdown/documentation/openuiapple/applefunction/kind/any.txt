@@ -1,0 +1,7 @@
+# AppleFunction.Kind.any
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/applefunction/kind/any/
+
+A polymorphic value. Inspect its kind before use.
+
+case any

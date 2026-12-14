@@ -1,0 +1,7 @@
+# library
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/storedanswer/library/
+
+Optional catalog identifier. The host chooses the matching document configuration.
+
+let library: String?

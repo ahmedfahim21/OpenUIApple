@@ -1,0 +1,7 @@
+# Issue.Severity.error
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/issue/severity-swift.enum/error/
+
+The program needs a correction before the host can act on it.
+
+case error

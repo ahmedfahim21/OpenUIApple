@@ -1,0 +1,7 @@
+# AppleFunction.Kind.number
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/applefunction/kind/number/
+
+A numeric argument such as a quantity. Check domain limits in your handler.
+
+case number

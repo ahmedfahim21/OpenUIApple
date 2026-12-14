@@ -1,0 +1,7 @@
+# init(clock:timeZone:random:)
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/functionenvironment/init(clock:timezone:random:)/
+
+Random draws must be in 0..<1. Pass fixed closures to replay an answer deterministically.
+
+init(clock: @escaping @Sendable () -> Date = { Date() }, timeZone: TimeZone = .autoupdatingCurrent, random: @escaping @Sendable () -> Double = { Double.random(in: 0..<1) })

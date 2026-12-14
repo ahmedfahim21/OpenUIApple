@@ -1,0 +1,7 @@
+# init(rawValue:)
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/issue/severity-swift.enum/init(rawvalue:)/
+
+Inherited from `RawRepresentable.init(rawValue:)`.
+
+init?(rawValue: String)

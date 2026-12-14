@@ -2,6 +2,6 @@
 
 https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/issue/code/
 
-An OpenUI Lang error code, or `renderer` for this package’s own checks.
+Stable diagnostic code.
 
 let code: String

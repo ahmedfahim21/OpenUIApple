@@ -1,0 +1,7 @@
+# AppleFunction
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/applefunction/
+
+A synchronous, side-effect-free calculation. Keep network or disk operations in AppleTool.
+
+struct AppleFunction

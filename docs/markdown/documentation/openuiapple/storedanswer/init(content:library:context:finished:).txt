@@ -1,0 +1,7 @@
+# init(content:library:context:finished:)
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/storedanswer/init(content:library:context:finished:)/
+
+Create a message and check that its contents survive a wire format round trip.
+
+init(content: String, library: String? = nil, context: String? = nil, finished: Bool) throws

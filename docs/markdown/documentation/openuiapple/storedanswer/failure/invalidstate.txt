@@ -1,0 +1,7 @@
+# StoredAnswer.Failure.invalidState
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/storedanswer/failure/invalidstate/
+
+The formState key must hold a JSON object keyed by binding name.
+
+case invalidState

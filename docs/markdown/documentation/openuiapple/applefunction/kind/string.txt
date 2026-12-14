@@ -1,0 +1,7 @@
+# AppleFunction.Kind.string
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/applefunction/kind/string/
+
+A text value such as a product identifier.
+
+case string

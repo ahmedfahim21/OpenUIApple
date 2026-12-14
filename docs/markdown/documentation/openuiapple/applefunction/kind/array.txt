@@ -1,0 +1,7 @@
+# AppleFunction.Kind.array
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/applefunction/kind/array/
+
+An ordered list. Validate its elements in your handler.
+
+case array

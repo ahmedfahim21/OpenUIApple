@@ -1,0 +1,7 @@
+# restore(_:)
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/restore(_:)/
+
+Restore a trusted saved answer. Incomplete messages keep tools paused until finish().
+
+@MainActor func restore(_ message: [StoredAnswer](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/storedanswer/)) throws

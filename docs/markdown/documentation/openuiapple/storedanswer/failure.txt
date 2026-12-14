@@ -1,0 +1,7 @@
+# StoredAnswer.Failure
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/storedanswer/failure/
+
+A message could not preserve the selected program or state.
+
+enum Failure

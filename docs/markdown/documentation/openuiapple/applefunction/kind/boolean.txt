@@ -1,0 +1,7 @@
+# AppleFunction.Kind.boolean
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/applefunction/kind/boolean/
+
+A true or false flag.
+
+case boolean

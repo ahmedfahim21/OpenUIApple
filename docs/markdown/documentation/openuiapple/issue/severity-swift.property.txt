@@ -1,0 +1,7 @@
+# severity
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/issue/severity-swift.property/
+
+How the host should treat this diagnostic.
+
+let severity: [Issue.Severity](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/issue/severity-swift.enum/)

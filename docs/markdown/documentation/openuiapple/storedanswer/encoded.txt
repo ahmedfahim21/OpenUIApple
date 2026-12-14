@@ -1,0 +1,7 @@
+# encoded
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/storedanswer/encoded/
+
+Encode library metadata as form URL data. Only completed messages get an end marker.
+
+var encoded: String { get }

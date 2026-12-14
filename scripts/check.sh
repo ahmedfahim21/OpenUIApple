@@ -10,10 +10,12 @@ guide=.build/GuideExamples.swift
 awk '
   /^## Render your first answer$/ { section=1 }
   /^## Connect a backend$/ { section=0 }
+  /^## Register a calculation$/ { section=1 }
+  /^## Try the same answer in another destination$/ { section=0 }
   /^```swift$/ && section { code=1; count++; next }
   /^```$/ { code=0 }
   code { print }
-  END { if (count < 4) exit 1 }
+  END { if (count < 6) exit 1 }
 ' Sources/OpenUIApple/OpenUIApple.docc/GettingStarted.md > "$guide"
 swiftc -typecheck -warnings-as-errors -swift-version 6 -I "$products" "$guide"
 git diff --exit-code -- Package.resolved

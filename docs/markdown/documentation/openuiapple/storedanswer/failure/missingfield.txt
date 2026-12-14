@@ -1,0 +1,7 @@
+# StoredAnswer.Failure.missingField
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/storedanswer/failure/missingfield/
+
+A requested binding was absent from the document snapshot.
+
+case missingField

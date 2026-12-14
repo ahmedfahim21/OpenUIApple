@@ -5,7 +5,7 @@ const base = '/OpenUIApple/'
 const url = 'https://ahmedfahim21.github.io' + base
 const files = readdirSync(dir, {recursive:true, encoding:"utf8"}).sort()
 const pages: Record<string,string> = {}
-const links = ['# OpenUI Apple', '> Swift Package Manager library for macOS 14 and later. Release 1.0.0. Swift 6.4.', '## Documentation']
+const links = ['# OpenUI Apple', '> Swift Package Manager library for macOS 14 and later. Release 1.0.0. These guides track main and include unreleased APIs. Swift 6.4.', '## Documentation']
 for (const file of files.filter(f => f.startsWith('data/documentation/') && f.endsWith('.json'))) {
     const page = JSON.parse(readFileSync(dir+'/'+file, 'utf8'))
     // DocC keeps stable resource names. Refresh only the media whose bytes changed.

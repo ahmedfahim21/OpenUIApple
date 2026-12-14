@@ -1,0 +1,7 @@
+# FunctionEnvironment
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/functionenvironment/
+
+Per-document sources for calendar calculations, previews and reproducible replays.
+
+struct FunctionEnvironment

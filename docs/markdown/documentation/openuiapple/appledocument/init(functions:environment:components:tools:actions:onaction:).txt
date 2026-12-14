@@ -1,0 +1,7 @@
+# init(functions:environment:components:tools:actions:onAction:)
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appledocument/init(functions:environment:components:tools:actions:onaction:)/
+
+Add pure calculations and optionally provide a document-local clock, time zone and random source.
+
+@MainActor convenience init(functions: [[AppleFunction](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/applefunction/)], environment: [FunctionEnvironment](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/functionenvironment/) = .init(), components: [[NativeComponent](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/nativecomponent/)] = [], tools registrations: [[AppleTool](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/appletool/)] = [], actions: [[CustomAction](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/customaction/)] = [], onAction: (([HostAction](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/hostaction/)) -> Void)? = nil) throws

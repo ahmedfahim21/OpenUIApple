@@ -1,0 +1,7 @@
+# context
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/storedanswer/context/
+
+Host metadata. Documents save approved edits in a JSON formState object.
+
+let context: String?

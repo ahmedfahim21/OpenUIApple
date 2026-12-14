@@ -30,7 +30,7 @@
 
 A podcast producer asks how the show did this week. Your Mac app renders the chart and period selector as the answer arrives. Choose two metrics for a widget or Watch app. Your app controls when to share them.
 
-[Watch the renderer](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/#Watch-the-renderer) · [Browse 52 components](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/components/) · [Explore 30 examples](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/examples/)
+[Watch the renderer](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/#Watch-the-renderer) · [Browse 55 components](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/components/) · [Explore 35 examples](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/examples/)
 
 ## Install
 
@@ -89,10 +89,10 @@ Keep the same view mounted when the model revises an answer. `applyPatch(_:)` up
 
 ## Examples
 
-The Mac playground is an optional sample host. Saved examples run without a model key.
+The Mac playground is an optional sample host. Saved examples run without a model key. The catalog and examples track `main`. The new diagrams, flashcards and calculations are unreleased.
 
 ```sh
-git clone --branch 1.0.0 https://github.com/ahmedfahim21/OpenUIApple.git
+git clone https://github.com/ahmedfahim21/OpenUIApple.git
 cd OpenUIApple
 ./scripts/playground.sh
 ```

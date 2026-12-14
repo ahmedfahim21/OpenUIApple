@@ -273,12 +273,14 @@ Read ``AppleDocument/pendingTools`` to show progress and ``AppleDocument/toolFai
 
 ## Optional playground
 
-The repository includes a standalone Mac app with 30 examples, from a freelance invoice to a lease review and a delivery run. Only the OpenUIApple library belongs in your target.
+These guides track `main`. For the unreleased examples and APIs below, use this checkout or select Branch and enter `main` in Xcode. Keep the version rule above for the stable release.
+
+The repository includes a standalone Mac app with 35 examples, from a freelance invoice to a lease review and a delivery run. Only the OpenUIApple library belongs in your target.
 
 @Image(source: "Studio.png", alt: "The Mac playground showing podcast metrics for the selected week.")
 
 ```sh
-git clone --branch 1.0.0 https://github.com/ahmedfahim21/OpenUIApple.git
+git clone https://github.com/ahmedfahim21/OpenUIApple.git
 cd OpenUIApple
 ./scripts/playground.sh
 ```
@@ -299,6 +301,68 @@ To open the inspector from the terminal, run `./scripts/playground.sh --example 
 
 The playground streams local example programs, so no model key is required. To watch a real model build the answer, choose OpenUI Cloud or an OpenAI-compatible endpoint in Settings (Command-Comma), then switch the toolbar from Saved to Live. Each example is generated afresh from its request and the facts that come with it, and the Ask field takes your own request. Keys are kept in your Keychain. Map tiles need an internet connection.
 
+## Plan a workshop
+
+A bookbinding class has six seats per table. The organizer wants to see who fits, the supplier needs a purchase order, and the person at the door needs a count. Generate one plan. Keep the guest count in `$guests` and calculate every output from that value.
+
+Run `./scripts/playground.sh --pdfkit --example "Workshop plan"` on main. Widen the window and close the inspector to show AppKit beside the PDF.
+
+@Image(source: "Workshop.png", alt: "Six tables open for 31 guests, with one seat occupied at the sixth table. The order totals $156.")
+
+1. Choose Use answer → Save Session Checkpoint. Each dot on the plan represents a guest.
+2. In the shaded PDF field, replace 31 with 37 and choose Apply Changes. Table seven opens. Four paper packs still cover the class, so the total increases by exactly one table hire, from $156 to $174.
+3. Switch to Charts to compare supply costs. In WidgetKit the ring shows 37 of 48 seats. EventKit prepares a draft using the start hour. Check the date and time zone before sharing it.
+4. Return to PDFKit and choose Use answer → Restore Session Checkpoint. Table seven closes again. The checkpoint lives in this Playground session.
+
+The answer uses `@Each` to place each guest, `@Ceil` to round up orders and a `Diagram` to draw the plan. The PDF contains vector marks and selectable labels. In AppKit, Option-click the diagram and try light or dark appearance independently of the window. In your host, set `answer.componentAppearance = { id, _ in id == "plan" ? NSAppearance(named: .darkAqua) : nil }` to override this statement only.
+
+## Register a calculation
+
+Dispatch ledger takes a different route. A warehouse supplies a packing rule, and the model uses it to show how many cartons the evening shift needs. With 360 orders left, try filtering for PK-3000. Filtering changes the visible rows while the calculation and CSV still cover all 360. Move the slider and open ActivityKit to preview progress.
+
+Use the document’s prompt when generating with custom functions. The downloadable catalog contains only built-ins. Keep functions deterministic and free of side effects because the renderer can evaluate them again after each edit. Here the host supplies a fixed clock and random draw for repeatable tests.
+
+```swift
+@MainActor
+func packingDocument() throws -> AppleDocument {
+    let cartons = AppleFunction("Cartons", parameters: [
+        .init("units", .number), .init("capacity", .number)
+    ], returns: .number, description: "Whole cartons for the remaining parcels.") { args in
+        guard case .number(let units)? = args["units"]?.kind,
+              case .number(let capacity)? = args["capacity"]?.kind,
+              units.isFinite, capacity.isFinite,
+              units >= 0, capacity >= 1,
+              units.rounded() == units, capacity.rounded() == capacity
+        else { throw CocoaError(.coderInvalidValue) }
+        return .number(ceil(units / capacity))
+    }
+    let model = try AppleDocument(functions: [cartons], environment: .init(
+        clock: { Date(timeIntervalSince1970: 1_800_000_000) },
+        timeZone: .gmt, random: { 0.5 }))
+    model.push("$sent = 1640\nroot = Metric(\"Cartons\", @Cartons(2000 - $sent, 12))")
+    model.finish()
+    return model
+}
+```
+
+### Keep a review queue
+
+In Café rehearsal, reveal the French phrase, mark it for practice and save a checkpoint. Move on and restore. The current phrase, visible side and queue return together. Your app decides which edits to preserve.
+
+```swift
+@MainActor
+func resumeLesson(_ lesson: AppleDocument) throws -> AppleDocument {
+    let saved = try lesson.storedMessage(fields: ["$i", "$flip", "$review"])
+    let copy = try AppleDocument()
+    try copy.restore(StoredAnswer(reading: saved.encoded))
+    return copy
+}
+```
+
+The field list limits saved edits. The message still contains the entire original program, including literal values. Store it as private content. Only restore trusted messages with the same registered functions and tools. Finishing a restored answer can run its queries. A partial message waits for `finish()`.
+
+For date arithmetic, change the lead time in Market countdown. Only the artwork deadline should move. For a comparison with competing goals, change the deposit in Studio equipment and compare monthly payments against total interest. Find the complete programs in <doc:Examples> and the expression signatures in <doc:Components>.
+
 ## Try the same answer in another destination
 
 The destination bar sits above the answer. Switching views keeps the current example when it is compatible. Otherwise the sidebar selects the last compatible example you used. Start in Saved mode to try the following without a model key.
@@ -311,10 +375,12 @@ A rider returning a bike wants to see how many items are still missing. The rent
 
 Run `./scripts/playground.sh --widgetkit --example "Bike return"` from the checkout. Choose Edit in AppKit, check the helmet, then switch back to WidgetKit. The ring fills and the refund rises from $55 to $75. Choose Metrics to see the amounts instead.
 
-Try the first five saved answers in the sidebar. Use Small + Medium to compare sizes side by side, then switch to Large or Extra large to see which details fit.
+Choose a saved answer in the sidebar. Use Small + Medium to compare sizes side by side, then switch to Large or Extra large to see which details fit.
 
 | Saved answer | Change in AppKit | What to look for in WidgetKit |
 | --- | --- | --- |
+| Workshop plan | Change guests to 37 | The ring fills to 37 of 48 seats. |
+| Market countdown | Move the opening date | The countdown follows opening day, independent of the printing deadline. |
 | Bike return | Return the helmet | Progress moves from 67% to 100% as the last check clears. |
 | Venue capacity | Raise walk-ins from 8 to 12 | The bars show each group’s share of 112 occupied seats. Even the unchanged groups get shorter bars. |
 | Coffee stock | Plan for four days at 64 cups a day | The list calls for five bags of coffee, 256 cups and 256 lids. The small widget counts the hidden item. |

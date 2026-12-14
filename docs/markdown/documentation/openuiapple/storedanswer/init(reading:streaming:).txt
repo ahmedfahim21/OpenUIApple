@@ -1,0 +1,7 @@
+# init(reading:streaming:)
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/storedanswer/init(reading:streaming:)/
+
+Parse a complete message or a cumulative stream prefix. A retry replaces all old sections.
+
+init(reading text: String, streaming: Bool = false)

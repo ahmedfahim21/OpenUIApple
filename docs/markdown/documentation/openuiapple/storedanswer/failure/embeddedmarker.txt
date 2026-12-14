@@ -1,0 +1,7 @@
+# StoredAnswer.Failure.embeddedMarker
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/storedanswer/failure/embeddedmarker/
+
+The supplied sections change when serialized and parsed again.
+
+case embeddedMarker

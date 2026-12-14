@@ -1,0 +1,7 @@
+# AppleFunction.Kind
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/applefunction/kind/
+
+A value type shared by the generated function schema and runtime validator.
+
+enum Kind

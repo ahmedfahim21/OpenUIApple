@@ -1,0 +1,7 @@
+# AppleFunction.Parameter
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/applefunction/parameter/
+
+One positional argument in a generated function call.
+
+struct Parameter

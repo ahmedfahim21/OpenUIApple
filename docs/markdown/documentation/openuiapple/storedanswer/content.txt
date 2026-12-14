@@ -1,0 +1,7 @@
+# content
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/storedanswer/content/
+
+Original OpenUI Lang program, including any literals supplied by the model.
+
+let content: String

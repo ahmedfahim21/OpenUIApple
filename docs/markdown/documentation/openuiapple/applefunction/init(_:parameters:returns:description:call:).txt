@@ -1,0 +1,7 @@
+# init(_:parameters:returns:description:call:)
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/applefunction/init(_:parameters:returns:description:call:)/
+
+Declare parameters in OpenUI positional order. The handler receives validated arguments by name.
+
+init(_ name: String, parameters: [[AppleFunction.Parameter](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/applefunction/parameter/)], returns: [AppleFunction.Kind](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/applefunction/kind/), description: String, call: @escaping @Sendable (PropObject) throws -> PropValue)

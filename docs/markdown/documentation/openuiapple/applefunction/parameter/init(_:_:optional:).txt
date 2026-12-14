@@ -1,0 +1,7 @@
+# init(_:_:optional:)
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/applefunction/parameter/init(_:_:optional:)/
+
+Supply a unique name for lookup in the handler. Put optional arguments last.
+
+init(_ name: String, _ kind: [AppleFunction.Kind](https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/applefunction/kind/), optional: Bool = false)

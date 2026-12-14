@@ -35,12 +35,12 @@ assert.deepEqual(Array.from(colors(sample), ({start, end, kind}) => [sample.slic
   ['$total', 'project-instance-variables-and-globals'], ['3.25', 'numbers'], ['// $ignored', 'comments']
 ])
 assert.ok(!isOpenUI('let model = try AppleDocument()'))
-for (const [page, count] of Object.entries({examples: 30, components: 53, streaming: 3})) {
+for (const [page, count] of Object.entries({examples: 35, components: 56, streaming: 3})) {
   const content = JSON.parse(read('data/documentation/openuiapple/' + page + '.json'))
   const blocks = content.primaryContentSections[0].content.filter(item => item.type === 'codeListing')
   assert.equal(blocks.filter(block => isOpenUI(block.code.join('\n'))).length, count, page)
 }
-console.log('Checked all 86 OpenUI code blocks')
+console.log('Checked all 94 OpenUI code blocks')
 
 const comparison = pages["documentation/openuiapple/components"]
 assert.ok(comparison.includes("| Tables | Table | Col, EditableTable |"))
@@ -81,7 +81,7 @@ for (const item of gallery.primaryContentSections[0].content) {
   }
   if (item.type === 'codeListing') assert.equal(current, undefined, 'Missing capture for ' + current)
 }
-assert.equal(seen.size, 30)
+assert.equal(seen.size, 35)
 for (const file of ['SignupDevices.png', 'StudioMac.png', 'DeliveryLive.png', 'OfficeDevices.png', 'RentalDevices.png', 'KyotoDevices.png', 'Wrist.png', 'RunActivity.png']) assert.ok(overview.includes(file), file)
 const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8')
 assert.ok(readme.includes('./scripts/playground.sh'))
@@ -128,7 +128,7 @@ for (const name of ['InspectField', 'WidgetStudio', 'LivePreview', 'Calendar', '
       readFileSync(new URL('../Sources/OpenUIApple/OpenUIApple.docc/Resources/' + mediaFile(url), import.meta.url)))
   }
 }
-console.log('Checked 36 screenshot pairs, README and device guide')
+console.log('Checked 41 screenshot pairs, README and device guide')
 for (const name of ['signup', 'kyoto', 'expense', 'invoice', 'lease']) {
   assert.ok(overview.includes('/' + name + '.pdf'), name)
   assert.deepEqual(readFileSync(new URL('../docs/' + name + '.pdf', import.meta.url)),

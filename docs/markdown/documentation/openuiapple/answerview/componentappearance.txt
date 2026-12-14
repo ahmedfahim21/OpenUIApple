@@ -1,0 +1,7 @@
+# componentAppearance
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/answerview/componentappearance/
+
+Override a leaf’s appearance by statement and component name. Return nil to inherit the window. Reusing a control preserves its editor and focus when the appearance changes.
+
+@MainActor var componentAppearance: ((_ statement: String, _ component: String) -> NSAppearance?)? { get set }

@@ -1,0 +1,7 @@
+# AppleFunction.Kind.object
+
+https://ahmedfahim21.github.io/OpenUIApple/documentation/openuiapple/applefunction/kind/object/
+
+A record keyed by field name.
+
+case object
