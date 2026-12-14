@@ -2,11 +2,27 @@ import OpenUILang
 
 /// A synchronous, side-effect-free calculation. Keep network or disk operations in AppleTool.
 public struct AppleFunction: Sendable {
-    public enum Kind: String, Sendable { case number, string, boolean, array, object, any }
+    /// A value type shared by the generated function schema and runtime validator.
+    public enum Kind: String, Sendable {
+        /// A numeric argument such as a quantity. Check domain limits in your handler.
+        case number
+        /// A text value such as a product identifier.
+        case string
+        /// A true or false flag.
+        case boolean
+        /// An ordered list. Validate its elements in your handler.
+        case array
+        /// A record keyed by field name.
+        case object
+        /// A polymorphic value. Inspect its kind before use.
+        case any
+    }
+    /// One positional argument in a generated function call.
     public struct Parameter: Sendable {
         let name: String
         let kind: Kind
         let optional: Bool
+        /// Supply a unique name for lookup in the handler. Put optional arguments last.
         public init(_ name: String, _ kind: Kind, optional: Bool = false) {
             self.name = name
             self.kind = kind

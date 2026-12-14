@@ -3,15 +3,28 @@ import OpenUILang
 
 /// An OpenUI stored message. Keep its host context out of model prompts.
 public struct StoredAnswer: Equatable, Sendable {
-    public enum Failure: Error { case embeddedMarker, missingField, invalidState }
+    /// A message could not preserve the selected program or state.
+    public enum Failure: Error {
+        /// The supplied sections change when serialized and parsed again.
+        case embeddedMarker
+        /// A requested binding was absent from the document snapshot.
+        case missingField
+        /// The formState key must hold a JSON object keyed by binding name.
+        case invalidState
+    }
+    /// Original OpenUI Lang program, including any literals supplied by the model.
     public let content: String
+    /// Optional catalog identifier. The host chooses the matching document configuration.
     public let library: String?
+    /// Host metadata. Documents save approved edits in a JSON formState object.
     public let context: String?
+    /// Whether the message ended and can resume query evaluation on restore.
     public let finished: Bool
 
     private static let prefix = "]]>openui:"
     private static let marker = #/^\]\]>openui:([a-z]+)(?:\?(.*))?$/#
 
+    /// Create a message and check that its contents survive a wire format round trip.
     public init(content: String, library: String? = nil, context: String? = nil, finished: Bool) throws {
         self.content = content
         self.library = library

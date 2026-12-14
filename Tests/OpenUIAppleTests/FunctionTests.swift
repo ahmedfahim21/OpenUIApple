@@ -51,18 +51,39 @@ import os
         }
         let defs = try fields(fields(local, "schema"), "$defs")
         let other = try fields(fields(upstream, "schema"), "$defs")
-        // These components deliberately use Apple-specific argument names, order or optional props.
-        let differences = Set(["Flashcard","Input","Checkbox","TextArea","DatePicker","Slider","Select","Table","Form",
-                               "Text","List","Row","Card","Badge","Button"])
+        // Argument order matters for positional calls, even when property names match.
+        let signatures = [
+            "Badge": ("text", "text color icon"),
+            "Button": ("label action", "label action variant color size icon disabled block"),
+            "Card": ("children", "children variant gap padding"),
+            "Checkbox": ("label value", "checked label lineThrough rules"),
+            "DatePicker": ("label value", "value label min max rules"),
+            "Divider": ("", ""),
+            "Flashcard": ("front back hint value", "front back hint"),
+            "Form": ("children name", "children"),
+            "Input": ("label value rules", "value label type placeholder rules"),
+            "List": ("items", "items marker timeline"),
+            "Row": ("children", "children gap align justify wrap"),
+            "Select": ("label options value", "value options label placeholder rules"),
+            "Slider": ("label min max value", "value min max step label unit marks"),
+            "Table": ("headers rows", "columns rows"),
+            "Text": ("text", "text size color weight italic lineThrough tabularNums maxLines"),
+            "TextArea": ("label value", "value label placeholder rows rules")
+        ]
         guard case .object(let components) = defs.kind, case .object(let reference) = other.kind else {
             Testing.Issue.record("Missing component schemas"); return
         }
         let shared = Set(components.keys).intersection(reference.keys)
-        #expect(shared == differences.union(["Divider"]))
+        #expect(shared == Set(signatures.keys))
         for name in shared {
-            let lhs = try fields(components[name]!, "properties"), rhs = try fields(reference[name]!, "properties")
-            if differences.contains(name) { #expect(lhs != rhs) }
-            else { #expect(lhs == rhs) }
+            let (apple, intelligent) = try #require(signatures[name])
+            guard case .object(let lhs) = try fields(components[name]!, "properties").kind,
+                  case .object(let rhs) = try fields(reference[name]!, "properties").kind else {
+                Testing.Issue.record("Missing properties for \(name)")
+                continue
+            }
+            #expect(lhs.keys.joined(separator: " ") == apple)
+            #expect(rhs.keys.joined(separator: " ") == intelligent)
         }
     }
 
