@@ -5,10 +5,16 @@ import OpenUILang
 /// Validate the complete payload before a view indexes a cell or constructs a tree.
 struct AnswerPanel: Equatable {
     enum Kind: String {
+        case symbol = "Symbol", flashcard = "Flashcard"
         case gallery = "ImageGallery", comparison = "Comparison", timeline = "Timeline"
         case accordion = "Accordion", tabs = "Tabs", citation = "Citation"
         case chips = "SuggestionChips", ranked = "RankedList", calendar = "Calendar", tree = "TreeView"
     }
+
+    static let symbols = ["calendar": "calendar", "clock": "clock.fill", "delivery": "shippingbox.fill",
+                          "check": "checkmark.circle.fill", "warning": "exclamationmark.triangle.fill",
+                          "book": "book.fill", "location": "mappin.circle.fill", "chart": "chart.bar.fill",
+                          "budget": "creditcard.fill", "ticket": "ticket.fill"]
 
     let kind: Kind
     let title: String
@@ -24,6 +30,18 @@ struct AnswerPanel: Equatable {
         selection = block.value.text
         options = block.options
 
+        if kind == .symbol {
+            rows = [[block["name"].text]]
+            problem = Self.symbols[block["name"].text] != nil && !title.isEmpty ? nil : "needs a supported name and a label."
+            return
+        }
+        if kind == .flashcard {
+            rows = [[block["front"].text, block["back"].text, block["hint"].text]]
+            problem = ["front", "back"].allSatisfy { block[$0].isString && !block[$0].text.isEmpty }
+                && [PropValue.bool(true), .bool(false), .null].contains(block.value)
+                ? nil : "needs a question, an answer and an optional Boolean."
+            return
+        }
         let items = block[kind == .comparison ? "rows" : "items"]
         var cells = Array(items.array.prefix(64))
         if kind == .ranked {
@@ -89,6 +107,8 @@ struct AnswerPanel: Equatable {
     /// Preserve the evidence behind each choice when handing an answer to PDFKit.
     var lines: [String] {
         if let problem { return [kind.rawValue + " " + problem] }
+        if kind == .symbol { return [title] }
+        if kind == .flashcard { return [rows[0][0], rows[0][1]] }
         if kind == .citation { return [title + " · " + rows[0][0], rows[0][1]] }
         var result = [title + (selection.isEmpty ? "" : " · " + selection)]
         if !options.isEmpty { result.append(options.joined(separator: "   |   ")) }

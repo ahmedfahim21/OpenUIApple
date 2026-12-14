@@ -94,8 +94,28 @@ final class AnswerPanelView: NSStackView {
             return
         }
         let selected = panel.selection
-        if panel.kind != .citation { line(text(panel.title, 19)) }
+        if ![.citation, .symbol, .flashcard].contains(panel.kind) { line(text(panel.title, 19)) }
         switch panel.kind {
+        case .symbol:
+            let name = AnswerPanel.symbols[panel.rows[0][0]]
+            let icon = NSImageView()
+            icon.image = name.flatMap { NSImage(systemSymbolName: $0, accessibilityDescription: nil) }
+            icon.symbolConfiguration = .init(pointSize: 20, weight: .regular)
+            icon.contentTintColor = panel.rows[0][0] == "warning" ? .systemOrange : .controlAccentColor
+            icon.setAccessibilityElement(false)
+            icon.widthAnchor.constraint(equalToConstant: 26).isActive = true
+            line(row([icon, text(panel.title, 16)]))
+        case .flashcard:
+            let revealed = selected == "true"
+            let content = panel.rows[0]
+            line(text(revealed ? "Answer" : "Question", 13, .controlAccentColor))
+            line(text(content[revealed ? 1 : 0], 23))
+            if revealed { line(text(content[0], 14, .secondaryLabelColor)) }
+            else if !content[2].isEmpty { line(text(content[2], 14, .secondaryLabelColor)) }
+            let flip = button(revealed ? "Show question" : "Reveal answer", symbol: "arrow.triangle.2.circlepath") { [weak self] in
+                self?.write(.bool(!revealed))
+            }
+            addArrangedSubview(flip)
         case .citation:
             let open = selected == "true"
             let title = panel.title + "  ·  " + panel.rows[0][0]

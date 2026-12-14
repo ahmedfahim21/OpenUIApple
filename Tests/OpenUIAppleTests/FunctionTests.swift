@@ -52,7 +52,7 @@ import os
         let defs = try fields(fields(local, "schema"), "$defs")
         let other = try fields(fields(upstream, "schema"), "$defs")
         // These components deliberately use Apple-specific argument names, order or optional props.
-        let differences = Set(["Input","Checkbox","TextArea","DatePicker","Slider","Select","Table","Form",
+        let differences = Set(["Flashcard","Input","Checkbox","TextArea","DatePicker","Slider","Select","Table","Form",
                                "Text","List","Row","Card","Badge","Button"])
         guard case .object(let components) = defs.kind, case .object(let reference) = other.kind else {
             Testing.Issue.record("Missing component schemas"); return

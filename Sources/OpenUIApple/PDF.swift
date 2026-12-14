@@ -294,6 +294,20 @@ extension AppleDocument {
         for block in blocks {
             switch block.type {
             case "Button": continue
+            case "Diagram":
+                guard let drawing = Diagram(block), let light = NSAppearance(named: .aqua) else {
+                    throw FormIssue("Cannot print a diagram with invalid geometry.")
+                }
+                let height = width * 0.4
+                reserve(height + 12)
+                context.saveGState()
+                context.translateBy(x: left, y: y)
+                context.scaleBy(x: 1, y: -1)
+                light.performAsCurrentDrawingAppearance {
+                    drawing.draw(in: context, size: CGSize(width: width, height: height))
+                }
+                context.restoreGState()
+                y -= height + 12
             case "Heading":
                 let text = block["text"].text
                 let size: CGFloat = headingCount == 0 ? 24 : 15

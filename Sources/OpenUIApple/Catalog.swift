@@ -46,6 +46,9 @@ public enum AppleCatalog {
         let toggle = ("value","$binding<boolean>"), amount = ("value","$binding<number>")
         let min = ("min","number"), max = ("max","number"), pins = ("pins","[string,number,number][]")
         return [
+            Component("Diagram", "Vector drawing on a 600 by 240 canvas. Marks are [kind, color, coordinates...] with rect or ellipse x y w h, circle x y r, line x1 y1 x2 y2, polygon or polyline xy pairs, curve four xy pairs, text x y string. Colors ink, muted, paper, white, blue, teal, green, orange, indigo, pink, gray. Up to 128 marks.", label, ("marks","any[][]")),
+            Component("Symbol", "Accessible status with a semantic SF Symbol. Use calendar, clock, delivery, check, warning, book, location, chart, budget or ticket.", ("name","string"), label),
+            Component("Flashcard", "Study prompt with hint and optional Boolean binding for the revealed side.", ("front","string"), ("back","string"), ("hint","string"), toggle),
             Component("ImageGallery", "Choose a host image by ID. Each row is [id, caption]. Use only IDs supplied by the host, never URLs.", label, ("items","string[][]"), selection),
             Component("Comparison", "Choose one of two options. Rows are [attribute, first value, second value] strings. Bind the option name.", label, strings, ("rows","string[][]"), selection),
             Component("Timeline", "Ordered milestones [unique time, title, detail]. Bind the time.", label, ("items","string[][]"), selection),

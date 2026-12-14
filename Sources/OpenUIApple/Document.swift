@@ -121,6 +121,7 @@ struct Block {
         if let custom { return [custom.text] }
         if let panel = AnswerPanel(self) { return panel.lines }
         switch type {
+        case "Diagram": return [label]
         case "List": return self["items"].array.map { "•  " + $0.text }
         case "Map", "Route": return pins.map { "\($0.name)   \($0.latitude), \($0.longitude)" }
         case "Area": return [label + "   within \(self["meters"].text) m of \(self["latitude"].text), \(self["longitude"].text)"]
@@ -842,6 +843,8 @@ public final class AppleDocument {
             if let message = block.validation { problem(block.label + " — " + message) }
             if let issue = AnswerPanel(block)?.problem { problem(block.type + " " + issue) }
             switch block.type {
+            case "Diagram" where Diagram(block) == nil:
+                problem("Diagram needs a label and 1–128 valid marks.")
             case "Checkbox", "Toggle":
                 if block.value != .bool(true) && block.value != .bool(false) {
                     problem(block.type + " needs a Boolean value.")

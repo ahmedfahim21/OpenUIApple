@@ -54,6 +54,12 @@ public final class AnswerView: NSScrollView {
         didSet { if let owner { display(owner) } }
     }
 
+    /// Override a leaf’s appearance by statement and component name. Return nil to inherit the window.
+    /// Reusing a control preserves its editor and focus when the appearance changes.
+    public var componentAppearance: ((_ statement: String, _ component: String) -> NSAppearance?)? {
+        didSet { if let owner { display(owner) } }
+    }
+
     /// Creates an empty view ready to install in a window or view controller.
     ///
     /// Install the view as a controller’s root view or constrain its edges to a container. It supplies its own vertical scrolling.
@@ -173,6 +179,8 @@ public final class AnswerView: NSScrollView {
                         native.update(block)
                         row = native
                     }
+                    let override = componentAppearance?(block.statement, block.type)
+                    if row.appearance !== override { row.appearance = override }
                 case .group(_, let type, let children, let spacing):
                     let group = rows[node.key] as? NSStackView ?? (type == "Card" || type == "Form" ? Surface() : NSStackView())
                     let horizontal = type == "Row" || type == "ButtonRow"
@@ -483,6 +491,10 @@ private final class NativeRow: NSStackView, NSTextFieldDelegate, NSTextViewDeleg
         caption.isSelectable = true
         caption.font = .systemFont(ofSize: item.type == "Heading" ? 25 : (grouped ? 13 : 14))
         switch item.type {
+        case "Diagram":
+            let drawing = DiagramView()
+            drawing.heightAnchor.constraint(equalTo: drawing.widthAnchor, multiplier: 0.4).isActive = true
+            control = drawing
         case "SoundHeader": control = SoundHeader()
         case "Checkbox":
             if grouped { addArrangedSubview(caption) }
@@ -692,6 +704,7 @@ private final class NativeRow: NSStackView, NSTextFieldDelegate, NSTextViewDeleg
             caption.font = .systemFont(ofSize: size.hasPrefix("small") ? 12 : size.hasPrefix("large") ? 18 : 14)
         }
         switch control {
+        case let drawing as DiagramView: drawing.update(item)
         case let header as SoundHeader: header.update(item)
         case let chart as Plot:
             caption.stringValue = item.label
