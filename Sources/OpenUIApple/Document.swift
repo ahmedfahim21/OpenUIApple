@@ -167,7 +167,12 @@ final class Diagnostics: @unchecked Sendable {
 public struct Issue: Equatable, Sendable, CustomStringConvertible {
     /// An OpenUI Lang error code, or `renderer` for this package's own checks.
     /// Warnings describe recoverable fallback rendering. Only errors block actions.
-    public enum Severity: String, Sendable { case warning, error }
+    public enum Severity: String, Sendable {
+        /// The renderer can display a fallback and continue accepting actions.
+        case warning
+        /// The program needs a correction before the host can act on it.
+        case error
+    }
     /// How the host should treat this diagnostic.
     public let severity: Severity
     /// Stable diagnostic code.
@@ -628,7 +633,7 @@ public final class AppleDocument {
     private var hasErrors: Bool { issues.contains { $0.severity == .error } }
 
     var hostReady: Bool { !streaming && !hasErrors && onAction != nil }
-    private var streaming = false
+    private(set) var streaming = false
     /// Completes parsing and publishes final diagnostics without discarding local edits.
     ///
     /// Call once after the last text chunk. This resolves the remaining references, reports incomplete input and lets eligible queries start. A completed parse can still have pending operations.

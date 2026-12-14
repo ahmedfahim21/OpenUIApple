@@ -25,6 +25,20 @@ import Testing
         }
     }
 
+    @Test func previewRetainsValidRowsUntilDrawingArrives() throws {
+        _ = NSApplication.shared
+        let doc = try AppleDocument()
+        doc.push(#"root = Column([Heading("Draft"), plan])"# + "\n")
+        doc.push(#"plan = Diagram("Room", [["rect","teal",10,"#)
+        let preview = try doc.pdf()
+        #expect(preview.string?.contains("Draft") == true)
+        doc.push(#"10,80,20],["text","ink",20,50,"Studio"]])"#)
+        doc.finish()
+        let final = try doc.pdf()
+        #expect(final.string?.contains("Studio") == true)
+        #expect(doc.errors.isEmpty)
+    }
+
     @Test func revealUpdatesOnlyTheBoundFaceAndPreservesAppearance() throws {
         _ = NSApplication.shared
         let doc = try AppleDocument()

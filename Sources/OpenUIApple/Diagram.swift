@@ -39,8 +39,8 @@ struct Diagram {
 
     static let palette: [String: NSColor] = [
         "ink": .labelColor, "muted": .secondaryLabelColor, "paper": .controlBackgroundColor,
-        "blue": .systemBlue, "teal": .systemTeal, "green": .systemGreen, "orange": .systemOrange,
-        "indigo": .systemIndigo, "pink": .systemPink, "white": .white, "gray": .systemGray
+        "blue": .systemBlue, "teal": NSColor(srgbRed: 0.0, green: 0.43, blue: 0.46, alpha: 1), "green": .systemGreen, "orange": .systemOrange,
+        "indigo": .systemIndigo, "pink": .systemPink, "white": .white, "gray": NSColor(srgbRed: 0.36, green: 0.37, blue: 0.41, alpha: 1)
     ]
     let label: String
     let marks: [Mark]

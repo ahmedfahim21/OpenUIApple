@@ -296,6 +296,7 @@ extension AppleDocument {
             case "Button": continue
             case "Diagram":
                 guard let drawing = Diagram(block), let light = NSAppearance(named: .aqua) else {
+                    if streaming { continue }
                     throw FormIssue("Cannot print a diagram with invalid geometry.")
                 }
                 let height = width * 0.4

@@ -109,12 +109,14 @@ final class AnswerPanelView: NSStackView {
             let revealed = selected == "true"
             let content = panel.rows[0]
             line(text(revealed ? "Answer" : "Question", 13, .controlAccentColor))
-            line(text(content[revealed ? 1 : 0], 23))
+            line(text(content[revealed ? 1 : 0], 28))
             if revealed { line(text(content[0], 14, .secondaryLabelColor)) }
             else if !content[2].isEmpty { line(text(content[2], 14, .secondaryLabelColor)) }
             let flip = button(revealed ? "Show question" : "Reveal answer", symbol: "arrow.triangle.2.circlepath") { [weak self] in
                 self?.write(.bool(!revealed))
             }
+            flip.bezelColor = revealed ? nil : .controlAccentColor
+            flip.controlSize = .large
             addArrangedSubview(flip)
         case .citation:
             let open = selected == "true"
