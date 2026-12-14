@@ -22,7 +22,5 @@ jobs:
           persist-credentials: false
       - name: Build, test and type-check guide examples
         run: bash scripts/check.sh
-      - name: Enforce native streaming latency budgets
-        run: OPENUI_BENCH=1 swift test -c release --filter StreamingTests
       - name: Validate published Markdown and assistant assets
         run: node scripts/check-docs.mjs

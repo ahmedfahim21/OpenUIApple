@@ -25,3 +25,6 @@ extractController() {
     awk '/^import AppKit$/ { copy=1 } /^```$/ && copy { exit } copy { print }' "$1"
 }
 diff -u <(extractController README.md) <(extractController "$guide" | sed '/^import SwiftUI$/,$d')
+
+# Use the same optimized renderer and latency budgets on developer Macs and CI.
+OPENUI_BENCH=1 swift test --force-resolved-versions -c release --filter StreamingTests
